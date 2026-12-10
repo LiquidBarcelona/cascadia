@@ -4,12 +4,13 @@ pub mod columns;
 pub mod labels;
 pub mod members;
 
-use laravel::db;
+use laravel::db::{self, Condition};
 use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, joined, update};
 use laravel::prelude::*;
 use laravel::validation::invalid;
+use serde::{Deserialize, Serialize};
 
 use crate::models::{
     Board, BoardMembership, BoardPolicy, BoardRole, BoardVisibility, Card, ChecklistItem, Column, Label, User,
@@ -28,6 +29,58 @@ pub struct NewBoard {
     visibility: BoardVisibility,
     #[fill(skip)]
     source_board_id: Option<u64>,
+}
+
+#[laravel::query]
+#[derive(Serialize)]
+pub struct CardFilters {
+    #[default]
+    #[validate(max_length(255))]
+    q: String,
+    assignee: Option<String>,
+    label: Option<u64>,
+    due: Option<DueFilter>,
+}
+
+#[derive(Clone, Copy, Serialize, Deserialize, Enum)]
+#[serde(rename_all = "snake_case")]
+pub enum DueFilter {
+    Overdue,
+    Week,
+    None,
+}
+
+impl CardFilters {
+    fn condition(&self, user: &User) -> laravel::Result<Condition> {
+        let mut condition = Card::is_active();
+        if !self.q.is_empty() {
+            condition &= Card::title.contains(&self.q) | Card::description.contains(&self.q);
+        }
+        if let Some(assignee) = self.assignee_id(user) {
+            condition &= Card::assignees.exists_where(User::id.eq(assignee));
+        }
+        if let Some(label) = self.label {
+            condition &= Card::labels.exists_where(Label::id.eq(label));
+        }
+        match self.due {
+            Some(DueFilter::Overdue) => condition &= Card::due_at.is_before_today(),
+            Some(DueFilter::Week) => {
+                let end = laravel::now().start_of_day()?.plus(8.days());
+                condition &= !Card::due_at.is_before_today() & Card::due_at.lt(end);
+            }
+            Some(DueFilter::None) => condition &= Card::due_at.is_null(),
+            None => {}
+        }
+
+        Ok(condition)
+    }
+
+    fn assignee_id(&self, user: &User) -> Option<u64> {
+        match self.assignee.as_deref()? {
+            "me" => Some(user.id),
+            id => id.parse().ok(),
+        }
+    }
 }
 
 #[laravel::input(fills = Board)]
@@ -141,15 +194,24 @@ async fn copy_structure(source: &Board, board: &Board) -> laravel::Result<()> {
     Ok(())
 }
 
-pub async fn show(Authenticated(user): Authenticated<User>, board: Board) -> laravel::Result<Page> {
+pub async fn show(
+    Authenticated(user): Authenticated<User>,
+    board: Board,
+    Query(filters): Query<CardFilters>,
+) -> laravel::Result<Page> {
     user.authorize(BoardPolicy::view, &board).await?;
 
     head::merge(Head::new().title(&board.name));
 
-    board_page(&user, &board, None).await
+    board_page(&user, &board, None, filters).await
 }
 
-pub async fn board_page(user: &User, board: &Board, mut card: Option<Card>) -> laravel::Result<Page> {
+pub async fn board_page(
+    user: &User,
+    board: &Board,
+    mut card: Option<Card>,
+    filters: CardFilters,
+) -> laravel::Result<Page> {
     let can_configure = user.can(BoardPolicy::configure, board).await?;
     let can_manage_cards = user.can(BoardPolicy::manage_cards, board).await?;
     let can_delete_cards = user.can(BoardPolicy::delete_cards, board).await?;
@@ -165,7 +227,7 @@ pub async fn board_page(user: &User, board: &Board, mut card: Option<Card>) -> l
     let assignable = board.assignable_members().get().await?;
     let column_ids: Vec<u64> = columns.iter().map(|column| column.id).collect();
     let cards = Card::query()
-        .filter(Card::column_id.is_in(&column_ids) & Card::is_active())
+        .filter(Card::column_id.is_in(&column_ids) & filters.condition(user)?)
         .order_by(Card::position)
         .order_by(Card::id)
         .with((Card::labels, Card::assignees, Card::checklist_items))
@@ -194,7 +256,7 @@ pub async fn board_page(user: &User, board: &Board, mut card: Option<Card>) -> l
 
     Ok(inertia::render(
         "boards/Show",
-        props! { board, workspace, can_configure, can_archive, can_manage_cards, can_delete_cards, columns, archived_columns, cards, archived_cards, card, labels, assignable },
+        props! { board, workspace, can_configure, can_archive, can_manage_cards, can_delete_cards, columns, archived_columns, cards, archived_cards, card, labels, assignable, filters },
     ))
 }
 

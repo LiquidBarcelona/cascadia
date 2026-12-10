@@ -3,10 +3,11 @@ import { echoIsConfigured, useEcho } from '@laravel/echo-react';
 import { useEffect, useRef, useState } from 'react';
 
 import AssigneeInitials from '../../components/AssigneeInitials';
+import BoardFilters, { filterQuery, isFiltering } from '../../components/BoardFilters';
 import DueDate, { dueOn } from '../../components/DueDate';
 import LabelBadge from '../../components/LabelBadge';
 import AppLayout from '../../layouts/AppLayout';
-import type { Board, Card, ChecklistItem, Column, Label, User, Workspace } from '../../types';
+import type { Board, Card, CardFilters, ChecklistItem, Column, Label, User, Workspace } from '../../types';
 
 interface Props {
     board: Board;
@@ -22,6 +23,7 @@ interface Props {
     card: Card | null;
     labels: Label[];
     assignable: User[];
+    filters: CardFilters;
 }
 
 export default function Show({
@@ -38,12 +40,15 @@ export default function Show({
     card,
     labels,
     assignable,
+    filters,
 }: Props) {
     const drag = useCardDrag(cards);
+    const filtering = isFiltering(filters);
+    const query = filterQuery(filters);
 
     return (
         <AppLayout>
-            {echoIsConfigured() && <BoardUpdates board={board} />}
+            {echoIsConfigured() && <BoardUpdates board={board} query={query} />}
             <Link
                 href={`/workspaces/${workspace.id}`}
                 className="text-sm font-medium text-zinc-600 hover:text-zinc-900"
@@ -94,6 +99,19 @@ export default function Show({
                 <p className="mt-6 text-zinc-600">Este tablero todavía no tiene columnas.</p>
             )}
 
+            {columns.length > 0 && (
+                <BoardFilters board={board} filters={filters} labels={labels} assignable={assignable} />
+            )}
+
+            {filtering && cards.length === 0 && (
+                <p role="status" className="mt-4 text-zinc-600">
+                    Ninguna tarjeta coincide con la búsqueda y los filtros.
+                </p>
+            )}
+            {filtering && can_manage_cards && cards.length > 0 && (
+                <p className="mt-2 text-sm text-zinc-600">Quita los filtros para mover tarjetas arrastrándolas.</p>
+            )}
+
             <ol className="mt-6 flex snap-x gap-4 overflow-x-auto pb-4" aria-label="Columnas">
                 {columns.map((column, index) => (
                     <li
@@ -109,7 +127,8 @@ export default function Show({
                             column={column}
                             cards={cards.filter((card) => card.column_id === column.id)}
                             labels={labels}
-                            drag={can_manage_cards ? drag : null}
+                            query={query}
+                            drag={can_manage_cards && !filtering ? drag : null}
                         />
                         {can_manage_cards && <NewCardForm column={column} />}
                     </li>
@@ -156,6 +175,7 @@ export default function Show({
                     card={card}
                     labels={labels}
                     assignable={assignable}
+                    query={query}
                     canEdit={can_manage_cards}
                 />
             )}
@@ -235,10 +255,11 @@ interface CardListProps {
     column: Column;
     cards: Card[];
     labels: Label[];
+    query: string;
     drag: CardDrag | null;
 }
 
-function CardList({ column, cards, labels, drag }: CardListProps) {
+function CardList({ column, cards, labels, query, drag }: CardListProps) {
     if (cards.length === 0 && !drag) {
         return null;
     }
@@ -308,7 +329,7 @@ function CardList({ column, cards, labels, drag }: CardListProps) {
                         ].join(' ')}
                     >
                         <Link
-                            href={`/cards/${card.id}`}
+                            href={`/cards/${card.id}${query}`}
                             preserveScroll
                             draggable={false}
                             className={`flex items-start gap-2 rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm shadow-sm hover:border-zinc-400 ${drag ? 'cursor-grab' : ''}`}
@@ -433,17 +454,18 @@ interface CardPanelProps {
     card: Card;
     labels: Label[];
     assignable: User[];
+    query: string;
     canEdit: boolean;
 }
 
-function CardPanel({ board, card, labels, assignable, canEdit }: CardPanelProps) {
+function CardPanel({ board, card, labels, assignable, query, canEdit }: CardPanelProps) {
     const dialog = useRef<HTMLDialogElement>(null);
 
     useEffect(() => {
         dialog.current?.showModal();
     }, []);
 
-    const close = () => router.visit(`/boards/${board.id}`, { preserveScroll: true });
+    const close = () => router.visit(`/boards/${board.id}${query}`, { preserveScroll: true });
 
     return (
         <dialog
@@ -1208,14 +1230,14 @@ function NewChecklistItemForm({ card }: { card: Card }) {
     );
 }
 
-function BoardUpdates({ board }: { board: Board }) {
+function BoardUpdates({ board, query }: { board: Board; query: string }) {
     const reload = () => router.reload({ only: ['columns', 'cards', 'archived_cards', 'card'] });
 
     useEcho(`boards.${board.id}`, ['CardCreated', 'CardMoved', 'CardArchived', 'CardRestored'], reload);
     useEcho<{ card_id: number }>(`boards.${board.id}`, 'CardDeleted', ({ card_id }) => {
         // The open card's own URL is now a 404, so it cannot be reloaded.
         if (window.location.pathname === `/cards/${card_id}`) {
-            router.visit(`/boards/${board.id}`);
+            router.visit(`/boards/${board.id}${query}`);
         } else {
             reload();
         }

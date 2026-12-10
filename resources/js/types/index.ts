@@ -114,3 +114,12 @@ export interface Label {
     created_at: string;
     updated_at: string;
 }
+
+export type DueFilter = 'overdue' | 'week' | 'none';
+
+export interface CardFilters {
+    q: string;
+    assignee: string | null;
+    label: number | null;
+    due: DueFilter | null;
+}
