@@ -13,7 +13,7 @@ use laravel::prelude::*;
 use laravel::validation::invalid;
 
 use crate::events::{CardCreated, CardDeleted};
-use crate::http::handlers::workspaces::boards;
+use crate::http::handlers::workspaces::boards::{self, CardFilters};
 use crate::models::{Board, BoardPolicy, Card, Column, User};
 
 #[laravel::input(fills = Card)]
@@ -70,13 +70,17 @@ pub async fn store(
     Ok(redirect!(boards::show, &board))
 }
 
-pub async fn show(Authenticated(user): Authenticated<User>, card: Card) -> laravel::Result<Page> {
+pub async fn show(
+    Authenticated(user): Authenticated<User>,
+    card: Card,
+    Query(filters): Query<CardFilters>,
+) -> laravel::Result<Page> {
     let board = board_of(&card).await?;
     user.authorize(BoardPolicy::view, &board).await?;
 
     head::merge(Head::new().title(format!("{} · {}", card.title, board.name)));
 
-    boards::board_page(&user, &board, Some(card)).await
+    boards::board_page(&user, &board, Some(card), filters).await
 }
 
 pub async fn update(
