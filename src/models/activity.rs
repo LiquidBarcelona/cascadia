@@ -63,7 +63,7 @@ impl Activity {
         r#type: ActivityType,
         mut data: Value,
     ) -> laravel::Result<Activity> {
-        // The title is kept so the board history still reads well after the card is renamed or deleted...
+        // The title is kept so the board history still reads well after the card is renamed or deleted.
         data["card"] = json!(card.title);
 
         create!(Activity {
