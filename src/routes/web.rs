@@ -1,7 +1,9 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
-use crate::http::handlers::{home, invitation_acceptances, notifications, registrations, sessions, workspaces};
+use crate::http::handlers::{
+    home, invitation_acceptances, my_tasks, notifications, registrations, sessions, workspaces,
+};
 
 pub fn routes(route: &mut Router) {
     route.middleware(RedirectIfAuthenticated).group(|route| {
@@ -14,6 +16,7 @@ pub fn routes(route: &mut Router) {
     route.middleware(Authenticate).group(|route| {
         route.get("/", home::show);
         route.post("/logout", sessions::destroy);
+        route.get("/my-tasks", my_tasks::index);
 
         route.put("/notifications/{notification}", notifications::update);
         route.post("/notifications/read", notifications::reads::store);

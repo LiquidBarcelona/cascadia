@@ -90,6 +90,7 @@ export interface Column {
     archived_at: string | null;
     created_at: string;
     updated_at: string;
+    board?: Board;
 }
 
 export interface Card {
