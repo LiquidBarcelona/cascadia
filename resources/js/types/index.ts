@@ -29,3 +29,15 @@ export interface WorkspaceMembership extends Workspace {
         role: WorkspaceRole;
     };
 }
+
+export type BoardVisibility = 'private' | 'workspace';
+
+export interface Board {
+    id: number;
+    workspace_id: number;
+    name: string;
+    visibility: BoardVisibility;
+    archived_at: string | null;
+    created_at: string;
+    updated_at: string;
+}

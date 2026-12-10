@@ -1,10 +1,10 @@
 use laravel::auth::{Access, policy};
-use laravel::model::{BelongsTo, BelongsToMany, Faker, IntoCreate, create, factory, join_row, model};
+use laravel::model::{BelongsTo, BelongsToMany, Faker, HasMany, IntoCreate, create, factory, join_row, model};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
-use crate::models::User;
+use crate::models::{Board, User};
 
 #[model]
 pub struct Workspace {
@@ -19,6 +19,8 @@ pub struct Workspace {
     pub owner: BelongsTo<User>,
     #[belongs_to_many]
     pub members: BelongsToMany<User, Membership>,
+    #[has_many]
+    pub boards: HasMany<Board>,
 }
 
 #[join_row(table = "workspace_user")]
