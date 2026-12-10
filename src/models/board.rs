@@ -5,7 +5,7 @@ use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
-use crate::models::{Column, User, Workspace};
+use crate::models::{Column, Label, User, Workspace};
 
 #[model]
 pub struct Board {
@@ -23,6 +23,8 @@ pub struct Board {
     pub members: BelongsToMany<User, BoardMembership>,
     #[has_many]
     pub columns: HasMany<Column>,
+    #[has_many]
+    pub labels: HasMany<Label>,
 }
 
 impl Board {
@@ -51,6 +53,10 @@ impl Board {
 
     pub fn ordered_columns(&self) -> Builder<Column> {
         self.columns().order_by(Column::position).order_by(Column::id)
+    }
+
+    pub fn ordered_labels(&self) -> Builder<Label> {
+        self.labels().order_by(Label::name).order_by(Label::id)
     }
 
     pub async fn admin_count(&self) -> laravel::Result<u64> {

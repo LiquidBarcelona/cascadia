@@ -88,4 +88,16 @@ export interface Card {
     archived_at: string | null;
     created_at: string;
     updated_at: string;
+    labels?: Label[];
+}
+
+export type LabelColour = 'green' | 'yellow' | 'orange' | 'red' | 'purple' | 'blue' | 'sky' | 'grey';
+
+export interface Label {
+    id: number;
+    board_id: number;
+    name: string;
+    colour: LabelColour;
+    created_at: string;
+    updated_at: string;
 }
