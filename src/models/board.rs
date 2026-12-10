@@ -128,15 +128,11 @@ impl BoardPolicy {
     }
 
     pub async fn delete_cards(user: &User, board: &Board) -> laravel::Result<Access> {
-        let workspace = Workspace::find_or_fail(board.workspace_id).await?;
-
-        Ok(
-            if board.role_of(user).await?.is_some() && workspace.has_admin(user).await? {
-                Access::allow()
-            } else {
-                Access::deny("Solo los administradores del espacio pueden eliminar tarjetas.")
-            },
-        )
+        Ok(if is_visible_to_workspace_admin(user, board).await? {
+            Access::allow()
+        } else {
+            Access::deny("Solo los administradores del espacio pueden eliminar tarjetas.")
+        })
     }
 
     pub async fn archive(user: &User, board: &Board) -> laravel::Result<Access> {
@@ -159,15 +155,11 @@ impl BoardPolicy {
     }
 
     pub async fn delete(user: &User, board: &Board) -> laravel::Result<Access> {
-        let workspace = Workspace::find_or_fail(board.workspace_id).await?;
-
-        Ok(
-            if board.role_of(user).await?.is_some() && workspace.has_admin(user).await? {
-                Access::allow()
-            } else {
-                Access::deny("Solo los administradores del espacio pueden eliminar tableros.")
-            },
-        )
+        Ok(if is_visible_to_workspace_admin(user, board).await? {
+            Access::allow()
+        } else {
+            Access::deny("Solo los administradores del espacio pueden eliminar tableros.")
+        })
     }
 
     pub async fn configure(user: &User, board: &Board) -> laravel::Result<Access> {
@@ -176,6 +168,14 @@ impl BoardPolicy {
             _ => Access::deny("Solo los administradores del tablero pueden configurarlo."),
         })
     }
+}
+
+async fn is_visible_to_workspace_admin(user: &User, board: &Board) -> laravel::Result<bool> {
+    Ok(board.role_of(user).await?.is_some()
+        && Workspace::find_or_fail(board.workspace_id)
+            .await?
+            .has_admin(user)
+            .await?)
 }
 
 #[factory(Board)]
