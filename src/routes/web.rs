@@ -93,6 +93,10 @@ pub fn routes(route: &mut Router) {
             workspaces::boards::cards::checklist_items::positions::update,
         );
 
+        route.post("/cards/{card}/comments", workspaces::boards::cards::comments::store);
+        route.put("/comments/{comment}", workspaces::boards::cards::comments::update);
+        route.delete("/comments/{comment}", workspaces::boards::cards::comments::destroy);
+
         route.get("/workspaces/{workspace}/members", workspaces::members::index);
         route.put("/workspaces/{workspace}/members/{user}", workspaces::members::update);
         route.post("/workspaces/{workspace}/invitations", workspaces::invitations::store);

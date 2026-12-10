@@ -14,8 +14,8 @@ use laravel::validation::invalid;
 use serde::{Deserialize, Serialize};
 
 use crate::models::{
-    Activity, Board, BoardMembership, BoardPolicy, BoardRole, BoardVisibility, Card, ChecklistItem, Column, Label,
-    User, Workspace, WorkspacePolicy,
+    Activity, Board, BoardMembership, BoardPolicy, BoardRole, BoardVisibility, Card, ChecklistItem, Column, Comment,
+    Label, User, Workspace, WorkspacePolicy,
 };
 
 #[laravel::input(fills = Board)]
@@ -257,6 +257,16 @@ pub async fn board_page(
         }
         None => Vec::new(),
     };
+    let (comments, mentionable) = match &card {
+        Some(card) => (
+            card.ordered_comments()
+                .with((Comment::user, Comment::mentions))
+                .get()
+                .await?,
+            board.mentionable_members().get().await?,
+        ),
+        None => (Vec::new(), Vec::new()),
+    };
     if let Some(card) = &mut card {
         card.load((
             Card::labels,
@@ -268,7 +278,7 @@ pub async fn board_page(
 
     Ok(inertia::render(
         "boards/Show",
-        props! { board, workspace, can_configure, can_archive, can_manage_cards, can_delete_cards, columns, archived_columns, cards, archived_cards, card, activities, labels, assignable, filters },
+        props! { board, workspace, can_configure, can_archive, can_manage_cards, can_delete_cards, columns, archived_columns, cards, archived_cards, card, activities, comments, mentionable, labels, assignable, filters },
     ))
 }
 

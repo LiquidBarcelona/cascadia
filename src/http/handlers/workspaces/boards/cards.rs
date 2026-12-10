@@ -1,6 +1,7 @@
 pub mod archives;
 pub mod assignees;
 pub mod checklist_items;
+pub mod comments;
 pub mod due_dates;
 pub mod labels;
 pub mod positions;

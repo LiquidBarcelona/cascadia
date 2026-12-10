@@ -37,6 +37,7 @@ pub enum ActivityType {
     LabelRemoved,
     CardArchived,
     CardRestored,
+    CommentAdded,
     ColumnAdded,
     ColumnRenamed,
     ColumnArchived,

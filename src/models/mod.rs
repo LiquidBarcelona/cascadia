@@ -3,6 +3,7 @@ mod board;
 mod card;
 mod checklist_item;
 mod column;
+mod comment;
 mod invitation;
 mod label;
 mod user;
@@ -13,6 +14,7 @@ pub use board::{Board, BoardFactory, BoardMembership, BoardPolicy, BoardRole, Bo
 pub use card::{Card, CardFactory};
 pub use checklist_item::{ChecklistItem, ChecklistItemFactory};
 pub use column::{Column, ColumnFactory};
+pub use comment::{Comment, CommentFactory, CommentPolicy};
 pub use invitation::{Invitation, InvitationFactory};
 pub use label::{Label, LabelColour, LabelFactory};
 pub use user::{User, UserFactory};
