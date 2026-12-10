@@ -73,6 +73,16 @@ impl Board {
             .order_by(User::id)
     }
 
+    pub fn mentionable_members(&self) -> Builder<User> {
+        let in_workspace = User::workspaces.exists_where(Workspace::id.eq(self.workspace_id));
+        let members = match self.visibility {
+            BoardVisibility::Private => self.members().query().filter(in_workspace),
+            BoardVisibility::Workspace => User::query().filter(in_workspace),
+        };
+
+        members.order_by(User::name).order_by(User::id)
+    }
+
     pub async fn admin_count(&self) -> laravel::Result<u64> {
         self.members()
             .query()

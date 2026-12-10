@@ -137,6 +137,7 @@ export type ActivityType =
     | 'label_removed'
     | 'card_archived'
     | 'card_restored'
+    | 'comment_added'
     | 'column_added'
     | 'column_renamed'
     | 'column_archived'
@@ -162,6 +163,17 @@ export interface Activity {
     data: ActivityData;
     created_at: string;
     user: User;
+}
+
+export interface Comment {
+    id: number;
+    card_id: number;
+    user_id: number;
+    body: string;
+    created_at: string;
+    updated_at: string;
+    user: User;
+    mentions: User[];
 }
 
 export interface PaginationLink {

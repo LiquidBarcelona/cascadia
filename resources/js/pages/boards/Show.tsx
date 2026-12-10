@@ -4,11 +4,23 @@ import { useEffect, useRef, useState } from 'react';
 
 import ActivityList from '../../components/ActivityList';
 import AssigneeInitials from '../../components/AssigneeInitials';
+import CardComments from '../../components/CardComments';
 import BoardFilters, { filterQuery, isFiltering } from '../../components/BoardFilters';
 import DueDate, { dueOn } from '../../components/DueDate';
 import LabelBadge from '../../components/LabelBadge';
 import AppLayout from '../../layouts/AppLayout';
-import type { Activity, Board, Card, CardFilters, ChecklistItem, Column, Label, User, Workspace } from '../../types';
+import type {
+    Activity,
+    Board,
+    Card,
+    CardFilters,
+    ChecklistItem,
+    Column,
+    Comment,
+    Label,
+    User,
+    Workspace,
+} from '../../types';
 
 interface Props {
     board: Board;
@@ -23,6 +35,8 @@ interface Props {
     archived_cards: Card[];
     card: Card | null;
     activities: Activity[];
+    comments: Comment[];
+    mentionable: User[];
     labels: Label[];
     assignable: User[];
     filters: CardFilters;
@@ -41,6 +55,8 @@ export default function Show({
     archived_cards,
     card,
     activities,
+    comments,
+    mentionable,
     labels,
     assignable,
     filters,
@@ -183,6 +199,8 @@ export default function Show({
                     board={board}
                     card={card}
                     activities={activities}
+                    comments={comments}
+                    mentionable={mentionable}
                     labels={labels}
                     assignable={assignable}
                     query={query}
@@ -463,13 +481,25 @@ interface CardPanelProps {
     board: Board;
     card: Card;
     activities: Activity[];
+    comments: Comment[];
+    mentionable: User[];
     labels: Label[];
     assignable: User[];
     query: string;
     canEdit: boolean;
 }
 
-function CardPanel({ board, card, activities, labels, assignable, query, canEdit }: CardPanelProps) {
+function CardPanel({
+    board,
+    card,
+    activities,
+    comments,
+    mentionable,
+    labels,
+    assignable,
+    query,
+    canEdit,
+}: CardPanelProps) {
     const dialog = useRef<HTMLDialogElement>(null);
 
     useEffect(() => {
@@ -576,6 +606,8 @@ function CardPanel({ board, card, activities, labels, assignable, query, canEdit
                     {card.description ?? 'Esta tarjeta no tiene descripción.'}
                 </p>
             )}
+
+            <CardComments card={card} comments={comments} mentionable={mentionable} />
 
             <section aria-labelledby="card-activity" className="mt-6 border-t border-zinc-200 pt-4">
                 <h3 id="card-activity" className="mb-3 text-sm font-medium">
@@ -1253,7 +1285,8 @@ function NewChecklistItemForm({ card }: { card: Card }) {
 }
 
 function BoardUpdates({ board, query }: { board: Board; query: string }) {
-    const reload = () => router.reload({ only: ['columns', 'cards', 'archived_cards', 'card', 'activities'] });
+    const reload = () =>
+        router.reload({ only: ['columns', 'cards', 'archived_cards', 'card', 'activities', 'comments'] });
 
     useEcho(`boards.${board.id}`, ['CardCreated', 'CardMoved', 'CardArchived', 'CardRestored'], reload);
     useEcho<{ card_id: number }>(`boards.${board.id}`, 'CardDeleted', ({ card_id }) => {
