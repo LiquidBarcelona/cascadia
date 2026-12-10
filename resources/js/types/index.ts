@@ -89,6 +89,7 @@ export interface Card {
     created_at: string;
     updated_at: string;
     labels?: Label[];
+    assignees?: User[];
 }
 
 export type LabelColour = 'green' | 'yellow' | 'orange' | 'red' | 'purple' | 'blue' | 'sky' | 'grey';

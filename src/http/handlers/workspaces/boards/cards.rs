@@ -1,3 +1,5 @@
+pub mod assignees;
+pub mod due_dates;
 pub mod labels;
 pub mod positions;
 

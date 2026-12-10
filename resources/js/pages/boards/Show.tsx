@@ -2,9 +2,11 @@ import { Form, Link, router } from '@inertiajs/react';
 import { echoIsConfigured, useEcho } from '@laravel/echo-react';
 import { useEffect, useRef, useState } from 'react';
 
+import AssigneeInitials from '../../components/AssigneeInitials';
+import DueDate, { dueOn } from '../../components/DueDate';
 import LabelBadge from '../../components/LabelBadge';
 import AppLayout from '../../layouts/AppLayout';
-import type { Board, Card, Column, Label, Workspace } from '../../types';
+import type { Board, Card, Column, Label, User, Workspace } from '../../types';
 
 interface Props {
     board: Board;
@@ -16,6 +18,7 @@ interface Props {
     cards: Card[];
     card: Card | null;
     labels: Label[];
+    assignable: User[];
 }
 
 export default function Show({
@@ -28,6 +31,7 @@ export default function Show({
     cards,
     card,
     labels,
+    assignable,
 }: Props) {
     const drag = useCardDrag(cards);
 
@@ -107,7 +111,16 @@ export default function Show({
                 </details>
             )}
 
-            {card && <CardPanel key={card.id} board={board} card={card} labels={labels} canEdit={can_manage_cards} />}
+            {card && (
+                <CardPanel
+                    key={card.id}
+                    board={board}
+                    card={card}
+                    labels={labels}
+                    assignable={assignable}
+                    canEdit={can_manage_cards}
+                />
+            )}
         </AppLayout>
     );
 }
@@ -265,6 +278,7 @@ function CardList({ column, cards, labels, drag }: CardListProps) {
                             <span className="flex flex-col gap-1">
                                 <CardLabels card={card} labels={labels} />
                                 <span>{card.title}</span>
+                                <CardFooter card={card} />
                             </span>
                         </Link>
                     </li>
@@ -329,6 +343,20 @@ function CardLabels({ card, labels }: { card: Card; labels: Label[] }) {
     );
 }
 
+function CardFooter({ card }: { card: Card }) {
+    const assignees = card.assignees ?? [];
+    if (assignees.length === 0 && !dueOn(card)) {
+        return null;
+    }
+
+    return (
+        <span className="flex flex-wrap items-center justify-between gap-2">
+            <DueDate card={card} />
+            <AssigneeInitials users={assignees} />
+        </span>
+    );
+}
+
 function labelsOf(card: Card, labels: Label[]): Label[] {
     return labels.filter((label) => card.labels?.some((onCard) => onCard.id === label.id));
 }
@@ -337,10 +365,11 @@ interface CardPanelProps {
     board: Board;
     card: Card;
     labels: Label[];
+    assignable: User[];
     canEdit: boolean;
 }
 
-function CardPanel({ board, card, labels, canEdit }: CardPanelProps) {
+function CardPanel({ board, card, labels, assignable, canEdit }: CardPanelProps) {
     const dialog = useRef<HTMLDialogElement>(null);
 
     useEffect(() => {
@@ -374,13 +403,15 @@ function CardPanel({ board, card, labels, canEdit }: CardPanelProps) {
             </div>
 
             <CardLabelsEditor card={card} labels={labels} canEdit={canEdit} />
+            <CardAssigneesEditor card={card} assignable={assignable} canEdit={canEdit} />
+            <CardDueDateEditor card={card} canEdit={canEdit} />
 
             {canEdit ? (
                 <Form
                     action={`/cards/${card.id}`}
                     method="put"
                     options={{ preserveScroll: true }}
-                    className="mt-2 flex flex-col gap-3"
+                    className="mt-4 flex flex-col gap-3"
                 >
                     {({ errors, processing, recentlySuccessful }) => (
                         <>
@@ -651,6 +682,155 @@ function CardLabelsEditor({ card, labels, canEdit }: { card: Card; labels: Label
                     </Form>
                 )
             )}
+        </section>
+    );
+}
+
+function CardAssigneesEditor({ card, assignable, canEdit }: { card: Card; assignable: User[]; canEdit: boolean }) {
+    const assignees = card.assignees ?? [];
+    const available = assignable.filter((user) => !assignees.some((assignee) => assignee.id === user.id));
+
+    if (!canEdit && assignees.length === 0) {
+        return null;
+    }
+
+    return (
+        <section aria-labelledby="card-assignees-title" className="mt-4">
+            <h3 id="card-assignees-title" className="text-sm font-medium">
+                Responsables
+            </h3>
+            {assignees.length === 0 ? (
+                <p className="mt-1 text-sm text-zinc-600">Nadie tiene asignada esta tarjeta.</p>
+            ) : (
+                <ul className="mt-1 flex flex-wrap gap-2">
+                    {assignees.map((assignee) => (
+                        <li
+                            key={assignee.id}
+                            className="flex items-center gap-1 rounded-full bg-zinc-100 py-0.5 pr-1 pl-2 text-sm"
+                        >
+                            {assignee.name}
+                            {canEdit && (
+                                <Link
+                                    href={`/cards/${card.id}/assignees/${assignee.id}`}
+                                    method="delete"
+                                    as="button"
+                                    preserveScroll
+                                    aria-label={`Quitar a ${assignee.name}`}
+                                    className="rounded-full px-1 text-zinc-500 hover:bg-zinc-200 hover:text-zinc-900"
+                                >
+                                    ✕
+                                </Link>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            )}
+            {canEdit && available.length > 0 && (
+                <Form
+                    action={`/cards/${card.id}/assignees`}
+                    method="post"
+                    options={{ preserveScroll: true }}
+                    className="mt-2 flex flex-wrap items-center gap-2"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <label htmlFor="card-assignee-id" className="sr-only">
+                                Persona para asignar
+                            </label>
+                            <select
+                                id="card-assignee-id"
+                                name="user_id"
+                                className="rounded-md border border-zinc-300 px-2 py-1 text-sm"
+                            >
+                                {available.map((user) => (
+                                    <option key={user.id} value={user.id}>
+                                        {user.name}
+                                    </option>
+                                ))}
+                            </select>
+                            <button
+                                type="submit"
+                                disabled={processing}
+                                className="rounded-md border border-zinc-300 px-3 py-1 text-sm font-medium hover:bg-zinc-50 disabled:opacity-50"
+                            >
+                                Asignar
+                            </button>
+                            {errors.user_id && <p className="text-sm text-red-600">{errors.user_id}</p>}
+                        </>
+                    )}
+                </Form>
+            )}
+        </section>
+    );
+}
+
+function CardDueDateEditor({ card, canEdit }: { card: Card; canEdit: boolean }) {
+    const date = dueOn(card);
+
+    if (!canEdit) {
+        return date ? (
+            <section aria-labelledby="card-due-title" className="mt-4">
+                <h3 id="card-due-title" className="text-sm font-medium">
+                    Vencimiento
+                </h3>
+                <div className="mt-1">
+                    <DueDate card={card} />
+                </div>
+            </section>
+        ) : null;
+    }
+
+    return (
+        <section aria-labelledby="card-due-title" className="mt-4">
+            <h3 id="card-due-title" className="text-sm font-medium">
+                Vencimiento
+            </h3>
+            {date && (
+                <div className="mt-1">
+                    <DueDate card={card} />
+                </div>
+            )}
+            <Form
+                action={`/cards/${card.id}/due-date`}
+                method="put"
+                options={{ preserveScroll: true }}
+                className="mt-2 flex flex-wrap items-center gap-2"
+            >
+                {({ errors, processing }) => (
+                    <>
+                        <label htmlFor="card-due-on" className="sr-only">
+                            Fecha de vencimiento
+                        </label>
+                        <input
+                            id="card-due-on"
+                            type="date"
+                            name="due_on"
+                            defaultValue={date ?? ''}
+                            required
+                            className="rounded-md border border-zinc-300 px-2 py-1 text-sm"
+                        />
+                        <button
+                            type="submit"
+                            disabled={processing}
+                            className="rounded-md border border-zinc-300 px-3 py-1 text-sm font-medium hover:bg-zinc-50 disabled:opacity-50"
+                        >
+                            Guardar fecha
+                        </button>
+                        {date && (
+                            <Link
+                                href={`/cards/${card.id}/due-date`}
+                                method="delete"
+                                as="button"
+                                preserveScroll
+                                className="px-2 py-1 text-sm text-zinc-600 hover:text-zinc-900"
+                            >
+                                Quitar fecha
+                            </Link>
+                        )}
+                        {errors.due_on && <p className="w-full text-sm text-red-600">{errors.due_on}</p>}
+                    </>
+                )}
+            </Form>
         </section>
     );
 }

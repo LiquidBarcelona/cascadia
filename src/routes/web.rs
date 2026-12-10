@@ -53,6 +53,13 @@ pub fn routes(route: &mut Router) {
             "/cards/{card}/labels/{label}",
             workspaces::boards::cards::labels::destroy,
         );
+        route.post("/cards/{card}/assignees", workspaces::boards::cards::assignees::store);
+        route.delete(
+            "/cards/{card}/assignees/{user}",
+            workspaces::boards::cards::assignees::destroy,
+        );
+        route.put("/cards/{card}/due-date", workspaces::boards::cards::due_dates::update);
+        route.delete("/cards/{card}/due-date", workspaces::boards::cards::due_dates::destroy);
         route.put("/cards/{card}/position", workspaces::boards::cards::positions::update);
 
         route.get("/workspaces/{workspace}/members", workspaces::members::index);

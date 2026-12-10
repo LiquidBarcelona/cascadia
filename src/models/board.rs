@@ -59,6 +59,14 @@ impl Board {
         self.labels().order_by(Label::name).order_by(Label::id)
     }
 
+    pub fn assignable_members(&self) -> Builder<User> {
+        self.members()
+            .query()
+            .filter(BoardMembership::role.is_in([BoardRole::Admin, BoardRole::Member]))
+            .order_by(User::name)
+            .order_by(User::id)
+    }
+
     pub async fn admin_count(&self) -> laravel::Result<u64> {
         self.members()
             .query()
