@@ -1,8 +1,8 @@
-use laravel::db::Condition;
-use laravel::model::{BelongsTo, BelongsToMany, Faker, IntoCreate, create, factory, model};
+use laravel::db::{Builder, Condition};
+use laravel::model::{BelongsTo, BelongsToMany, Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
-use crate::models::{Column, Label, User};
+use crate::models::{ChecklistItem, Column, Label, User};
 
 #[model]
 pub struct Card {
@@ -25,11 +25,19 @@ pub struct Card {
     pub labels: BelongsToMany<Label>,
     #[belongs_to_many]
     pub assignees: BelongsToMany<User>,
+    #[has_many]
+    pub checklist_items: HasMany<ChecklistItem>,
 }
 
 impl Card {
     pub fn is_active() -> Condition {
         Card::archived_at.is_null()
+    }
+
+    pub fn ordered_checklist_items(&self) -> Builder<ChecklistItem> {
+        self.checklist_items()
+            .order_by(ChecklistItem::position)
+            .order_by(ChecklistItem::id)
     }
 }
 
