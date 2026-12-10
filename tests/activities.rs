@@ -122,7 +122,7 @@ async fn changes_that_change_nothing_are_not_recorded(app: Application) -> larav
         .assert_redirect();
     app.put(&url)
         .acting_as(&member)
-        .form([("title", "Igual")])
+        .form([("title", "Igual"), ("description", "")])
         .await
         .assert_redirect();
     app.delete(format!("{url}/assignees/{}", member.id))
