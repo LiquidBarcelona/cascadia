@@ -151,7 +151,9 @@ function useCardDrag(cards: Card[]): CardDrag {
     const drop = () => {
         if (dragged && target && !isCurrentPlace(cards, dragged, target)) {
             router
-                .optimistic<Props>((props) => ({ cards: moveCard(props.cards, dragged, target) }))
+                .optimistic<Props>((props) => ({
+                    cards: moveCard(props.cards, dragged, target),
+                }))
                 .put(
                     `/cards/${dragged.id}/position`,
                     { column_id: target.columnId, position: target.position },
@@ -251,7 +253,10 @@ function CardList({ column, cards, labels, drag }: CardListProps) {
                             }
                             const box = event.currentTarget.getBoundingClientRect();
                             const below = event.clientY > box.top + box.height / 2;
-                            drag.over({ columnId: column.id, position: below ? index + 1 : index });
+                            drag.over({
+                                columnId: column.id,
+                                position: below ? index + 1 : index,
+                            });
                         }}
                         className={[
                             'relative',
@@ -767,17 +772,8 @@ function CardAssigneesEditor({ card, assignable, canEdit }: { card: Card; assign
 function CardDueDateEditor({ card, canEdit }: { card: Card; canEdit: boolean }) {
     const date = dueOn(card);
 
-    if (!canEdit) {
-        return date ? (
-            <section aria-labelledby="card-due-title" className="mt-4">
-                <h3 id="card-due-title" className="text-sm font-medium">
-                    Vencimiento
-                </h3>
-                <div className="mt-1">
-                    <DueDate card={card} />
-                </div>
-            </section>
-        ) : null;
+    if (!canEdit && !date) {
+        return null;
     }
 
     return (
@@ -790,47 +786,49 @@ function CardDueDateEditor({ card, canEdit }: { card: Card; canEdit: boolean }) 
                     <DueDate card={card} />
                 </div>
             )}
-            <Form
-                action={`/cards/${card.id}/due-date`}
-                method="put"
-                options={{ preserveScroll: true }}
-                className="mt-2 flex flex-wrap items-center gap-2"
-            >
-                {({ errors, processing }) => (
-                    <>
-                        <label htmlFor="card-due-on" className="sr-only">
-                            Fecha de vencimiento
-                        </label>
-                        <input
-                            id="card-due-on"
-                            type="date"
-                            name="due_on"
-                            defaultValue={date ?? ''}
-                            required
-                            className="rounded-md border border-zinc-300 px-2 py-1 text-sm"
-                        />
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="rounded-md border border-zinc-300 px-3 py-1 text-sm font-medium hover:bg-zinc-50 disabled:opacity-50"
-                        >
-                            Guardar fecha
-                        </button>
-                        {date && (
-                            <Link
-                                href={`/cards/${card.id}/due-date`}
-                                method="delete"
-                                as="button"
-                                preserveScroll
-                                className="px-2 py-1 text-sm text-zinc-600 hover:text-zinc-900"
+            {canEdit && (
+                <Form
+                    action={`/cards/${card.id}/due-date`}
+                    method="put"
+                    options={{ preserveScroll: true }}
+                    className="mt-2 flex flex-wrap items-center gap-2"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <label htmlFor="card-due-on" className="sr-only">
+                                Fecha de vencimiento
+                            </label>
+                            <input
+                                id="card-due-on"
+                                type="date"
+                                name="due_on"
+                                defaultValue={date ?? ''}
+                                required
+                                className="rounded-md border border-zinc-300 px-2 py-1 text-sm"
+                            />
+                            <button
+                                type="submit"
+                                disabled={processing}
+                                className="rounded-md border border-zinc-300 px-3 py-1 text-sm font-medium hover:bg-zinc-50 disabled:opacity-50"
                             >
-                                Quitar fecha
-                            </Link>
-                        )}
-                        {errors.due_on && <p className="w-full text-sm text-red-600">{errors.due_on}</p>}
-                    </>
-                )}
-            </Form>
+                                Guardar fecha
+                            </button>
+                            {date && (
+                                <Link
+                                    href={`/cards/${card.id}/due-date`}
+                                    method="delete"
+                                    as="button"
+                                    preserveScroll
+                                    className="px-2 py-1 text-sm text-zinc-600 hover:text-zinc-900"
+                                >
+                                    Quitar fecha
+                                </Link>
+                            )}
+                            {errors.due_on && <p className="w-full text-sm text-red-600">{errors.due_on}</p>}
+                        </>
+                    )}
+                </Form>
+            )}
         </section>
     );
 }
