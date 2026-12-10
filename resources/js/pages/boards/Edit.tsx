@@ -1,7 +1,8 @@
 import { Form, Link, usePage } from '@inertiajs/react';
 
+import LabelBadge, { labelColours } from '../../components/LabelBadge';
 import AppLayout from '../../layouts/AppLayout';
-import type { Board, BoardMember, BoardRole, SharedProps, User, Workspace } from '../../types';
+import type { Board, BoardMember, BoardRole, Label, SharedProps, User, Workspace } from '../../types';
 
 const roleOptions: { value: BoardRole; label: string }[] = [
     { value: 'admin', label: 'Administrador' },
@@ -14,9 +15,10 @@ interface Props {
     workspace: Workspace;
     members: BoardMember[];
     candidates: User[];
+    labels: Label[];
 }
 
-export default function Edit({ board, workspace, members, candidates }: Props) {
+export default function Edit({ board, workspace, members, candidates, labels }: Props) {
     const { auth, errors } = usePage<SharedProps & { errors: Record<string, string> }>().props;
 
     return (
@@ -140,6 +142,41 @@ export default function Edit({ board, workspace, members, candidates }: Props) {
                     )}
                 </Form>
             )}
+
+            <h2 className="mt-10 text-lg font-semibold">Etiquetas</h2>
+            <p className="mt-1 text-sm text-zinc-600">Los miembros pueden ponerlas en las tarjetas de este tablero.</p>
+            {labels.length > 0 && (
+                <ul className="mt-4 divide-y divide-zinc-200 rounded-lg border border-zinc-200 bg-white">
+                    {labels.map((label) => (
+                        <li key={label.id} className="px-4 py-3">
+                            <LabelForm label={label} />
+                        </li>
+                    ))}
+                </ul>
+            )}
+            <Form
+                action={`/boards/${board.id}/labels`}
+                method="post"
+                errorBag="new-label"
+                options={{ preserveScroll: true }}
+                resetOnSuccess
+                className="mt-4 max-w-xl rounded-lg border border-dashed border-zinc-300 p-4"
+            >
+                {({ errors, processing }) => (
+                    <>
+                        <input type="hidden" name="_form" value="new-label" />
+                        <h3 className="mb-3 font-medium">Nueva etiqueta</h3>
+                        <LabelFields formName="new-label" errors={errors} />
+                        <button
+                            type="submit"
+                            disabled={processing}
+                            className="mt-3 rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
+                        >
+                            Crear etiqueta
+                        </button>
+                    </>
+                )}
+            </Form>
         </AppLayout>
     );
 }
@@ -206,4 +243,97 @@ function RoleOptions() {
             {option.label}
         </option>
     ));
+}
+
+function LabelForm({ label }: { label: Label }) {
+    const formName = `label-${label.id}`;
+
+    return (
+        <Form
+            action={`/labels/${label.id}`}
+            method="put"
+            errorBag={formName}
+            options={{ preserveScroll: true }}
+            className="flex flex-col gap-3"
+        >
+            {({ errors, processing }) => (
+                <>
+                    <input type="hidden" name="_form" value={formName} />
+                    <span className="self-start">
+                        <LabelBadge label={label} />
+                    </span>
+                    <LabelFields formName={formName} label={label} errors={errors} />
+                    <div className="flex items-center gap-4">
+                        <button
+                            type="submit"
+                            disabled={processing}
+                            className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-50 disabled:opacity-50"
+                        >
+                            Guardar
+                        </button>
+                        <Link
+                            href={`/labels/${label.id}`}
+                            method="delete"
+                            as="button"
+                            preserveScroll
+                            onBefore={() =>
+                                confirm(`¿Eliminar la etiqueta «${label.name}»? Se quitará de todas las tarjetas.`)
+                            }
+                            className="text-sm font-medium text-red-700 hover:text-red-900"
+                        >
+                            Eliminar
+                        </Link>
+                    </div>
+                </>
+            )}
+        </Form>
+    );
+}
+
+interface LabelFieldsProps {
+    formName: string;
+    label?: Label;
+    errors: Record<string, string>;
+}
+
+function LabelFields({ formName, label, errors }: LabelFieldsProps) {
+    return (
+        <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1">
+                <label htmlFor={`${formName}-name`} className="text-sm font-medium">
+                    Nombre
+                </label>
+                <input
+                    id={`${formName}-name`}
+                    name="name"
+                    defaultValue={label?.name}
+                    required
+                    maxLength={50}
+                    className="max-w-xs rounded-md border border-zinc-300 px-3 py-2 text-sm"
+                />
+                {errors.name && <p className="text-sm text-red-600">{errors.name}</p>}
+            </div>
+            <fieldset>
+                <legend className="text-sm font-medium">Color</legend>
+                <div className="mt-1 flex flex-wrap gap-2">
+                    {labelColours.map((colour) => (
+                        <label
+                            key={colour.value}
+                            className={`flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-xs font-medium has-checked:ring-2 has-checked:ring-zinc-900 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ${colour.className}`}
+                        >
+                            <input
+                                type="radio"
+                                name="colour"
+                                value={colour.value}
+                                defaultChecked={colour.value === (label?.colour ?? 'green')}
+                                className="sr-only"
+                            />
+                            {colour.name}
+                        </label>
+                    ))}
+                </div>
+                {errors.colour && <p className="mt-1 text-sm text-red-600">{errors.colour}</p>}
+            </fieldset>
+        </div>
+    );
 }

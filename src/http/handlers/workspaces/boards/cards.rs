@@ -1,3 +1,4 @@
+pub mod labels;
 pub mod positions;
 
 use laravel::broadcast;

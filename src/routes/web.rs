@@ -27,6 +27,9 @@ pub fn routes(route: &mut Router) {
         route.post("/boards/{board}/members", workspaces::boards::members::store);
         route.put("/boards/{board}/members/{user}", workspaces::boards::members::update);
         route.delete("/boards/{board}/members/{user}", workspaces::boards::members::destroy);
+        route.post("/boards/{board}/labels", workspaces::boards::labels::store);
+        route.put("/labels/{label}", workspaces::boards::labels::update);
+        route.delete("/labels/{label}", workspaces::boards::labels::destroy);
         route.post("/boards/{board}/columns", workspaces::boards::columns::store);
         route.put("/columns/{column}", workspaces::boards::columns::update);
         route.put(
@@ -45,6 +48,11 @@ pub fn routes(route: &mut Router) {
         route.post("/columns/{column}/cards", workspaces::boards::cards::store);
         route.get("/cards/{card}", workspaces::boards::cards::show);
         route.put("/cards/{card}", workspaces::boards::cards::update);
+        route.post("/cards/{card}/labels", workspaces::boards::cards::labels::store);
+        route.delete(
+            "/cards/{card}/labels/{label}",
+            workspaces::boards::cards::labels::destroy,
+        );
         route.put("/cards/{card}/position", workspaces::boards::cards::positions::update);
 
         route.get("/workspaces/{workspace}/members", workspaces::members::index);

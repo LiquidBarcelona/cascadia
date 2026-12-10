@@ -1,5 +1,6 @@
 pub mod cards;
 pub mod columns;
+pub mod labels;
 pub mod members;
 
 use laravel::db;
@@ -73,7 +74,7 @@ pub async fn show(Authenticated(user): Authenticated<User>, board: Board) -> lar
     board_page(&user, &board, None).await
 }
 
-pub async fn board_page(user: &User, board: &Board, card: Option<Card>) -> laravel::Result<Page> {
+pub async fn board_page(user: &User, board: &Board, mut card: Option<Card>) -> laravel::Result<Page> {
     let can_configure = user.can(BoardPolicy::configure, board).await?;
     let can_manage_cards = user.can(BoardPolicy::manage_cards, board).await?;
     let workspace = Workspace::find_or_fail(board.workspace_id).await?;
@@ -83,17 +84,22 @@ pub async fn board_page(user: &User, board: &Board, card: Option<Card>) -> larav
     } else {
         Vec::new()
     };
+    let labels = board.ordered_labels().get().await?;
     let column_ids: Vec<u64> = columns.iter().map(|column| column.id).collect();
     let cards = Card::query()
         .filter(Card::column_id.is_in(&column_ids) & Card::is_active())
         .order_by(Card::position)
         .order_by(Card::id)
+        .with(Card::labels)
         .get()
         .await?;
+    if let Some(card) = &mut card {
+        card.load(Card::labels).await?;
+    }
 
     Ok(inertia::render(
         "boards/Show",
-        props! { board, workspace, can_configure, can_manage_cards, columns, archived_columns, cards, card },
+        props! { board, workspace, can_configure, can_manage_cards, columns, archived_columns, cards, card, labels },
     ))
 }
 
@@ -116,11 +122,13 @@ pub async fn edit(Authenticated(user): Authenticated<User>, board: Board) -> lar
         .get()
         .await?;
 
+    let labels = board.ordered_labels().get().await?;
+
     head::merge(Head::new().title(format!("Configuración de {}", board.name)));
 
     Ok(inertia::render(
         "boards/Edit",
-        props! { board, workspace, members, candidates },
+        props! { board, workspace, members, candidates, labels },
     ))
 }
 

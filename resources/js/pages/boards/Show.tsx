@@ -2,8 +2,9 @@ import { Form, Link, router } from '@inertiajs/react';
 import { echoIsConfigured, useEcho } from '@laravel/echo-react';
 import { useEffect, useRef, useState } from 'react';
 
+import LabelBadge from '../../components/LabelBadge';
 import AppLayout from '../../layouts/AppLayout';
-import type { Board, Card, Column, Workspace } from '../../types';
+import type { Board, Card, Column, Label, Workspace } from '../../types';
 
 interface Props {
     board: Board;
@@ -14,6 +15,7 @@ interface Props {
     archived_columns: Column[];
     cards: Card[];
     card: Card | null;
+    labels: Label[];
 }
 
 export default function Show({
@@ -25,6 +27,7 @@ export default function Show({
     archived_columns,
     cards,
     card,
+    labels,
 }: Props) {
     const drag = useCardDrag(cards);
 
@@ -67,6 +70,7 @@ export default function Show({
                         <CardList
                             column={column}
                             cards={cards.filter((card) => card.column_id === column.id)}
+                            labels={labels}
                             drag={can_manage_cards ? drag : null}
                         />
                         {can_manage_cards && <NewCardForm column={column} />}
@@ -103,7 +107,7 @@ export default function Show({
                 </details>
             )}
 
-            {card && <CardPanel key={card.id} board={board} card={card} canEdit={can_manage_cards} />}
+            {card && <CardPanel key={card.id} board={board} card={card} labels={labels} canEdit={can_manage_cards} />}
         </AppLayout>
     );
 }
@@ -174,7 +178,14 @@ function moveCard(cards: Card[], card: Card, target: DropTarget): Card[] {
     return [...others.slice(0, index), { ...card, column_id: target.columnId }, ...others.slice(index)];
 }
 
-function CardList({ column, cards, drag }: { column: Column; cards: Card[]; drag: CardDrag | null }) {
+interface CardListProps {
+    column: Column;
+    cards: Card[];
+    labels: Label[];
+    drag: CardDrag | null;
+}
+
+function CardList({ column, cards, labels, drag }: CardListProps) {
     if (cards.length === 0 && !drag) {
         return null;
     }
@@ -251,7 +262,10 @@ function CardList({ column, cards, drag }: { column: Column; cards: Card[]; drag
                                     ⠿
                                 </span>
                             )}
-                            <span>{card.title}</span>
+                            <span className="flex flex-col gap-1">
+                                <CardLabels card={card} labels={labels} />
+                                <span>{card.title}</span>
+                            </span>
                         </Link>
                     </li>
                 );
@@ -300,7 +314,33 @@ function NewCardForm({ column }: { column: Column }) {
     );
 }
 
-function CardPanel({ board, card, canEdit }: { board: Board; card: Card; canEdit: boolean }) {
+function CardLabels({ card, labels }: { card: Card; labels: Label[] }) {
+    const onCard = labelsOf(card, labels);
+    if (onCard.length === 0) {
+        return null;
+    }
+
+    return (
+        <span className="flex flex-wrap gap-1">
+            {onCard.map((label) => (
+                <LabelBadge key={label.id} label={label} />
+            ))}
+        </span>
+    );
+}
+
+function labelsOf(card: Card, labels: Label[]): Label[] {
+    return labels.filter((label) => card.labels?.some((onCard) => onCard.id === label.id));
+}
+
+interface CardPanelProps {
+    board: Board;
+    card: Card;
+    labels: Label[];
+    canEdit: boolean;
+}
+
+function CardPanel({ board, card, labels, canEdit }: CardPanelProps) {
     const dialog = useRef<HTMLDialogElement>(null);
 
     useEffect(() => {
@@ -332,6 +372,8 @@ function CardPanel({ board, card, canEdit }: { board: Board; card: Card; canEdit
                     ✕
                 </button>
             </div>
+
+            <CardLabelsEditor card={card} labels={labels} canEdit={canEdit} />
 
             {canEdit ? (
                 <Form
@@ -531,6 +573,85 @@ function NewColumnForm({ board }: { board: Board }) {
                 </>
             )}
         </Form>
+    );
+}
+
+function CardLabelsEditor({ card, labels, canEdit }: { card: Card; labels: Label[]; canEdit: boolean }) {
+    const onCard = labelsOf(card, labels);
+    const available = labels.filter((label) => !onCard.includes(label));
+
+    if (!canEdit) {
+        return onCard.length > 0 ? (
+            <div className="mt-2">
+                <CardLabels card={card} labels={labels} />
+            </div>
+        ) : null;
+    }
+
+    return (
+        <section aria-labelledby="card-labels-title" className="mt-2">
+            <h3 id="card-labels-title" className="text-sm font-medium">
+                Etiquetas
+            </h3>
+            {onCard.length > 0 && (
+                <ul className="mt-1 flex flex-wrap gap-2">
+                    {onCard.map((label) => (
+                        <li key={label.id} className="flex items-center gap-1">
+                            <LabelBadge label={label} />
+                            <Link
+                                href={`/cards/${card.id}/labels/${label.id}`}
+                                method="delete"
+                                as="button"
+                                preserveScroll
+                                aria-label={`Quitar la etiqueta ${label.name}`}
+                                className="rounded px-1 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
+                            >
+                                ✕
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            {labels.length === 0 ? (
+                <p className="mt-1 text-sm text-zinc-600">Este tablero todavía no tiene etiquetas.</p>
+            ) : (
+                available.length > 0 && (
+                    <Form
+                        action={`/cards/${card.id}/labels`}
+                        method="post"
+                        options={{ preserveScroll: true }}
+                        className="mt-2 flex items-center gap-2"
+                    >
+                        {({ errors, processing }) => (
+                            <>
+                                <label htmlFor="card-label-id" className="sr-only">
+                                    Etiqueta para añadir
+                                </label>
+                                <select
+                                    id="card-label-id"
+                                    name="label_id"
+                                    className="rounded-md border border-zinc-300 px-2 py-1 text-sm"
+                                >
+                                    {available.map((label) => (
+                                        <option key={label.id} value={label.id}>
+                                            {label.name}
+                                        </option>
+                                    ))}
+                                </select>
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="rounded-md border border-zinc-300 px-3 py-1 text-sm font-medium hover:bg-zinc-50 disabled:opacity-50"
+                                >
+                                    Añadir etiqueta
+                                </button>
+                                {errors.label_id && <p className="text-sm text-red-600">{errors.label_id}</p>}
+                            </>
+                        )}
+                    </Form>
+                )
+            )}
+        </section>
     );
 }
 
