@@ -266,6 +266,30 @@ async fn cards_only_move_to_active_columns_of_the_same_board(app: Application) -
 }
 
 #[laravel::test]
+async fn archived_cards_cannot_be_moved(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let todo = column(&board, 0).await?;
+    let done = column(&board, 1).await?;
+    let task = create!(Card::factory() {
+        column: &todo,
+        position: 0,
+        archived_at: laravel::now(),
+    })
+    .await?;
+    let member = board_user(&board, BoardRole::Member).await?;
+
+    app.put(format!("/cards/{}/position", task.id))
+        .acting_as(&member)
+        .form([("column_id", done.id.to_string()), ("position", "0".to_string())])
+        .await
+        .assert_invalid(&["position"]);
+
+    assert_eq!(Card::find_or_fail(task.id).await?.column_id, todo.id);
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn observers_cannot_move_cards(app: Application) -> laravel::Result<()> {
     let board = Board::factory().create().await?;
     let todo = column(&board, 0).await?;
