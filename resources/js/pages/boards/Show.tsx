@@ -25,6 +25,8 @@ export default function Show({
     cards,
     card,
 }: Props) {
+    const drag = useCardDrag(cards);
+
     return (
         <AppLayout>
             <Link
@@ -60,7 +62,11 @@ export default function Show({
                         ) : (
                             <h2 className="font-semibold">{column.name}</h2>
                         )}
-                        <CardList cards={cards.filter((card) => card.column_id === column.id)} />
+                        <CardList
+                            column={column}
+                            cards={cards.filter((card) => card.column_id === column.id)}
+                            drag={can_manage_cards ? drag : null}
+                        />
                         {can_manage_cards && <NewCardForm column={column} />}
                     </li>
                 ))}
@@ -100,24 +106,154 @@ export default function Show({
     );
 }
 
-function CardList({ cards }: { cards: Card[] }) {
-    if (cards.length === 0) {
+interface DropTarget {
+    columnId: number;
+    position: number;
+}
+
+interface CardDrag {
+    dragged: Card | null;
+    target: DropTarget | null;
+    start: (card: Card) => void;
+    over: (target: DropTarget) => void;
+    drop: () => void;
+    end: () => void;
+}
+
+function useCardDrag(cards: Card[]): CardDrag {
+    const [dragged, setDragged] = useState<Card | null>(null);
+    const [target, setTarget] = useState<DropTarget | null>(null);
+
+    const end = () => {
+        setDragged(null);
+        setTarget(null);
+    };
+
+    const drop = () => {
+        if (dragged && target && !isCurrentPlace(cards, dragged, target)) {
+            router
+                .optimistic<Props>((props) => ({ cards: moveCard(props.cards, dragged, target) }))
+                .put(
+                    `/cards/${dragged.id}/position`,
+                    { column_id: target.columnId, position: target.position },
+                    { preserveScroll: true },
+                );
+        }
+        end();
+    };
+
+    return {
+        dragged,
+        target,
+        start: setDragged,
+        over: (next) => {
+            if (next.columnId !== target?.columnId || next.position !== target.position) {
+                setTarget(next);
+            }
+        },
+        drop,
+        end,
+    };
+}
+
+function isCurrentPlace(cards: Card[], card: Card, target: DropTarget) {
+    const column = cards.filter((other) => other.column_id === card.column_id);
+
+    return target.columnId === card.column_id && column.indexOf(card) === target.position;
+}
+
+function moveCard(cards: Card[], card: Card, target: DropTarget): Card[] {
+    const others = cards.filter((other) => other.id !== card.id);
+    const column = others.filter((other) => other.column_id === target.columnId);
+    const after = column[target.position - 1];
+    const before = column[target.position];
+    const index = before ? others.indexOf(before) : after ? others.indexOf(after) + 1 : others.length;
+
+    return [...others.slice(0, index), { ...card, column_id: target.columnId }, ...others.slice(index)];
+}
+
+function CardList({ column, cards, drag }: { column: Column; cards: Card[]; drag: CardDrag | null }) {
+    if (cards.length === 0 && !drag) {
         return null;
     }
 
+    const others = cards.filter((card) => card.id !== drag?.dragged?.id);
+    const target = drag?.dragged && drag.target?.columnId === column.id ? drag.target.position : null;
+
     return (
-        <ol className="mt-3 flex flex-col gap-2" aria-label="Tarjetas">
-            {cards.map((card) => (
-                <li key={card.id}>
-                    <Link
-                        href={`/cards/${card.id}`}
-                        preserveScroll
-                        className="block rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm shadow-sm hover:border-zinc-400"
+        <ol
+            className={`mt-3 flex min-h-8 flex-col gap-2 rounded-md ${target !== null && others.length === 0 ? 'bg-sky-100' : ''}`}
+            aria-label="Tarjetas"
+            onDragOver={(event) => {
+                if (!drag?.dragged) {
+                    return;
+                }
+                event.preventDefault();
+                if (event.target === event.currentTarget) {
+                    drag.over({ columnId: column.id, position: others.length });
+                }
+            }}
+            onDrop={(event) => {
+                event.preventDefault();
+                drag?.drop();
+            }}
+        >
+            {cards.map((card) => {
+                const index = others.indexOf(card);
+                const lineAbove = target !== null && index !== -1 && index === target;
+                const lineBelow =
+                    target !== null && index !== -1 && index === others.length - 1 && target === others.length;
+
+                return (
+                    <li
+                        key={card.id}
+                        draggable={drag !== null}
+                        onDragStart={(event) => {
+                            event.dataTransfer.effectAllowed = 'move';
+                            event.dataTransfer.setData('text/plain', card.title);
+                            drag?.start(card);
+                        }}
+                        onDragEnd={() => drag?.end()}
+                        onDragOver={(event) => {
+                            if (!drag?.dragged) {
+                                return;
+                            }
+                            event.preventDefault();
+                            event.stopPropagation();
+                            if (index === -1) {
+                                return;
+                            }
+                            const box = event.currentTarget.getBoundingClientRect();
+                            const below = event.clientY > box.top + box.height / 2;
+                            drag.over({ columnId: column.id, position: below ? index + 1 : index });
+                        }}
+                        className={[
+                            'relative',
+                            drag?.dragged?.id === card.id ? 'opacity-40' : '',
+                            lineAbove
+                                ? 'before:absolute before:inset-x-0 before:-top-1.5 before:h-0.5 before:bg-sky-500'
+                                : '',
+                            lineBelow
+                                ? 'after:absolute after:inset-x-0 after:-bottom-1.5 after:h-0.5 after:bg-sky-500'
+                                : '',
+                        ].join(' ')}
                     >
-                        {card.title}
-                    </Link>
-                </li>
-            ))}
+                        <Link
+                            href={`/cards/${card.id}`}
+                            preserveScroll
+                            draggable={false}
+                            className={`flex items-start gap-2 rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm shadow-sm hover:border-zinc-400 ${drag ? 'cursor-grab' : ''}`}
+                        >
+                            {drag && (
+                                <span aria-hidden="true" className="select-none text-zinc-400">
+                                    ⠿
+                                </span>
+                            )}
+                            <span>{card.title}</span>
+                        </Link>
+                    </li>
+                );
+            })}
         </ol>
     );
 }

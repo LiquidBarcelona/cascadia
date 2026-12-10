@@ -179,6 +179,135 @@ async fn members_edit_the_title_and_description_of_a_card(app: Application) -> l
     Ok(())
 }
 
+#[laravel::test]
+async fn members_move_cards_to_another_column(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let todo = column(&board, 0).await?;
+    let done = column(&board, 1).await?;
+    let a = card(&todo, 0).await?;
+    let b = card(&todo, 1).await?;
+    let c = card(&todo, 2).await?;
+    let x = card(&done, 0).await?;
+    let y = card(&done, 1).await?;
+    let member = board_user(&board, BoardRole::Member).await?;
+
+    app.put(format!("/cards/{}/position", b.id))
+        .acting_as(&member)
+        .form([("column_id", done.id.to_string()), ("position", "1".to_string())])
+        .await
+        .assert_redirect_to(format!("/boards/{}", board.id));
+
+    assert_eq!(order(&todo).await?, [(a.id, 0), (c.id, 1)]);
+    assert_eq!(order(&done).await?, [(x.id, 0), (b.id, 1), (y.id, 2)]);
+
+    app.put(format!("/cards/{}/position", a.id))
+        .acting_as(&member)
+        .form([("column_id", done.id.to_string()), ("position", "99".to_string())])
+        .await
+        .assert_redirect_to(format!("/boards/{}", board.id));
+
+    assert_eq!(order(&todo).await?, [(c.id, 0)]);
+    assert_eq!(order(&done).await?, [(x.id, 0), (b.id, 1), (y.id, 2), (a.id, 3)]);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn members_reorder_cards_inside_a_column(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let todo = column(&board, 0).await?;
+    let a = card(&todo, 0).await?;
+    let b = card(&todo, 1).await?;
+    let c = card(&todo, 2).await?;
+    let member = board_user(&board, BoardRole::Member).await?;
+
+    app.put(format!("/cards/{}/position", c.id))
+        .acting_as(&member)
+        .form([("column_id", todo.id.to_string()), ("position", "0".to_string())])
+        .await
+        .assert_redirect_to(format!("/boards/{}", board.id));
+    assert_eq!(order(&todo).await?, [(c.id, 0), (a.id, 1), (b.id, 2)]);
+
+    app.put(format!("/cards/{}/position", c.id))
+        .acting_as(&member)
+        .form([("column_id", todo.id.to_string()), ("position", "2".to_string())])
+        .await
+        .assert_redirect_to(format!("/boards/{}", board.id));
+    assert_eq!(order(&todo).await?, [(a.id, 0), (b.id, 1), (c.id, 2)]);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn cards_only_move_to_active_columns_of_the_same_board(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let todo = column(&board, 0).await?;
+    let task = card(&todo, 0).await?;
+    let old = create!(Column::factory() {
+        board: &board,
+        position: 1,
+        archived_at: laravel::now(),
+    })
+    .await?;
+    let elsewhere = column(&Board::factory().create().await?, 0).await?;
+    let member = board_user(&board, BoardRole::Member).await?;
+
+    for target in [&old, &elsewhere] {
+        app.put(format!("/cards/{}/position", task.id))
+            .acting_as(&member)
+            .form([("column_id", target.id.to_string()), ("position", "0".to_string())])
+            .await
+            .assert_invalid(&["column_id"]);
+    }
+
+    assert_eq!(Card::find_or_fail(task.id).await?.column_id, todo.id);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn archived_cards_cannot_be_moved(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let todo = column(&board, 0).await?;
+    let done = column(&board, 1).await?;
+    let task = create!(Card::factory() {
+        column: &todo,
+        position: 0,
+        archived_at: laravel::now(),
+    })
+    .await?;
+    let member = board_user(&board, BoardRole::Member).await?;
+
+    app.put(format!("/cards/{}/position", task.id))
+        .acting_as(&member)
+        .form([("column_id", done.id.to_string()), ("position", "0".to_string())])
+        .await
+        .assert_invalid(&["position"]);
+
+    assert_eq!(Card::find_or_fail(task.id).await?.column_id, todo.id);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn observers_cannot_move_cards(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let todo = column(&board, 0).await?;
+    let done = column(&board, 1).await?;
+    let task = card(&todo, 0).await?;
+    let observer = board_user(&board, BoardRole::Observer).await?;
+
+    app.put(format!("/cards/{}/position", task.id))
+        .acting_as(&observer)
+        .form([("column_id", done.id.to_string()), ("position", "0".to_string())])
+        .await
+        .assert_forbidden();
+
+    assert_eq!(Card::find_or_fail(task.id).await?.column_id, todo.id);
+
+    Ok(())
+}
+
 async fn board_user(board: &Board, role: BoardRole) -> laravel::Result<User> {
     let user = User::factory().create().await?;
     let workspace = Workspace::find_or_fail(board.workspace_id).await?;
@@ -205,4 +334,15 @@ async fn column(board: &Board, position: i32) -> laravel::Result<Column> {
 
 async fn card(column: &Column, position: i32) -> laravel::Result<Card> {
     create!(Card::factory() { column: column, position }).await
+}
+
+async fn order(column: &Column) -> laravel::Result<Vec<(u64, i32)>> {
+    let cards = column
+        .cards()
+        .filter(Card::is_active())
+        .order_by(Card::position)
+        .get()
+        .await?;
+
+    Ok(cards.iter().map(|card| (card.id, card.position)).collect())
 }
