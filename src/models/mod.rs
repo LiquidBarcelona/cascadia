@@ -1,9 +1,11 @@
 mod board;
+mod column;
 mod invitation;
 mod user;
 mod workspace;
 
 pub use board::{Board, BoardFactory, BoardMembership, BoardPolicy, BoardRole, BoardVisibility};
+pub use column::{Column, ColumnFactory};
 pub use invitation::{Invitation, InvitationFactory};
 pub use user::{User, UserFactory};
 pub use workspace::{Membership, Workspace, WorkspaceFactory, WorkspacePolicy, WorkspaceRole};

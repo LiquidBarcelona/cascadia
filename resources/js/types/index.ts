@@ -66,3 +66,13 @@ export interface BoardMember extends User {
         role: BoardRole;
     };
 }
+
+export interface Column {
+    id: number;
+    board_id: number;
+    name: string;
+    position: number;
+    archived_at: string | null;
+    created_at: string;
+    updated_at: string;
+}
