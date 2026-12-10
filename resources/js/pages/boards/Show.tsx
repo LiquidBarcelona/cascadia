@@ -1,18 +1,30 @@
-import { Form, Link } from '@inertiajs/react';
-import { useState } from 'react';
+import { Form, Link, router } from '@inertiajs/react';
+import { useEffect, useRef, useState } from 'react';
 
 import AppLayout from '../../layouts/AppLayout';
-import type { Board, Column, Workspace } from '../../types';
+import type { Board, Card, Column, Workspace } from '../../types';
 
 interface Props {
     board: Board;
     workspace: Workspace;
     can_configure: boolean;
+    can_manage_cards: boolean;
     columns: Column[];
     archived_columns: Column[];
+    cards: Card[];
+    card: Card | null;
 }
 
-export default function Show({ board, workspace, can_configure, columns, archived_columns }: Props) {
+export default function Show({
+    board,
+    workspace,
+    can_configure,
+    can_manage_cards,
+    columns,
+    archived_columns,
+    cards,
+    card,
+}: Props) {
     return (
         <AppLayout>
             <Link
@@ -48,6 +60,8 @@ export default function Show({ board, workspace, can_configure, columns, archive
                         ) : (
                             <h2 className="font-semibold">{column.name}</h2>
                         )}
+                        <CardList cards={cards.filter((card) => card.column_id === column.id)} />
+                        {can_manage_cards && <NewCardForm column={column} />}
                     </li>
                 ))}
                 {can_configure && (
@@ -80,7 +94,159 @@ export default function Show({ board, workspace, can_configure, columns, archive
                     </ul>
                 </details>
             )}
+
+            {card && <CardPanel key={card.id} board={board} card={card} canEdit={can_manage_cards} />}
         </AppLayout>
+    );
+}
+
+function CardList({ cards }: { cards: Card[] }) {
+    if (cards.length === 0) {
+        return null;
+    }
+
+    return (
+        <ol className="mt-3 flex flex-col gap-2" aria-label="Tarjetas">
+            {cards.map((card) => (
+                <li key={card.id}>
+                    <Link
+                        href={`/cards/${card.id}`}
+                        preserveScroll
+                        className="block rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm shadow-sm hover:border-zinc-400"
+                    >
+                        {card.title}
+                    </Link>
+                </li>
+            ))}
+        </ol>
+    );
+}
+
+function NewCardForm({ column }: { column: Column }) {
+    const formName = `new-card-${column.id}`;
+
+    return (
+        <Form
+            action={`/columns/${column.id}/cards`}
+            method="post"
+            errorBag={formName}
+            options={{ preserveScroll: true }}
+            resetOnSuccess
+            className="mt-3 flex flex-col gap-2"
+        >
+            {({ errors, processing }) => (
+                <>
+                    <input type="hidden" name="_form" value={formName} />
+                    <label htmlFor={`${formName}-title`} className="sr-only">
+                        Título de la nueva tarjeta en {column.name}
+                    </label>
+                    <input
+                        id={`${formName}-title`}
+                        name="title"
+                        required
+                        maxLength={255}
+                        placeholder="Añadir una tarjeta…"
+                        className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm"
+                    />
+                    {errors.title && <p className="text-sm text-red-600">{errors.title}</p>}
+                    <button
+                        type="submit"
+                        disabled={processing}
+                        className="self-start rounded-md bg-zinc-900 px-3 py-1 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
+                    >
+                        Añadir tarjeta
+                    </button>
+                </>
+            )}
+        </Form>
+    );
+}
+
+function CardPanel({ board, card, canEdit }: { board: Board; card: Card; canEdit: boolean }) {
+    const dialog = useRef<HTMLDialogElement>(null);
+
+    useEffect(() => {
+        dialog.current?.showModal();
+    }, []);
+
+    const close = () => router.visit(`/boards/${board.id}`, { preserveScroll: true });
+
+    return (
+        <dialog
+            ref={dialog}
+            aria-labelledby="card-title"
+            onCancel={(event) => {
+                event.preventDefault();
+                close();
+            }}
+            className="m-auto w-full max-w-lg rounded-lg p-6 shadow-xl backdrop:bg-zinc-900/40"
+        >
+            <div className="flex items-start justify-between gap-4">
+                <h2 id="card-title" className={canEdit ? 'sr-only' : 'text-xl font-semibold'}>
+                    {card.title}
+                </h2>
+                <button
+                    type="button"
+                    onClick={close}
+                    aria-label="Cerrar tarjeta"
+                    className="ml-auto rounded px-2 py-1 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
+                >
+                    ✕
+                </button>
+            </div>
+
+            {canEdit ? (
+                <Form
+                    action={`/cards/${card.id}`}
+                    method="put"
+                    options={{ preserveScroll: true }}
+                    className="mt-2 flex flex-col gap-3"
+                >
+                    {({ errors, processing, recentlySuccessful }) => (
+                        <>
+                            <label htmlFor="card-title-input" className="text-sm font-medium">
+                                Título
+                            </label>
+                            <input
+                                id="card-title-input"
+                                name="title"
+                                defaultValue={card.title}
+                                required
+                                maxLength={255}
+                                className="rounded-md border border-zinc-300 px-2 py-1"
+                            />
+                            {errors.title && <p className="text-sm text-red-600">{errors.title}</p>}
+                            <label htmlFor="card-description" className="text-sm font-medium">
+                                Descripción
+                            </label>
+                            <textarea
+                                id="card-description"
+                                name="description"
+                                defaultValue={card.description ?? ''}
+                                rows={6}
+                                maxLength={10000}
+                                className="rounded-md border border-zinc-300 px-2 py-1"
+                            />
+                            {errors.description && <p className="text-sm text-red-600">{errors.description}</p>}
+                            <div className="flex items-center gap-3">
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
+                                >
+                                    Guardar
+                                </button>
+                                {recentlySuccessful && <p className="text-sm text-zinc-600">Guardado.</p>}
+                            </div>
+                        </>
+                    )}
+                </Form>
+            ) : (
+                <p className="mt-4 whitespace-pre-line text-zinc-700">
+                    {card.description ?? 'Esta tarjeta no tiene descripción.'}
+                </p>
+            )}
+        </dialog>
     );
 }
 

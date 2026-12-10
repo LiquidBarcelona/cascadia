@@ -76,3 +76,16 @@ export interface Column {
     created_at: string;
     updated_at: string;
 }
+
+export interface Card {
+    id: number;
+    column_id: number;
+    creator_id: number;
+    title: string;
+    description: string | null;
+    position: number;
+    due_at: string | null;
+    archived_at: string | null;
+    created_at: string;
+    updated_at: string;
+}

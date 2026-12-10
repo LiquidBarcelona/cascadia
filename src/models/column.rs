@@ -1,8 +1,8 @@
 use laravel::db::Condition;
-use laravel::model::{BelongsTo, Faker, IntoCreate, create, factory, model};
+use laravel::model::{BelongsTo, Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
-use crate::models::Board;
+use crate::models::{Board, Card};
 
 #[model]
 pub struct Column {
@@ -16,6 +16,8 @@ pub struct Column {
 
     #[belongs_to]
     pub board: BelongsTo<Board>,
+    #[has_many]
+    pub cards: HasMany<Card>,
 }
 
 impl Column {

@@ -1,3 +1,4 @@
+pub mod cards;
 pub mod columns;
 pub mod members;
 
@@ -8,7 +9,7 @@ use laravel::model::{create, joined, update};
 use laravel::prelude::*;
 
 use crate::models::{
-    Board, BoardMembership, BoardPolicy, BoardRole, BoardVisibility, Column, User, Workspace, WorkspacePolicy,
+    Board, BoardMembership, BoardPolicy, BoardRole, BoardVisibility, Card, Column, User, Workspace, WorkspacePolicy,
 };
 
 #[laravel::input(fills = Board)]
@@ -67,7 +68,14 @@ pub async fn store(
 pub async fn show(Authenticated(user): Authenticated<User>, board: Board) -> laravel::Result<Page> {
     user.authorize(BoardPolicy::view, &board).await?;
 
-    let can_configure = user.can(BoardPolicy::configure, &board).await?;
+    head::merge(Head::new().title(&board.name));
+
+    board_page(&user, &board, None).await
+}
+
+pub async fn board_page(user: &User, board: &Board, card: Option<Card>) -> laravel::Result<Page> {
+    let can_configure = user.can(BoardPolicy::configure, board).await?;
+    let can_manage_cards = user.can(BoardPolicy::manage_cards, board).await?;
     let workspace = Workspace::find_or_fail(board.workspace_id).await?;
     let columns = board.ordered_columns().filter(Column::is_active()).get().await?;
     let archived_columns = if can_configure {
@@ -75,12 +83,17 @@ pub async fn show(Authenticated(user): Authenticated<User>, board: Board) -> lar
     } else {
         Vec::new()
     };
-
-    head::merge(Head::new().title(&board.name));
+    let column_ids: Vec<u64> = columns.iter().map(|column| column.id).collect();
+    let cards = Card::query()
+        .filter(Card::column_id.is_in(&column_ids) & Card::is_active())
+        .order_by(Card::position)
+        .order_by(Card::id)
+        .get()
+        .await?;
 
     Ok(inertia::render(
         "boards/Show",
-        props! { board, workspace, can_configure, columns, archived_columns },
+        props! { board, workspace, can_configure, can_manage_cards, columns, archived_columns, cards, card },
     ))
 }
 
