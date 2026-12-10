@@ -3,7 +3,7 @@ import { Form, Link } from '@inertiajs/react';
 import TextField from '../../components/TextField';
 import AuthLayout from '../../layouts/AuthLayout';
 
-export default function Register() {
+export default function Register({ email }: { email: string | null }) {
     return (
         <AuthLayout title="Crear cuenta">
             <Form
@@ -29,6 +29,7 @@ export default function Register() {
                             type="email"
                             label="Correo electrónico"
                             error={errors.email}
+                            defaultValue={email ?? ''}
                             required
                             autoComplete="email"
                         />

@@ -1,0 +1,26 @@
+{% extends "laravel::mail.message" %}
+{% import "laravel::mail.components" as mail %}
+
+{% block content %}
+    <h1>Te han invitado a {{ workspace_name }}</h1>
+    <p>
+        {{ inviter_name }} te ha invitado a unirte al espacio de trabajo
+        <strong>{{ workspace_name }}</strong> en {{ app_name }} como {{ role }}.
+    </p>
+    <p>Si todavía no tienes cuenta, podrás crearla al abrir el enlace.</p>
+
+    {{ mail.button("Aceptar la invitación", url) }}
+{% endblock %}
+
+{% block subcopy %}
+    {% call mail.subcopy() %}
+        El enlace caduca en 7 días. Si no esperabas esta invitación, puedes ignorar este correo.<br>
+        Si el botón no funciona, copia esta dirección en tu navegador: {{ url }}
+    {% endcall %}
+{% endblock %}
+
+{% block footer %}
+    {% call mail.footer() %}
+        © {{ app_name }}. Todos los derechos reservados.
+    {% endcall %}
+{% endblock %}

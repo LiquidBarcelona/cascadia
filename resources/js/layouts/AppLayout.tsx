@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import type { SharedProps } from '../types';
 
 export default function AppLayout({ children }: { children: ReactNode }) {
-    const { name, auth } = usePage<SharedProps>().props;
+    const { name, auth, status } = usePage<SharedProps>().props;
 
     return (
         <div className="min-h-screen bg-zinc-50 text-zinc-900">
@@ -41,7 +41,17 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 </div>
             </header>
 
-            <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">{children}</main>
+            <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+                {status && (
+                    <p
+                        role="status"
+                        className="mb-6 rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800"
+                    >
+                        {status}
+                    </p>
+                )}
+                {children}
+            </main>
         </div>
     );
 }

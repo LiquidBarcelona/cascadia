@@ -32,10 +32,15 @@ pub struct Registration {
     password: Password,
 }
 
-pub async fn create() -> Page {
+#[laravel::query]
+pub struct RegistrationPrefill {
+    email: Option<String>,
+}
+
+pub async fn create(Query(prefill): Query<RegistrationPrefill>) -> Page {
     head::merge(Head::new().title("Crear cuenta"));
 
-    inertia::render("auth/Register", props! {})
+    inertia::render("auth/Register", props! { email => prefill.email })
 }
 
 pub async fn store(auth: Auth<User>, Valid(form): Valid<Registration>) -> laravel::Result<Redirect> {
@@ -48,5 +53,5 @@ pub async fn store(auth: Auth<User>, Valid(form): Valid<Registration>) -> larave
 
     auth.login(&user).await?;
 
-    Ok(redirect!(home::show))
+    Ok(Redirect::intended(home::show, ()))
 }

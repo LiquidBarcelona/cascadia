@@ -13,12 +13,20 @@ export default function Show({ workspace, boards }: { workspace: Workspace; boar
             </Link>
             <div className="mt-2 flex items-center justify-between gap-4">
                 <h1 className="text-2xl font-semibold">{workspace.name}</h1>
-                <Link
-                    href={`/workspaces/${workspace.id}/boards/create`}
-                    className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700"
-                >
-                    Nuevo tablero
-                </Link>
+                <div className="flex items-center gap-4">
+                    <Link
+                        href={`/workspaces/${workspace.id}/members`}
+                        className="text-sm font-medium text-zinc-600 hover:text-zinc-900"
+                    >
+                        Miembros
+                    </Link>
+                    <Link
+                        href={`/workspaces/${workspace.id}/boards/create`}
+                        className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700"
+                    >
+                        Nuevo tablero
+                    </Link>
+                </div>
             </div>
             {workspace.description && <p className="mt-2 whitespace-pre-line text-zinc-600">{workspace.description}</p>}
 
