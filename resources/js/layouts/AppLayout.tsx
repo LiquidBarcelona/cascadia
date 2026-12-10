@@ -5,15 +5,29 @@ import NotificationBell from '../components/NotificationBell';
 import type { SharedProps } from '../types';
 
 export default function AppLayout({ children }: { children: ReactNode }) {
-    const { name, auth, status, notifications } = usePage<SharedProps>().props;
+    const { url, props } = usePage<SharedProps>();
+    const { name, auth, status, notifications } = props;
 
     return (
         <div className="min-h-screen bg-zinc-50 text-zinc-900">
             <header className="border-b border-zinc-200 bg-white">
                 <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-                    <Link href="/" className="text-lg font-semibold">
-                        {name}
-                    </Link>
+                    <div className="flex items-center gap-6">
+                        <Link href="/" className="text-lg font-semibold">
+                            {name}
+                        </Link>
+                        {auth.user && (
+                            <nav aria-label="Principal">
+                                <Link
+                                    href="/my-tasks"
+                                    className="rounded-md px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-100 aria-[current=page]:bg-zinc-100 aria-[current=page]:text-zinc-900"
+                                    aria-current={url === '/my-tasks' ? 'page' : undefined}
+                                >
+                                    Mis tareas
+                                </Link>
+                            </nav>
+                        )}
+                    </div>
 
                     {auth.user && (
                         <div className="flex items-center gap-2">
