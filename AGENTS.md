@@ -8,6 +8,7 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 - Database: PostgreSQL 18 in Docker (same as CI). Start it with `docker compose -p cascadia up -d --wait` before running tests or the app. `DATABASE_URL=postgres://postgres@127.0.0.1/cascadia`.
 - The UI language is Spanish.
 - Archiving never deletes: use an `archived_at` timestamp.
+- Real-time board updates go through Reverb (the `reverb` feature of `laravel-rust`). For local dev, copy the `BROADCAST_CONNECTION=reverb` and `REVERB_*` values from `.env.example`, then `npm run dev`, which starts the app, the queue worker (broadcasts are queued), Vite and Reverb (`laravel reverb:start`, or `cargo run -- reverb:start`, on port 8080). Without `VITE_REVERB_APP_KEY` the frontend skips Echo and boards simply don't update live. Tests use `broadcast::fake()` and need no Reverb server.
 
 ## Project Layout
 

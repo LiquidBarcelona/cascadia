@@ -1,4 +1,5 @@
 import { Form, Link, router } from '@inertiajs/react';
+import { echoIsConfigured, useEcho } from '@laravel/echo-react';
 import { useEffect, useRef, useState } from 'react';
 
 import AppLayout from '../../layouts/AppLayout';
@@ -29,6 +30,7 @@ export default function Show({
 
     return (
         <AppLayout>
+            {echoIsConfigured() && <BoardUpdates board={board} />}
             <Link
                 href={`/workspaces/${workspace.id}`}
                 className="text-sm font-medium text-zinc-600 hover:text-zinc-900"
@@ -530,4 +532,12 @@ function NewColumnForm({ board }: { board: Board }) {
             )}
         </Form>
     );
+}
+
+function BoardUpdates({ board }: { board: Board }) {
+    useEcho(`boards.${board.id}`, ['CardCreated', 'CardMoved'], () => {
+        router.reload({ only: ['columns', 'cards'] });
+    });
+
+    return null;
 }

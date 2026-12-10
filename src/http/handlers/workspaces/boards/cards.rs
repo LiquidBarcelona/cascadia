@@ -1,11 +1,13 @@
 pub mod positions;
 
+use laravel::broadcast;
 use laravel::head::{self, Head};
 use laravel::inertia::Page;
 use laravel::model::{create, update};
 use laravel::prelude::*;
 use laravel::validation::invalid;
 
+use crate::events::CardCreated;
 use crate::http::handlers::workspaces::boards;
 use crate::models::{Board, BoardPolicy, Card, Column, User};
 
@@ -44,12 +46,20 @@ pub async fn store(
     }
 
     let last: Option<i32> = column.cards().max(Card::position).await?;
-    create!(Card {
+    let card = create!(Card {
         column: &column,
         creator: &user,
         position: last.map_or(0, |position| position + 1),
         ..input
     })
+    .await?;
+
+    broadcast::event(CardCreated {
+        board_id: board.id,
+        card_id: card.id,
+        column_id: column.id,
+    })
+    .to_others()
     .await?;
 
     Ok(redirect!(boards::show, &board))
