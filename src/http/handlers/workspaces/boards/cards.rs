@@ -1,3 +1,4 @@
+pub mod archives;
 pub mod assignees;
 pub mod checklist_items;
 pub mod due_dates;
@@ -89,6 +90,16 @@ pub async fn update(
     update!(card { ..input }).await?;
 
     Ok(redirect!(show, &card))
+}
+
+pub async fn destroy(Authenticated(user): Authenticated<User>, card: Card) -> laravel::Result<Redirect> {
+    let board = board_of(&card).await?;
+    user.authorize(BoardPolicy::delete_cards, &board).await?;
+
+    let status = format!("Has eliminado la tarjeta {}.", card.title);
+    card.delete().await?;
+
+    Ok(redirect!(boards::show, &board).with("status", status))
 }
 
 pub async fn board_of(card: &Card) -> laravel::Result<Board> {

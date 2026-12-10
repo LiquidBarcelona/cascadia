@@ -30,6 +30,14 @@ impl Workspace {
         self.members().query().filter(User::id.eq(user.id)).exists().await
     }
 
+    pub async fn has_admin(&self, user: &User) -> laravel::Result<bool> {
+        self.members()
+            .query()
+            .filter(User::id.eq(user.id) & Membership::role.eq(WorkspaceRole::Admin))
+            .exists()
+            .await
+    }
+
     pub async fn admin_count(&self) -> laravel::Result<u64> {
         self.members()
             .query()
@@ -66,14 +74,7 @@ impl WorkspacePolicy {
     }
 
     pub async fn manage_members(user: &User, workspace: &Workspace) -> laravel::Result<Access> {
-        let is_admin = workspace
-            .members()
-            .query()
-            .filter(User::id.eq(user.id) & Membership::role.eq(WorkspaceRole::Admin))
-            .exists()
-            .await?;
-
-        Ok(if is_admin {
+        Ok(if workspace.has_admin(user).await? {
             Access::allow()
         } else {
             Access::deny("Solo los administradores del espacio pueden gestionar sus miembros.")

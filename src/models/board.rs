@@ -123,6 +123,18 @@ impl BoardPolicy {
         })
     }
 
+    pub async fn delete_cards(user: &User, board: &Board) -> laravel::Result<Access> {
+        let workspace = Workspace::find_or_fail(board.workspace_id).await?;
+
+        Ok(
+            if board.role_of(user).await?.is_some() && workspace.has_admin(user).await? {
+                Access::allow()
+            } else {
+                Access::deny("Solo los administradores del espacio pueden eliminar tarjetas.")
+            },
+        )
+    }
+
     pub async fn configure(user: &User, board: &Board) -> laravel::Result<Access> {
         Ok(match board.role_of(user).await? {
             Some(BoardRole::Admin) => Access::allow(),

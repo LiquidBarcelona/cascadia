@@ -1,4 +1,4 @@
-import { Form, Link, router } from '@inertiajs/react';
+import { Form, Link, router, usePage } from '@inertiajs/react';
 import { echoIsConfigured, useEcho } from '@laravel/echo-react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -13,9 +13,11 @@ interface Props {
     workspace: Workspace;
     can_configure: boolean;
     can_manage_cards: boolean;
+    can_delete_cards: boolean;
     columns: Column[];
     archived_columns: Column[];
     cards: Card[];
+    archived_cards: Card[];
     card: Card | null;
     labels: Label[];
     assignable: User[];
@@ -26,9 +28,11 @@ export default function Show({
     workspace,
     can_configure,
     can_manage_cards,
+    can_delete_cards,
     columns,
     archived_columns,
     cards,
+    archived_cards,
     card,
     labels,
     assignable,
@@ -86,6 +90,10 @@ export default function Show({
                     </li>
                 )}
             </ol>
+
+            {archived_cards.length > 0 && (
+                <ArchivedCards cards={archived_cards} canRestore={can_manage_cards} canDelete={can_delete_cards} />
+            )}
 
             {can_configure && archived_columns.length > 0 && (
                 <details className="mt-6">
@@ -431,6 +439,24 @@ function CardPanel({ board, card, labels, assignable, canEdit }: CardPanelProps)
                 </button>
             </div>
 
+            {card.archived_at ? (
+                <p className="mt-2 rounded-md bg-amber-100 px-3 py-2 text-sm text-amber-900">
+                    Esta tarjeta está archivada y no aparece en el tablero.
+                </p>
+            ) : (
+                canEdit && (
+                    <Link
+                        href={`/cards/${card.id}/archive`}
+                        method="post"
+                        as="button"
+                        preserveScroll
+                        className="mt-2 rounded-md border border-zinc-300 px-3 py-1 text-sm font-medium hover:bg-zinc-50"
+                    >
+                        Archivar tarjeta
+                    </Link>
+                )
+            )}
+
             <CardLabelsEditor card={card} labels={labels} canEdit={canEdit} />
             <CardAssigneesEditor card={card} assignable={assignable} canEdit={canEdit} />
             <CardDueDateEditor card={card} canEdit={canEdit} />
@@ -488,6 +514,63 @@ function CardPanel({ board, card, labels, assignable, canEdit }: CardPanelProps)
                 </p>
             )}
         </dialog>
+    );
+}
+
+function ArchivedCards({ cards, canRestore, canDelete }: { cards: Card[]; canRestore: boolean; canDelete: boolean }) {
+    const { errors } = usePage().props;
+
+    return (
+        <details className="mt-6">
+            <summary className="cursor-pointer text-sm font-medium text-zinc-600 hover:text-zinc-900">
+                Tarjetas archivadas ({cards.length})
+            </summary>
+            {errors.card && <p className="mt-2 text-sm text-red-600">{errors.card}</p>}
+            <ul className="mt-3 max-w-md divide-y divide-zinc-200 rounded-lg border border-zinc-200 bg-white">
+                {cards.map((card) => (
+                    <li key={card.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2">
+                        <span className="flex min-w-0 flex-col">
+                            <Link href={`/cards/${card.id}`} preserveScroll className="hover:underline">
+                                {card.title}
+                            </Link>
+                            <span className="text-sm text-zinc-600">
+                                {card.column?.name}
+                                {card.column?.archived_at && ' (columna archivada)'}
+                            </span>
+                        </span>
+                        <span className="flex gap-3 text-sm font-medium">
+                            {canRestore && !card.column?.archived_at && (
+                                <Link
+                                    href={`/cards/${card.id}/archive`}
+                                    method="delete"
+                                    as="button"
+                                    preserveScroll
+                                    aria-label={`Restaurar: ${card.title}`}
+                                    className="text-zinc-700 hover:text-zinc-900"
+                                >
+                                    Restaurar
+                                </Link>
+                            )}
+                            {canDelete && (
+                                <Link
+                                    href={`/cards/${card.id}`}
+                                    method="delete"
+                                    as="button"
+                                    preserveScroll
+                                    onBefore={() =>
+                                        confirm(`¿Eliminar «${card.title}» para siempre? No se puede deshacer.`)
+                                    }
+                                    aria-label={`Eliminar definitivamente: ${card.title}`}
+                                    className="text-red-700 hover:text-red-900"
+                                >
+                                    Eliminar
+                                </Link>
+                            )}
+                        </span>
+                    </li>
+                ))}
+            </ul>
+        </details>
     );
 }
 
@@ -1096,8 +1179,8 @@ function NewChecklistItemForm({ card }: { card: Card }) {
 }
 
 function BoardUpdates({ board }: { board: Board }) {
-    useEcho(`boards.${board.id}`, ['CardCreated', 'CardMoved'], () => {
-        router.reload({ only: ['columns', 'cards'] });
+    useEcho(`boards.${board.id}`, ['CardCreated', 'CardMoved', 'CardArchived', 'CardRestored'], () => {
+        router.reload({ only: ['columns', 'cards', 'archived_cards'] });
     });
 
     return null;

@@ -34,6 +34,10 @@ impl Card {
         Card::archived_at.is_null()
     }
 
+    pub fn is_archived() -> Condition {
+        Card::archived_at.is_not_null()
+    }
+
     pub fn ordered_checklist_items(&self) -> Builder<ChecklistItem> {
         self.checklist_items()
             .order_by(ChecklistItem::position)
