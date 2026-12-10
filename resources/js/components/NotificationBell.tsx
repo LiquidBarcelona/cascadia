@@ -94,6 +94,8 @@ function describe({ type, data }: AppNotification): string {
     switch (type) {
         case 'card_assigned':
             return `${data.actor} te ha asignado «${data.card}» en ${data.board}`;
+        case 'comment_mention':
+            return `${data.actor} te ha mencionado en «${data.card}» de ${data.board}`;
     }
 }
 

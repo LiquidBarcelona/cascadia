@@ -17,7 +17,7 @@ export interface SharedProps {
 export interface AppNotification {
     id: number;
     card_id: number;
-    type: 'card_assigned';
+    type: 'card_assigned' | 'comment_mention';
     data: { actor: string; card: string; board: string };
     read_at: string | null;
     created_at: string;
