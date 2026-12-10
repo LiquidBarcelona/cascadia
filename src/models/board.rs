@@ -1,11 +1,11 @@
 use laravel::auth::{Access, policy};
-use laravel::db::Condition;
-use laravel::model::{BelongsTo, BelongsToMany, Faker, IntoCreate, create, factory, join_row, model};
+use laravel::db::{Builder, Condition};
+use laravel::model::{BelongsTo, BelongsToMany, Faker, HasMany, IntoCreate, create, factory, join_row, model};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
-use crate::models::{User, Workspace};
+use crate::models::{Column, User, Workspace};
 
 #[model]
 pub struct Board {
@@ -21,6 +21,8 @@ pub struct Board {
     pub workspace: BelongsTo<Workspace>,
     #[belongs_to_many]
     pub members: BelongsToMany<User, BoardMembership>,
+    #[has_many]
+    pub columns: HasMany<Column>,
 }
 
 impl Board {
@@ -45,6 +47,10 @@ impl Board {
         let membership = self.members().joined().find(user.id).await?;
 
         Ok(Some(membership.map_or(BoardRole::Observer, |member| member.join.role)))
+    }
+
+    pub fn ordered_columns(&self) -> Builder<Column> {
+        self.columns().order_by(Column::position).order_by(Column::id)
     }
 
     pub async fn admin_count(&self) -> laravel::Result<u64> {

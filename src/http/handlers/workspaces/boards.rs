@@ -1,3 +1,4 @@
+pub mod columns;
 pub mod members;
 
 use laravel::db;
@@ -7,7 +8,7 @@ use laravel::model::{create, joined, update};
 use laravel::prelude::*;
 
 use crate::models::{
-    Board, BoardMembership, BoardPolicy, BoardRole, BoardVisibility, User, Workspace, WorkspacePolicy,
+    Board, BoardMembership, BoardPolicy, BoardRole, BoardVisibility, Column, User, Workspace, WorkspacePolicy,
 };
 
 #[laravel::input(fills = Board)]
@@ -68,12 +69,18 @@ pub async fn show(Authenticated(user): Authenticated<User>, board: Board) -> lar
 
     let can_configure = user.can(BoardPolicy::configure, &board).await?;
     let workspace = Workspace::find_or_fail(board.workspace_id).await?;
+    let columns = board.ordered_columns().filter(Column::is_active()).get().await?;
+    let archived_columns = if can_configure {
+        board.ordered_columns().filter(Column::is_archived()).get().await?
+    } else {
+        Vec::new()
+    };
 
     head::merge(Head::new().title(&board.name));
 
     Ok(inertia::render(
         "boards/Show",
-        props! { board, workspace, can_configure },
+        props! { board, workspace, can_configure, columns, archived_columns },
     ))
 }
 

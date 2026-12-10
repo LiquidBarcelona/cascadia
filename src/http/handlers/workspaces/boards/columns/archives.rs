@@ -1,0 +1,36 @@
+use laravel::model::update;
+use laravel::prelude::*;
+use laravel::time::Timestamp;
+
+use crate::http::handlers::workspaces::boards::{self, columns};
+use crate::models::{Board, BoardPolicy, Column, User};
+
+pub async fn store(Authenticated(user): Authenticated<User>, mut column: Column) -> laravel::Result<Redirect> {
+    let board = Board::find_or_fail(column.board_id).await?;
+    user.authorize(BoardPolicy::configure, &board).await?;
+
+    if column.archived_at.is_none() {
+        update!(column {
+            archived_at: laravel::now()
+        })
+        .await?;
+    }
+
+    Ok(redirect!(boards::show, &board).with("status", format!("Has archivado la columna {}.", column.name)))
+}
+
+pub async fn destroy(Authenticated(user): Authenticated<User>, mut column: Column) -> laravel::Result<Redirect> {
+    let board = Board::find_or_fail(column.board_id).await?;
+    user.authorize(BoardPolicy::configure, &board).await?;
+
+    if column.archived_at.is_some() {
+        let position = columns::next_position(&board).await?;
+        update!(column {
+            archived_at: None::<Timestamp>,
+            position,
+        })
+        .await?;
+    }
+
+    Ok(redirect!(boards::show, &board).with("status", format!("Has restaurado la columna {}.", column.name)))
+}

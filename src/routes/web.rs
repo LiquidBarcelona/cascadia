@@ -27,6 +27,20 @@ pub fn routes(route: &mut Router) {
         route.post("/boards/{board}/members", workspaces::boards::members::store);
         route.put("/boards/{board}/members/{user}", workspaces::boards::members::update);
         route.delete("/boards/{board}/members/{user}", workspaces::boards::members::destroy);
+        route.post("/boards/{board}/columns", workspaces::boards::columns::store);
+        route.put("/columns/{column}", workspaces::boards::columns::update);
+        route.put(
+            "/columns/{column}/position",
+            workspaces::boards::columns::positions::update,
+        );
+        route.post(
+            "/columns/{column}/archive",
+            workspaces::boards::columns::archives::store,
+        );
+        route.delete(
+            "/columns/{column}/archive",
+            workspaces::boards::columns::archives::destroy,
+        );
 
         route.get("/workspaces/{workspace}/members", workspaces::members::index);
         route.put("/workspaces/{workspace}/members/{user}", workspaces::members::update);
