@@ -186,6 +186,18 @@ async fn a_used_link_cannot_add_someone_else(app: Application) -> laravel::Resul
 }
 
 #[laravel::test]
+async fn a_guest_opening_a_used_link_is_not_asked_to_register(app: Application) -> laravel::Result<()> {
+    let first = User::factory().create().await?;
+    let invitation = invitation_for(&first.email, WorkspaceRole::Member).await?;
+    let link = accept_url(&invitation)?;
+
+    app.get(&link).acting_as(&first).await.assert_redirect();
+    app.get(&link).await.assert_not_found();
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn admins_see_pending_invitations_and_members_do_not(app: Application) -> laravel::Result<()> {
     let admin = User::factory().create().await?;
     let member = User::factory().create().await?;

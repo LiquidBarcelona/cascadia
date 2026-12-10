@@ -17,6 +17,8 @@ pub async fn show(invitation: Invitation, request: Request) -> laravel::Result<R
     let workspace = Workspace::find_or_fail(invitation.workspace_id).await?;
 
     let Some(user) = request.user::<User>().await? else {
+        laravel::abort_if(invitation.accepted_at.is_some(), 404)?;
+
         // Login and registration redirect back here once the guest has an account...
         request.session()?.put(INTENDED_URL, request.full_url());
 
