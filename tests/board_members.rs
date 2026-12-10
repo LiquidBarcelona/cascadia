@@ -1,5 +1,5 @@
 use app::models::{Board, BoardMembership, BoardRole, BoardVisibility, Membership, User, Workspace, WorkspaceRole};
-use laravel::model::{create, joined};
+use laravel::model::{create, joined, update};
 use laravel::testing::prelude::*;
 
 #[laravel::test]
@@ -267,6 +267,43 @@ async fn the_last_board_admin_cannot_be_removed(app: Application) -> laravel::Re
         .assert_invalid(&["member"]);
 
     assert_eq!(role_on(&board, &admin).await?, Some(BoardRole::Admin));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn admins_who_step_down_go_back_to_the_board(app: Application) -> laravel::Result<()> {
+    let (admin, workspace, board) = board_with_admin().await?;
+    let other_admin = workspace_member(&workspace).await?;
+    add_to_board(&board, &other_admin, BoardRole::Admin).await?;
+
+    app.put(format!("/boards/{}/members/{}", board.id, admin.id))
+        .acting_as(&admin)
+        .form([("role", "member")])
+        .await
+        .assert_redirect_to(format!("/boards/{}", board.id));
+
+    assert_eq!(role_on(&board, &admin).await?, Some(BoardRole::Member));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn admins_who_leave_a_private_board_go_back_to_the_workspace(app: Application) -> laravel::Result<()> {
+    let (admin, workspace, mut board) = board_with_admin().await?;
+    let other_admin = workspace_member(&workspace).await?;
+    add_to_board(&board, &other_admin, BoardRole::Admin).await?;
+    update!(board {
+        visibility: BoardVisibility::Private
+    })
+    .await?;
+
+    app.delete(format!("/boards/{}/members/{}", board.id, admin.id))
+        .acting_as(&admin)
+        .await
+        .assert_redirect_to(format!("/workspaces/{}", workspace.id));
+
+    assert_eq!(role_on(&board, &admin).await?, None);
 
     Ok(())
 }

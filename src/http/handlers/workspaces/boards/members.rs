@@ -2,7 +2,7 @@ use laravel::model::joined;
 use laravel::prelude::*;
 use laravel::validation::invalid;
 
-use crate::http::handlers::workspaces::boards;
+use crate::http::handlers::workspaces::{self, boards};
 use crate::models::{Board, BoardMembership, BoardPolicy, BoardRole, User, Workspace};
 
 #[laravel::input]
@@ -62,7 +62,9 @@ pub async fn update(
         .update_join_row(&member, joined!(BoardMembership { ..input }))
         .await?;
 
-    Ok(redirect!(boards::edit, &board).with("status", format!("Has cambiado el rol de {}.", member.name)))
+    Ok(back_from_settings(&user, &board)
+        .await?
+        .with("status", format!("Has cambiado el rol de {}.", member.name)))
 }
 
 pub async fn destroy(
@@ -79,5 +81,16 @@ pub async fn destroy(
 
     board.members().detach(&member).await?;
 
-    Ok(redirect!(boards::edit, &board).with("status", format!("Has quitado a {} del tablero.", member.name)))
+    Ok(back_from_settings(&user, &board)
+        .await?
+        .with("status", format!("Has quitado a {} del tablero.", member.name)))
+}
+
+// An admin who demotes or removes themselves can no longer open the settings page.
+async fn back_from_settings(user: &User, board: &Board) -> laravel::Result<Redirect> {
+    Ok(match board.role_of(user).await? {
+        Some(BoardRole::Admin) => redirect!(boards::edit, board),
+        Some(_) => redirect!(boards::show, board),
+        None => redirect!(workspaces::show, board.workspace_id),
+    })
 }
