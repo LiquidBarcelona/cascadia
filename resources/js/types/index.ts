@@ -12,3 +12,20 @@ export interface SharedProps {
     status: string | null;
     [key: string]: unknown;
 }
+
+export type WorkspaceRole = 'admin' | 'member';
+
+export interface Workspace {
+    id: number;
+    name: string;
+    description: string | null;
+    owner_id: number;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface WorkspaceMembership extends Workspace {
+    join: {
+        role: WorkspaceRole;
+    };
+}
