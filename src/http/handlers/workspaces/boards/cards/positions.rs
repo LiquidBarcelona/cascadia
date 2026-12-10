@@ -1,8 +1,10 @@
+use laravel::broadcast;
 use laravel::db;
 use laravel::model::update;
 use laravel::prelude::*;
 use laravel::validation::invalid;
 
+use crate::events::CardMoved;
 use crate::http::handlers::workspaces::boards;
 use crate::models::{BoardPolicy, Card, Column, User};
 
@@ -47,6 +49,14 @@ pub async fn update(
         }
         renumber(destination, target.id).await
     })
+    .await?;
+
+    broadcast::event(CardMoved {
+        board_id: board.id,
+        card_id: card.id,
+        column_id: target.id,
+    })
+    .to_others()
     .await?;
 
     Ok(redirect!(boards::show, &board))
