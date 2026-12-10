@@ -22,6 +22,11 @@ pub fn routes(route: &mut Router) {
         route.get("/workspaces/{workspace}/boards/create", workspaces::boards::create);
         route.post("/workspaces/{workspace}/boards", workspaces::boards::store);
         route.get("/boards/{board}", workspaces::boards::show);
+        route.get("/boards/{board}/edit", workspaces::boards::edit);
+        route.put("/boards/{board}", workspaces::boards::update);
+        route.post("/boards/{board}/members", workspaces::boards::members::store);
+        route.put("/boards/{board}/members/{user}", workspaces::boards::members::update);
+        route.delete("/boards/{board}/members/{user}", workspaces::boards::members::destroy);
 
         route.get("/workspaces/{workspace}/members", workspaces::members::index);
         route.put("/workspaces/{workspace}/members/{user}", workspaces::members::update);

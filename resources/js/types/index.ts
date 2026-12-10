@@ -58,3 +58,11 @@ export interface Invitation {
     created_at: string;
     updated_at: string;
 }
+
+export type BoardRole = 'admin' | 'member' | 'observer';
+
+export interface BoardMember extends User {
+    join: {
+        role: BoardRole;
+    };
+}
