@@ -1,4 +1,6 @@
 pub mod boards;
+pub mod invitations;
+pub mod members;
 
 use laravel::db;
 use laravel::head::{self, Head};

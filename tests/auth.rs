@@ -8,6 +8,14 @@ async fn the_registration_page_renders(app: Application) {
 }
 
 #[laravel::test]
+async fn the_registration_page_prefills_the_email_from_the_link(app: Application) {
+    app.get("/register?email=nueva%40example.com")
+        .await
+        .assert_inertia()
+        .equals("email", "nueva@example.com");
+}
+
+#[laravel::test]
 async fn visitors_can_register(app: Application) -> laravel::Result<()> {
     let response = app
         .post("/register")

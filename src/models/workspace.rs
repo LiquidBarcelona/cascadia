@@ -4,7 +4,7 @@ use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
-use crate::models::{Board, User};
+use crate::models::{Board, Invitation, User};
 
 #[model]
 pub struct Workspace {
@@ -21,6 +21,22 @@ pub struct Workspace {
     pub members: BelongsToMany<User, Membership>,
     #[has_many]
     pub boards: HasMany<Board>,
+    #[has_many]
+    pub invitations: HasMany<Invitation>,
+}
+
+impl Workspace {
+    pub async fn has_member(&self, user: &User) -> laravel::Result<bool> {
+        self.members().query().filter(User::id.eq(user.id)).exists().await
+    }
+
+    pub async fn admin_count(&self) -> laravel::Result<u64> {
+        self.members()
+            .query()
+            .filter(Membership::role.eq(WorkspaceRole::Admin))
+            .count()
+            .await
+    }
 }
 
 #[join_row(table = "workspace_user")]
@@ -42,17 +58,25 @@ pub struct WorkspacePolicy;
 #[policy]
 impl WorkspacePolicy {
     pub async fn view(user: &User, workspace: &Workspace) -> laravel::Result<Access> {
-        let is_member = workspace
-            .members()
-            .query()
-            .filter(User::id.eq(user.id))
-            .exists()
-            .await?;
-
-        Ok(if is_member {
+        Ok(if workspace.has_member(user).await? {
             Access::allow()
         } else {
             Access::deny("No tienes acceso a este espacio de trabajo.")
+        })
+    }
+
+    pub async fn manage_members(user: &User, workspace: &Workspace) -> laravel::Result<Access> {
+        let is_admin = workspace
+            .members()
+            .query()
+            .filter(User::id.eq(user.id) & Membership::role.eq(WorkspaceRole::Admin))
+            .exists()
+            .await?;
+
+        Ok(if is_admin {
+            Access::allow()
+        } else {
+            Access::deny("Solo los administradores del espacio pueden gestionar sus miembros.")
         })
     }
 }

@@ -41,3 +41,20 @@ export interface Board {
     created_at: string;
     updated_at: string;
 }
+
+export interface Member extends User {
+    join: {
+        role: WorkspaceRole;
+    };
+}
+
+export interface Invitation {
+    id: number;
+    workspace_id: number;
+    inviter_id: number;
+    email: string;
+    role: WorkspaceRole;
+    accepted_at: string | null;
+    created_at: string;
+    updated_at: string;
+}

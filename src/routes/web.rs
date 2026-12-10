@@ -1,7 +1,7 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
-use crate::http::handlers::{home, registrations, sessions, workspaces};
+use crate::http::handlers::{home, invitation_acceptances, registrations, sessions, workspaces};
 
 pub fn routes(route: &mut Router) {
     route.middleware(RedirectIfAuthenticated).group(|route| {
@@ -22,7 +22,14 @@ pub fn routes(route: &mut Router) {
         route.get("/workspaces/{workspace}/boards/create", workspaces::boards::create);
         route.post("/workspaces/{workspace}/boards", workspaces::boards::store);
         route.get("/boards/{board}", workspaces::boards::show);
+
+        route.get("/workspaces/{workspace}/members", workspaces::members::index);
+        route.put("/workspaces/{workspace}/members/{user}", workspaces::members::update);
+        route.post("/workspaces/{workspace}/invitations", workspaces::invitations::store);
+        route.delete("/invitations/{invitation}", workspaces::invitations::destroy);
     });
+
+    route.get("/invitations/{invitation}/accept", invitation_acceptances::show);
 
     route.fallback(async || laravel::abort(404));
 }
