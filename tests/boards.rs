@@ -176,6 +176,21 @@ async fn workspace_boards_are_invisible_outside_the_workspace(app: Application) 
     Ok(())
 }
 
+#[laravel::test]
+async fn board_members_outside_the_workspace_lose_access(app: Application) -> laravel::Result<()> {
+    let former_member = User::factory().create().await?;
+    let workspace = Workspace::factory().create().await?;
+    let private = board_in(&workspace, "Secreto", BoardVisibility::Private).await?;
+    add_board_member(&private, &former_member, BoardRole::Admin).await?;
+
+    app.get(format!("/boards/{}", private.id))
+        .acting_as(&former_member)
+        .await
+        .assert_forbidden();
+
+    Ok(())
+}
+
 async fn workspace_with_member(user: &User) -> laravel::Result<Workspace> {
     let workspace = Workspace::factory().create().await?;
     workspace
