@@ -123,3 +123,56 @@ export interface CardFilters {
     label: number | null;
     due: DueFilter | null;
 }
+
+export type ActivityType =
+    | 'card_created'
+    | 'card_moved'
+    | 'assignee_added'
+    | 'assignee_removed'
+    | 'title_edited'
+    | 'description_edited'
+    | 'due_date_set'
+    | 'due_date_removed'
+    | 'label_added'
+    | 'label_removed'
+    | 'card_archived'
+    | 'card_restored'
+    | 'column_added'
+    | 'column_renamed'
+    | 'column_archived'
+    | 'column_restored';
+
+export interface ActivityData {
+    card?: string;
+    column?: string;
+    from?: string;
+    to?: string;
+    assignee?: string;
+    due_on?: string;
+    label?: string;
+    colour?: LabelColour;
+}
+
+export interface Activity {
+    id: number;
+    board_id: number;
+    card_id: number | null;
+    user_id: number;
+    type: ActivityType;
+    data: ActivityData;
+    created_at: string;
+    user: User;
+}
+
+export interface PaginationLink {
+    url: string | null;
+    label: string;
+    active: boolean;
+}
+
+export interface Paginator<T> {
+    data: T[];
+    links: PaginationLink[];
+    current_page: number;
+    last_page: number;
+}

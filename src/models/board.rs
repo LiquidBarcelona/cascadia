@@ -5,7 +5,7 @@ use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
-use crate::models::{Column, Label, User, Workspace};
+use crate::models::{Activity, Column, Label, User, Workspace};
 
 #[model]
 pub struct Board {
@@ -25,6 +25,8 @@ pub struct Board {
     pub columns: HasMany<Column>,
     #[has_many]
     pub labels: HasMany<Label>,
+    #[has_many]
+    pub activities: HasMany<Activity>,
 }
 
 impl Board {

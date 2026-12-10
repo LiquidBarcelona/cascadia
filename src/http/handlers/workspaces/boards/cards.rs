@@ -11,10 +11,11 @@ use laravel::inertia::Page;
 use laravel::model::{create, update};
 use laravel::prelude::*;
 use laravel::validation::invalid;
+use serde_json::json;
 
 use crate::events::{CardCreated, CardDeleted};
 use crate::http::handlers::workspaces::boards::{self, CardFilters};
-use crate::models::{Board, BoardPolicy, Card, Column, User};
+use crate::models::{Activity, ActivityType, Board, BoardPolicy, Card, Column, User};
 
 #[laravel::input(fills = Card)]
 #[validate(authenticated)]
@@ -58,6 +59,14 @@ pub async fn store(
         ..input
     })
     .await?;
+    Activity::on_card(
+        &user,
+        board.id,
+        &card,
+        ActivityType::CardCreated,
+        json!({ "column": column.name }),
+    )
+    .await?;
 
     broadcast::event(CardCreated {
         board_id: board.id,
@@ -91,7 +100,17 @@ pub async fn update(
     let board = board_of(&card).await?;
     user.authorize(BoardPolicy::manage_cards, &board).await?;
 
+    let old_title = card.title.clone();
+    let old_description = card.description.clone();
     update!(card { ..input }).await?;
+
+    if card.title != old_title {
+        let data = json!({ "from": old_title, "to": card.title });
+        Activity::on_card(&user, board.id, &card, ActivityType::TitleEdited, data).await?;
+    }
+    if card.description != old_description {
+        Activity::on_card(&user, board.id, &card, ActivityType::DescriptionEdited, json!({})).await?;
+    }
 
     Ok(redirect!(show, &card))
 }

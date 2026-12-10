@@ -1,3 +1,4 @@
+pub mod activities;
 pub mod archives;
 pub mod cards;
 pub mod columns;
@@ -13,8 +14,8 @@ use laravel::validation::invalid;
 use serde::{Deserialize, Serialize};
 
 use crate::models::{
-    Board, BoardMembership, BoardPolicy, BoardRole, BoardVisibility, Card, ChecklistItem, Column, Label, User,
-    Workspace, WorkspacePolicy,
+    Activity, Board, BoardMembership, BoardPolicy, BoardRole, BoardVisibility, Card, ChecklistItem, Column, Label,
+    User, Workspace, WorkspacePolicy,
 };
 
 #[laravel::input(fills = Board)]
@@ -245,6 +246,17 @@ pub async fn board_page(
     } else {
         Vec::new()
     };
+    let activities = match &card {
+        Some(card) => {
+            card.activities()
+                .order_by(Activity::created_at.desc())
+                .order_by(Activity::id.desc())
+                .with(Activity::user)
+                .get()
+                .await?
+        }
+        None => Vec::new(),
+    };
     if let Some(card) = &mut card {
         card.load((
             Card::labels,
@@ -256,7 +268,7 @@ pub async fn board_page(
 
     Ok(inertia::render(
         "boards/Show",
-        props! { board, workspace, can_configure, can_archive, can_manage_cards, can_delete_cards, columns, archived_columns, cards, archived_cards, card, labels, assignable, filters },
+        props! { board, workspace, can_configure, can_archive, can_manage_cards, can_delete_cards, columns, archived_columns, cards, archived_cards, card, activities, labels, assignable, filters },
     ))
 }
 

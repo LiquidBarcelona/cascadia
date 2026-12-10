@@ -3,10 +3,11 @@ use laravel::db;
 use laravel::model::update;
 use laravel::prelude::*;
 use laravel::validation::invalid;
+use serde_json::json;
 
 use crate::events::CardMoved;
 use crate::http::handlers::workspaces::boards;
-use crate::models::{BoardPolicy, Card, Column, User};
+use crate::models::{Activity, ActivityType, BoardPolicy, Card, Column, User};
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -46,6 +47,10 @@ pub async fn update(
                 .into_iter()
                 .filter(|other| other.id != card.id);
             renumber(source, card.column_id).await?;
+
+            let from = Column::find_or_fail(card.column_id).await?;
+            let data = json!({ "from": from.name, "to": target.name });
+            Activity::on_card(&user, board.id, &card, ActivityType::CardMoved, data).await?;
         }
         renumber(destination, target.id).await
     })
