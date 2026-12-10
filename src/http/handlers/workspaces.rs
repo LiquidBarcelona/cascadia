@@ -7,8 +7,9 @@ use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, joined};
 use laravel::prelude::*;
+use serde::Serialize;
 
-use crate::models::{Board, Membership, User, Workspace, WorkspacePolicy, WorkspaceRole};
+use crate::models::{Board, BoardPolicy, Membership, User, Workspace, WorkspacePolicy, WorkspaceRole};
 
 #[laravel::input(fills = Workspace)]
 #[validate(authenticated)]
@@ -62,7 +63,34 @@ pub async fn show(Authenticated(user): Authenticated<User>, workspace: Workspace
         .get()
         .await?;
 
+    let mut archived_boards = Vec::new();
+    for board in workspace
+        .boards()
+        .filter(Board::is_archived() & Board::visible_to(&user))
+        .order_by(Board::archived_at.desc())
+        .order_by(Board::id.desc())
+        .get()
+        .await?
+    {
+        archived_boards.push(ArchivedBoard {
+            can_restore: user.can(BoardPolicy::archive, &board).await?,
+            can_delete: user.can(BoardPolicy::delete, &board).await?,
+            board,
+        });
+    }
+
     head::merge(Head::new().title(&workspace.name));
 
-    Ok(inertia::render("workspaces/Show", props! { workspace, boards }))
+    Ok(inertia::render(
+        "workspaces/Show",
+        props! { workspace, boards, archived_boards },
+    ))
+}
+
+#[derive(Serialize)]
+struct ArchivedBoard {
+    #[serde(flatten)]
+    board: Board,
+    can_restore: bool,
+    can_delete: bool,
 }

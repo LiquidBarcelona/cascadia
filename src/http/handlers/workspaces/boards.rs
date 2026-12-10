@@ -1,3 +1,4 @@
+pub mod archives;
 pub mod cards;
 pub mod columns;
 pub mod labels;
@@ -8,10 +9,11 @@ use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, joined, update};
 use laravel::prelude::*;
+use laravel::validation::invalid;
 
 use crate::models::{
-    Board, BoardMembership, BoardPolicy, BoardRole, BoardVisibility, Card, ChecklistItem, Column, User, Workspace,
-    WorkspacePolicy,
+    Board, BoardMembership, BoardPolicy, BoardRole, BoardVisibility, Card, ChecklistItem, Column, Label, User,
+    Workspace, WorkspacePolicy,
 };
 
 #[laravel::input(fills = Board)]
@@ -24,6 +26,8 @@ pub struct NewBoard {
     name: String,
     #[validate(required.message("Elige quién puede ver el tablero."))]
     visibility: BoardVisibility,
+    #[fill(skip)]
+    source_board_id: Option<u64>,
 }
 
 #[laravel::input(fills = Board)]
@@ -36,9 +40,19 @@ pub struct EditBoard {
 pub async fn create(Authenticated(user): Authenticated<User>, workspace: Workspace) -> laravel::Result<Page> {
     user.authorize(WorkspacePolicy::view, &workspace).await?;
 
+    let boards = workspace
+        .boards()
+        .filter(Board::is_active() & Board::visible_to(&user))
+        .order_by(Board::name)
+        .get()
+        .await?;
+
     head::merge(Head::new().title("Nuevo tablero"));
 
-    Ok(inertia::render("workspaces/boards/Create", props! { workspace }))
+    Ok(inertia::render(
+        "workspaces/boards/Create",
+        props! { workspace, boards },
+    ))
 }
 
 pub async fn store(
@@ -48,10 +62,15 @@ pub async fn store(
 ) -> laravel::Result<Redirect> {
     user.authorize(WorkspacePolicy::view, &workspace).await?;
 
+    let source = match input.source_board_id {
+        Some(id) => Some(copyable_board(&user, &workspace, id).await?),
+        None => None,
+    };
+
     let board = db::transaction(async |_| {
         let board = create!(Board {
             workspace: &workspace,
-            ..input
+            ..&input
         })
         .await?;
 
@@ -60,11 +79,66 @@ pub async fn store(
             .attach((&user, joined!(BoardMembership { role: BoardRole::Admin })))
             .await?;
 
+        if let Some(source) = &source {
+            copy_structure(source, &board).await?;
+        }
+
         Ok(board)
     })
     .await?;
 
     Ok(redirect!(show, &board))
+}
+
+pub async fn destroy(Authenticated(user): Authenticated<User>, board: Board) -> laravel::Result<Redirect> {
+    user.authorize(BoardPolicy::delete, &board).await?;
+
+    // A stale archived list must not destroy a board that someone has restored meanwhile...
+    if board.archived_at.is_none() {
+        invalid!(board => "Archiva el tablero antes de eliminarlo.");
+    }
+
+    let workspace = Workspace::find_or_fail(board.workspace_id).await?;
+    let status = format!("Has eliminado el tablero {}.", board.name);
+    board.delete().await?;
+
+    Ok(redirect!(super::show, &workspace).with("status", status))
+}
+
+async fn copyable_board(user: &User, workspace: &Workspace, id: u64) -> laravel::Result<Board> {
+    let source = workspace
+        .boards()
+        .filter(Board::id.eq(id) & Board::visible_to(user))
+        .first()
+        .await?;
+
+    match source {
+        Some(source) => Ok(source),
+        None => invalid!(source_board_id => "Elige un tablero de este espacio que puedas ver."),
+    }
+}
+
+async fn copy_structure(source: &Board, board: &Board) -> laravel::Result<()> {
+    let columns = source.ordered_columns().filter(Column::is_active()).get().await?;
+    for (position, column) in (0..).zip(&columns) {
+        create!(Column {
+            board,
+            name: &column.name,
+            position,
+        })
+        .await?;
+    }
+
+    for label in source.ordered_labels().get().await? {
+        create!(Label {
+            board,
+            name: &label.name,
+            colour: label.colour,
+        })
+        .await?;
+    }
+
+    Ok(())
 }
 
 pub async fn show(Authenticated(user): Authenticated<User>, board: Board) -> laravel::Result<Page> {
@@ -79,6 +153,7 @@ pub async fn board_page(user: &User, board: &Board, mut card: Option<Card>) -> l
     let can_configure = user.can(BoardPolicy::configure, board).await?;
     let can_manage_cards = user.can(BoardPolicy::manage_cards, board).await?;
     let can_delete_cards = user.can(BoardPolicy::delete_cards, board).await?;
+    let can_archive = user.can(BoardPolicy::archive, board).await?;
     let workspace = Workspace::find_or_fail(board.workspace_id).await?;
     let columns = board.ordered_columns().filter(Column::is_active()).get().await?;
     let archived_columns = if can_configure {
@@ -119,7 +194,7 @@ pub async fn board_page(user: &User, board: &Board, mut card: Option<Card>) -> l
 
     Ok(inertia::render(
         "boards/Show",
-        props! { board, workspace, can_configure, can_manage_cards, can_delete_cards, columns, archived_columns, cards, archived_cards, card, labels, assignable },
+        props! { board, workspace, can_configure, can_archive, can_manage_cards, can_delete_cards, columns, archived_columns, cards, archived_cards, card, labels, assignable },
     ))
 }
 

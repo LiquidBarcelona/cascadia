@@ -37,6 +37,10 @@ impl Board {
         Board::archived_at.is_null()
     }
 
+    pub fn is_archived() -> Condition {
+        Board::archived_at.is_not_null()
+    }
+
     pub async fn role_of(&self, user: &User) -> laravel::Result<Option<BoardRole>> {
         let is_visible = Board::query()
             .filter(Board::id.eq(self.id) & Board::visible_to(user))
@@ -124,15 +128,38 @@ impl BoardPolicy {
     }
 
     pub async fn delete_cards(user: &User, board: &Board) -> laravel::Result<Access> {
-        let workspace = Workspace::find_or_fail(board.workspace_id).await?;
+        Ok(if is_visible_to_workspace_admin(user, board).await? {
+            Access::allow()
+        } else {
+            Access::deny("Solo los administradores del espacio pueden eliminar tarjetas.")
+        })
+    }
 
-        Ok(
-            if board.role_of(user).await?.is_some() && workspace.has_admin(user).await? {
-                Access::allow()
-            } else {
-                Access::deny("Solo los administradores del espacio pueden eliminar tarjetas.")
-            },
-        )
+    pub async fn archive(user: &User, board: &Board) -> laravel::Result<Access> {
+        let allowed = match board.role_of(user).await? {
+            Some(BoardRole::Admin) => true,
+            Some(_) => {
+                Workspace::find_or_fail(board.workspace_id)
+                    .await?
+                    .has_admin(user)
+                    .await?
+            }
+            None => false,
+        };
+
+        Ok(if allowed {
+            Access::allow()
+        } else {
+            Access::deny("Solo los administradores del tablero o del espacio pueden archivarlo.")
+        })
+    }
+
+    pub async fn delete(user: &User, board: &Board) -> laravel::Result<Access> {
+        Ok(if is_visible_to_workspace_admin(user, board).await? {
+            Access::allow()
+        } else {
+            Access::deny("Solo los administradores del espacio pueden eliminar tableros.")
+        })
     }
 
     pub async fn configure(user: &User, board: &Board) -> laravel::Result<Access> {
@@ -141,6 +168,14 @@ impl BoardPolicy {
             _ => Access::deny("Solo los administradores del tablero pueden configurarlo."),
         })
     }
+}
+
+async fn is_visible_to_workspace_admin(user: &User, board: &Board) -> laravel::Result<bool> {
+    Ok(board.role_of(user).await?.is_some()
+        && Workspace::find_or_fail(board.workspace_id)
+            .await?
+            .has_admin(user)
+            .await?)
 }
 
 #[factory(Board)]
