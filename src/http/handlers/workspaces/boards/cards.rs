@@ -1,0 +1,82 @@
+use laravel::head::{self, Head};
+use laravel::inertia::Page;
+use laravel::model::{create, update};
+use laravel::prelude::*;
+use laravel::validation::invalid;
+
+use crate::http::handlers::workspaces::boards;
+use crate::models::{Board, BoardPolicy, Card, Column, User};
+
+#[laravel::input(fills = Card)]
+#[validate(authenticated)]
+pub struct NewCard {
+    #[validate(
+        required.message("Introduce un título para la tarjeta."),
+        max_length(255).message("El título no puede tener más de :max caracteres."),
+    )]
+    title: String,
+}
+
+#[laravel::input(fills = Card)]
+#[validate(authenticated)]
+pub struct EditCard {
+    #[validate(
+        required.message("Introduce un título para la tarjeta."),
+        max_length(255).message("El título no puede tener más de :max caracteres."),
+    )]
+    title: String,
+    #[validate(max_length(10000).message("La descripción no puede tener más de :max caracteres."))]
+    description: Option<String>,
+}
+
+pub async fn store(
+    Authenticated(user): Authenticated<User>,
+    column: Column,
+    Valid(input): Valid<NewCard>,
+) -> laravel::Result<Redirect> {
+    let board = Board::find_or_fail(column.board_id).await?;
+    user.authorize(BoardPolicy::manage_cards, &board).await?;
+
+    if column.archived_at.is_some() {
+        invalid!(title => "Restaura la columna antes de añadirle tarjetas.");
+    }
+
+    let last: Option<i32> = column.cards().max(Card::position).await?;
+    create!(Card {
+        column: &column,
+        creator: &user,
+        position: last.map_or(0, |position| position + 1),
+        ..input
+    })
+    .await?;
+
+    Ok(redirect!(boards::show, &board))
+}
+
+pub async fn show(Authenticated(user): Authenticated<User>, card: Card) -> laravel::Result<Page> {
+    let board = board_of(&card).await?;
+    user.authorize(BoardPolicy::view, &board).await?;
+
+    head::merge(Head::new().title(format!("{} · {}", card.title, board.name)));
+
+    boards::board_page(&user, &board, Some(card)).await
+}
+
+pub async fn update(
+    Authenticated(user): Authenticated<User>,
+    mut card: Card,
+    Valid(input): Valid<EditCard>,
+) -> laravel::Result<Redirect> {
+    let board = board_of(&card).await?;
+    user.authorize(BoardPolicy::manage_cards, &board).await?;
+
+    update!(card { ..input }).await?;
+
+    Ok(redirect!(show, &card))
+}
+
+async fn board_of(card: &Card) -> laravel::Result<Board> {
+    let column = Column::find_or_fail(card.column_id).await?;
+
+    Board::find_or_fail(column.board_id).await
+}
