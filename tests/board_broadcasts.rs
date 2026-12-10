@@ -1,4 +1,4 @@
-use app::events::{CardCreated, CardMoved};
+use app::events::{CardArchived, CardCreated, CardDeleted, CardMoved, CardRestored};
 use app::models::{
     Board, BoardMembership, BoardRole, BoardVisibility, Card, Column, Membership, User, Workspace, WorkspaceRole,
 };
@@ -138,6 +138,74 @@ async fn forbidden_moves_broadcast_nothing(app: Application) -> laravel::Result<
         .assert_forbidden();
 
     broadcasts.assert_nothing_broadcasted();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn archiving_and_restoring_a_card_broadcast_on_the_board_channel(app: Application) -> laravel::Result<()> {
+    let broadcasts = broadcast::fake();
+    let board = Board::factory().create().await?;
+    let todo = create!(Column::factory() { board: &board }).await?;
+    let task = create!(Card::factory() { column: &todo }).await?;
+    let member = board_user(&board, Some(BoardRole::Member)).await?;
+
+    app.post(format!("/cards/{}/archive", task.id))
+        .acting_as(&member)
+        .await
+        .assert_redirect();
+    app.delete(format!("/cards/{}/archive", task.id))
+        .acting_as(&member)
+        .await
+        .assert_redirect();
+
+    let channel = format!("private-boards.{}", board.id);
+    broadcasts.assert_broadcasted_where::<CardArchived>(|event| {
+        event.channels == [channel.as_str()] && event.payload["card_id"] == task.id
+    });
+    broadcasts.assert_broadcasted_where::<CardRestored>(|event| {
+        event.channels == [channel.as_str()] && event.payload["card_id"] == task.id
+    });
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn deleting_a_card_broadcasts_on_the_board_channel(app: Application) -> laravel::Result<()> {
+    let broadcasts = broadcast::fake();
+    let board = Board::factory().create().await?;
+    let todo = create!(Column::factory() { board: &board }).await?;
+    let task = create!(Card::factory() { column: &todo, archived_at: laravel::now() }).await?;
+    let admin = User::factory().create().await?;
+    Workspace::find_or_fail(board.workspace_id)
+        .await?
+        .members()
+        .attach((
+            &admin,
+            joined!(Membership {
+                role: WorkspaceRole::Admin
+            }),
+        ))
+        .await?;
+    board
+        .members()
+        .attach((
+            &admin,
+            joined!(BoardMembership {
+                role: BoardRole::Member
+            }),
+        ))
+        .await?;
+
+    app.delete(format!("/cards/{}", task.id))
+        .acting_as(&admin)
+        .await
+        .assert_redirect();
+
+    let channel = format!("private-boards.{}", board.id);
+    broadcasts.assert_broadcasted_where::<CardDeleted>(|event| {
+        event.channels == [channel.as_str()] && event.payload["card_id"] == task.id
+    });
 
     Ok(())
 }

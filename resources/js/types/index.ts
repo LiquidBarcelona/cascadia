@@ -88,6 +88,7 @@ export interface Card {
     archived_at: string | null;
     created_at: string;
     updated_at: string;
+    column?: Column;
     labels?: Label[];
     assignees?: User[];
     checklist_items?: ChecklistItem[];

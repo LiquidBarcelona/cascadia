@@ -78,6 +78,7 @@ pub async fn show(Authenticated(user): Authenticated<User>, board: Board) -> lar
 pub async fn board_page(user: &User, board: &Board, mut card: Option<Card>) -> laravel::Result<Page> {
     let can_configure = user.can(BoardPolicy::configure, board).await?;
     let can_manage_cards = user.can(BoardPolicy::manage_cards, board).await?;
+    let can_delete_cards = user.can(BoardPolicy::delete_cards, board).await?;
     let workspace = Workspace::find_or_fail(board.workspace_id).await?;
     let columns = board.ordered_columns().filter(Column::is_active()).get().await?;
     let archived_columns = if can_configure {
@@ -95,6 +96,18 @@ pub async fn board_page(user: &User, board: &Board, mut card: Option<Card>) -> l
         .with((Card::labels, Card::assignees, Card::checklist_items))
         .get()
         .await?;
+    let archived_cards = if can_manage_cards || can_delete_cards {
+        let every_column: Vec<u64> = board.columns().get().await?.iter().map(|column| column.id).collect();
+        Card::query()
+            .filter(Card::column_id.is_in(&every_column) & Card::is_archived())
+            .order_by(Card::archived_at.desc())
+            .order_by(Card::id.desc())
+            .with(Card::column)
+            .get()
+            .await?
+    } else {
+        Vec::new()
+    };
     if let Some(card) = &mut card {
         card.load((
             Card::labels,
@@ -106,7 +119,7 @@ pub async fn board_page(user: &User, board: &Board, mut card: Option<Card>) -> l
 
     Ok(inertia::render(
         "boards/Show",
-        props! { board, workspace, can_configure, can_manage_cards, columns, archived_columns, cards, card, labels, assignable },
+        props! { board, workspace, can_configure, can_manage_cards, can_delete_cards, columns, archived_columns, cards, archived_cards, card, labels, assignable },
     ))
 }
 
