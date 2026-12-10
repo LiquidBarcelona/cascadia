@@ -12,6 +12,7 @@ interface Props {
     board: Board;
     workspace: Workspace;
     can_configure: boolean;
+    can_archive: boolean;
     can_manage_cards: boolean;
     can_delete_cards: boolean;
     columns: Column[];
@@ -27,6 +28,7 @@ export default function Show({
     board,
     workspace,
     can_configure,
+    can_archive,
     can_manage_cards,
     can_delete_cards,
     columns,
@@ -50,15 +52,43 @@ export default function Show({
             </Link>
             <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
                 <h1 className="text-2xl font-semibold">{board.name}</h1>
-                {can_configure && (
-                    <Link
-                        href={`/boards/${board.id}/edit`}
-                        className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100"
-                    >
-                        Configuración
-                    </Link>
-                )}
+                <div className="flex items-center gap-3">
+                    {can_archive && !board.archived_at && (
+                        <Link
+                            href={`/boards/${board.id}/archive`}
+                            method="post"
+                            as="button"
+                            onBefore={() => confirm(`¿Archivar el tablero «${board.name}»? Podrás restaurarlo.`)}
+                            className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100"
+                        >
+                            Archivar tablero
+                        </Link>
+                    )}
+                    {can_configure && (
+                        <Link
+                            href={`/boards/${board.id}/edit`}
+                            className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100"
+                        >
+                            Configuración
+                        </Link>
+                    )}
+                </div>
             </div>
+            {board.archived_at && (
+                <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                    Este tablero está archivado.
+                    {can_archive && (
+                        <Link
+                            href={`/boards/${board.id}/archive`}
+                            method="delete"
+                            as="button"
+                            className="font-medium underline hover:no-underline"
+                        >
+                            Restaurar tablero
+                        </Link>
+                    )}
+                </p>
+            )}
 
             {columns.length === 0 && !can_configure && (
                 <p className="mt-6 text-zinc-600">Este tablero todavía no tiene columnas.</p>

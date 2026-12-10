@@ -24,6 +24,9 @@ pub fn routes(route: &mut Router) {
         route.get("/boards/{board}", workspaces::boards::show);
         route.get("/boards/{board}/edit", workspaces::boards::edit);
         route.put("/boards/{board}", workspaces::boards::update);
+        route.delete("/boards/{board}", workspaces::boards::destroy);
+        route.post("/boards/{board}/archive", workspaces::boards::archives::store);
+        route.delete("/boards/{board}/archive", workspaces::boards::archives::destroy);
         route.post("/boards/{board}/members", workspaces::boards::members::store);
         route.put("/boards/{board}/members/{user}", workspaces::boards::members::update);
         route.delete("/boards/{board}/members/{user}", workspaces::boards::members::destroy);

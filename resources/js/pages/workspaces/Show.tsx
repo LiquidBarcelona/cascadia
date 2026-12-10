@@ -1,11 +1,24 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 
 import AppLayout from '../../layouts/AppLayout';
 import type { Board, Workspace } from '../../types';
 
 const visibilityLabels = { private: 'Privado', workspace: 'Del espacio' };
 
-export default function Show({ workspace, boards }: { workspace: Workspace; boards: Board[] }) {
+interface ArchivedBoard extends Board {
+    can_restore: boolean;
+    can_delete: boolean;
+}
+
+export default function Show({
+    workspace,
+    boards,
+    archived_boards,
+}: {
+    workspace: Workspace;
+    boards: Board[];
+    archived_boards: ArchivedBoard[];
+}) {
     return (
         <AppLayout>
             <Link href="/" className="text-sm font-medium text-zinc-600 hover:text-zinc-900">
@@ -50,6 +63,61 @@ export default function Show({ workspace, boards }: { workspace: Workspace; boar
                     ))}
                 </ul>
             )}
+
+            {archived_boards.length > 0 && <ArchivedBoards boards={archived_boards} />}
         </AppLayout>
+    );
+}
+
+function ArchivedBoards({ boards }: { boards: ArchivedBoard[] }) {
+    const { errors } = usePage().props;
+
+    return (
+        <section className="mt-10">
+            <h2 className="text-lg font-semibold">Tableros archivados</h2>
+            {errors.board && <p className="mt-2 text-sm text-red-600">{errors.board}</p>}
+            <ul className="mt-4 max-w-xl divide-y divide-zinc-200 rounded-lg border border-zinc-200 bg-white">
+                {boards.map((board) => (
+                    <li
+                        key={board.id}
+                        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2"
+                    >
+                        <Link href={`/boards/${board.id}`} className="hover:underline">
+                            {board.name}
+                        </Link>
+                        <span className="flex gap-3 text-sm font-medium">
+                            {board.can_restore && (
+                                <Link
+                                    href={`/boards/${board.id}/archive`}
+                                    method="delete"
+                                    as="button"
+                                    aria-label={`Restaurar: ${board.name}`}
+                                    className="text-zinc-700 hover:text-zinc-900"
+                                >
+                                    Restaurar
+                                </Link>
+                            )}
+                            {board.can_delete && (
+                                <Link
+                                    href={`/boards/${board.id}`}
+                                    method="delete"
+                                    as="button"
+                                    preserveScroll
+                                    onBefore={() =>
+                                        confirm(
+                                            `¿Eliminar «${board.name}» para siempre, con todas sus columnas y tarjetas? No se puede deshacer.`,
+                                        )
+                                    }
+                                    aria-label={`Eliminar definitivamente: ${board.name}`}
+                                    className="text-red-700 hover:text-red-900"
+                                >
+                                    Eliminar
+                                </Link>
+                            )}
+                        </span>
+                    </li>
+                ))}
+            </ul>
+        </section>
     );
 }
