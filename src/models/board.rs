@@ -32,6 +32,28 @@ impl Board {
     pub fn is_active() -> Condition {
         Board::archived_at.is_null()
     }
+
+    pub async fn role_of(&self, user: &User) -> laravel::Result<Option<BoardRole>> {
+        let is_visible = Board::query()
+            .filter(Board::id.eq(self.id) & Board::visible_to(user))
+            .exists()
+            .await?;
+        if !is_visible {
+            return Ok(None);
+        }
+
+        let membership = self.members().joined().find(user.id).await?;
+
+        Ok(Some(membership.map_or(BoardRole::Observer, |member| member.join.role)))
+    }
+
+    pub async fn admin_count(&self) -> laravel::Result<u64> {
+        self.members()
+            .query()
+            .filter(BoardMembership::role.eq(BoardRole::Admin))
+            .count()
+            .await
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum)]
@@ -61,15 +83,30 @@ pub struct BoardPolicy;
 #[policy]
 impl BoardPolicy {
     pub async fn view(user: &User, board: &Board) -> laravel::Result<Access> {
-        let is_visible = Board::query()
-            .filter(Board::id.eq(board.id) & Board::visible_to(user))
-            .exists()
-            .await?;
+        Ok(match board.role_of(user).await? {
+            Some(_) => Access::allow(),
+            None => Access::deny("No tienes acceso a este tablero."),
+        })
+    }
 
-        Ok(if is_visible {
-            Access::allow()
-        } else {
-            Access::deny("No tienes acceso a este tablero.")
+    pub async fn comment(user: &User, board: &Board) -> laravel::Result<Access> {
+        Ok(match board.role_of(user).await? {
+            Some(_) => Access::allow(),
+            None => Access::deny("No puedes comentar en este tablero."),
+        })
+    }
+
+    pub async fn manage_cards(user: &User, board: &Board) -> laravel::Result<Access> {
+        Ok(match board.role_of(user).await? {
+            Some(BoardRole::Admin | BoardRole::Member) => Access::allow(),
+            _ => Access::deny("Solo los miembros del tablero pueden modificar sus tarjetas."),
+        })
+    }
+
+    pub async fn configure(user: &User, board: &Board) -> laravel::Result<Access> {
+        Ok(match board.role_of(user).await? {
+            Some(BoardRole::Admin) => Access::allow(),
+            _ => Access::deny("Solo los administradores del tablero pueden configurarlo."),
         })
     }
 }

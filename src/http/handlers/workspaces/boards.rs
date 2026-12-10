@@ -1,7 +1,9 @@
+pub mod members;
+
 use laravel::db;
 use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
-use laravel::model::{create, joined};
+use laravel::model::{create, joined, update};
 use laravel::prelude::*;
 
 use crate::models::{
@@ -16,6 +18,13 @@ pub struct NewBoard {
         max_length(255).message("El nombre no puede tener más de :max caracteres."),
     )]
     name: String,
+    #[validate(required.message("Elige quién puede ver el tablero."))]
+    visibility: BoardVisibility,
+}
+
+#[laravel::input(fills = Board)]
+#[validate(authenticated)]
+pub struct EditBoard {
     #[validate(required.message("Elige quién puede ver el tablero."))]
     visibility: BoardVisibility,
 }
@@ -57,9 +66,52 @@ pub async fn store(
 pub async fn show(Authenticated(user): Authenticated<User>, board: Board) -> laravel::Result<Page> {
     user.authorize(BoardPolicy::view, &board).await?;
 
+    let can_configure = user.can(BoardPolicy::configure, &board).await?;
     let workspace = Workspace::find_or_fail(board.workspace_id).await?;
 
     head::merge(Head::new().title(&board.name));
 
-    Ok(inertia::render("boards/Show", props! { board, workspace }))
+    Ok(inertia::render(
+        "boards/Show",
+        props! { board, workspace, can_configure },
+    ))
+}
+
+pub async fn edit(Authenticated(user): Authenticated<User>, board: Board) -> laravel::Result<Page> {
+    user.authorize(BoardPolicy::configure, &board).await?;
+
+    let workspace = Workspace::find_or_fail(board.workspace_id).await?;
+    let members = board
+        .members()
+        .joined()
+        .query(|members| members.order_by(User::name))
+        .get()
+        .await?;
+    let member_ids: Vec<u64> = members.iter().map(|member| member.id).collect();
+    let candidates = workspace
+        .members()
+        .query()
+        .filter(User::id.is_not_in(&member_ids))
+        .order_by(User::name)
+        .get()
+        .await?;
+
+    head::merge(Head::new().title(format!("Configuración de {}", board.name)));
+
+    Ok(inertia::render(
+        "boards/Edit",
+        props! { board, workspace, members, candidates },
+    ))
+}
+
+pub async fn update(
+    Authenticated(user): Authenticated<User>,
+    mut board: Board,
+    Valid(input): Valid<EditBoard>,
+) -> laravel::Result<Redirect> {
+    user.authorize(BoardPolicy::configure, &board).await?;
+
+    update!(board { ..input }).await?;
+
+    Ok(redirect!(edit, &board).with("status", "Has cambiado la visibilidad del tablero."))
 }
