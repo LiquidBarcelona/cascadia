@@ -2,12 +2,13 @@ import { Form, Link, router, usePage } from '@inertiajs/react';
 import { echoIsConfigured, useEcho } from '@laravel/echo-react';
 import { useEffect, useRef, useState } from 'react';
 
+import ActivityList from '../../components/ActivityList';
 import AssigneeInitials from '../../components/AssigneeInitials';
 import BoardFilters, { filterQuery, isFiltering } from '../../components/BoardFilters';
 import DueDate, { dueOn } from '../../components/DueDate';
 import LabelBadge from '../../components/LabelBadge';
 import AppLayout from '../../layouts/AppLayout';
-import type { Board, Card, CardFilters, ChecklistItem, Column, Label, User, Workspace } from '../../types';
+import type { Activity, Board, Card, CardFilters, ChecklistItem, Column, Label, User, Workspace } from '../../types';
 
 interface Props {
     board: Board;
@@ -21,6 +22,7 @@ interface Props {
     cards: Card[];
     archived_cards: Card[];
     card: Card | null;
+    activities: Activity[];
     labels: Label[];
     assignable: User[];
     filters: CardFilters;
@@ -38,6 +40,7 @@ export default function Show({
     cards,
     archived_cards,
     card,
+    activities,
     labels,
     assignable,
     filters,
@@ -58,6 +61,12 @@ export default function Show({
             <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
                 <h1 className="text-2xl font-semibold">{board.name}</h1>
                 <div className="flex items-center gap-3">
+                    <Link
+                        href={`/boards/${board.id}/activity`}
+                        className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100"
+                    >
+                        Actividad
+                    </Link>
                     {can_archive && !board.archived_at && (
                         <Link
                             href={`/boards/${board.id}/archive`}
@@ -173,6 +182,7 @@ export default function Show({
                     key={card.id}
                     board={board}
                     card={card}
+                    activities={activities}
                     labels={labels}
                     assignable={assignable}
                     query={query}
@@ -452,13 +462,14 @@ function labelsOf(card: Card, labels: Label[]): Label[] {
 interface CardPanelProps {
     board: Board;
     card: Card;
+    activities: Activity[];
     labels: Label[];
     assignable: User[];
     query: string;
     canEdit: boolean;
 }
 
-function CardPanel({ board, card, labels, assignable, query, canEdit }: CardPanelProps) {
+function CardPanel({ board, card, activities, labels, assignable, query, canEdit }: CardPanelProps) {
     const dialog = useRef<HTMLDialogElement>(null);
 
     useEffect(() => {
@@ -565,6 +576,17 @@ function CardPanel({ board, card, labels, assignable, query, canEdit }: CardPane
                     {card.description ?? 'Esta tarjeta no tiene descripción.'}
                 </p>
             )}
+
+            <section aria-labelledby="card-activity" className="mt-6 border-t border-zinc-200 pt-4">
+                <h3 id="card-activity" className="mb-3 text-sm font-medium">
+                    Actividad
+                </h3>
+                {activities.length === 0 ? (
+                    <p className="text-sm text-zinc-600">Todavía no hay actividad en esta tarjeta.</p>
+                ) : (
+                    <ActivityList activities={activities} />
+                )}
+            </section>
         </dialog>
     );
 }
@@ -1231,7 +1253,7 @@ function NewChecklistItemForm({ card }: { card: Card }) {
 }
 
 function BoardUpdates({ board, query }: { board: Board; query: string }) {
-    const reload = () => router.reload({ only: ['columns', 'cards', 'archived_cards', 'card'] });
+    const reload = () => router.reload({ only: ['columns', 'cards', 'archived_cards', 'card', 'activities'] });
 
     useEcho(`boards.${board.id}`, ['CardCreated', 'CardMoved', 'CardArchived', 'CardRestored'], reload);
     useEcho<{ card_id: number }>(`boards.${board.id}`, 'CardDeleted', ({ card_id }) => {

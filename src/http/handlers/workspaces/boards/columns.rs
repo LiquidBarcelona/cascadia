@@ -3,9 +3,10 @@ pub mod positions;
 
 use laravel::model::{create, update};
 use laravel::prelude::*;
+use serde_json::json;
 
 use crate::http::handlers::workspaces::boards;
-use crate::models::{Board, BoardPolicy, Column, User};
+use crate::models::{Activity, ActivityType, Board, BoardPolicy, Column, User};
 
 #[laravel::input(fills = Column)]
 #[validate(authenticated)]
@@ -25,11 +26,18 @@ pub async fn store(
     user.authorize(BoardPolicy::configure, &board).await?;
 
     let position = next_position(&board).await?;
-    create!(Column {
+    let column = create!(Column {
         board: &board,
         position,
         ..input
     })
+    .await?;
+    Activity::on_board(
+        &user,
+        board.id,
+        ActivityType::ColumnAdded,
+        json!({ "column": column.name }),
+    )
     .await?;
 
     Ok(redirect!(boards::show, &board))
@@ -43,7 +51,13 @@ pub async fn update(
     let board = Board::find_or_fail(column.board_id).await?;
     user.authorize(BoardPolicy::configure, &board).await?;
 
+    let old_name = column.name.clone();
     update!(column { ..input }).await?;
+
+    if column.name != old_name {
+        let data = json!({ "from": old_name, "to": column.name });
+        Activity::on_board(&user, board.id, ActivityType::ColumnRenamed, data).await?;
+    }
 
     Ok(redirect!(boards::show, &board))
 }

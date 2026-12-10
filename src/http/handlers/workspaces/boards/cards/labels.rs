@@ -1,8 +1,9 @@
 use laravel::prelude::*;
 use laravel::validation::invalid;
+use serde_json::json;
 
 use crate::http::handlers::workspaces::boards::cards;
-use crate::models::{BoardPolicy, Card, Label, User};
+use crate::models::{Activity, ActivityType, BoardPolicy, Card, Label, User};
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -24,6 +25,8 @@ pub async fn store(
     };
     if card.labels().find(label.id).await?.is_none() {
         card.labels().attach(&label).await?;
+        let data = json!({ "label": label.name, "colour": label.colour });
+        Activity::on_card(&user, board.id, &card, ActivityType::LabelAdded, data).await?;
     }
 
     Ok(redirect!(cards::show, &card))
@@ -33,7 +36,11 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, card: Card, label
     let board = super::board_of(&card).await?;
     user.authorize(BoardPolicy::manage_cards, &board).await?;
 
-    card.labels().detach(&label).await?;
+    if card.labels().find(label.id).await?.is_some() {
+        card.labels().detach(&label).await?;
+        let data = json!({ "label": label.name, "colour": label.colour });
+        Activity::on_card(&user, board.id, &card, ActivityType::LabelRemoved, data).await?;
+    }
 
     Ok(redirect!(cards::show, &card))
 }

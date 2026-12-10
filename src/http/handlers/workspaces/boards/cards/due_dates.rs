@@ -1,9 +1,10 @@
 use laravel::model::update;
 use laravel::prelude::*;
 use laravel::time::civil::Date;
+use serde_json::json;
 
 use crate::http::handlers::workspaces::boards::cards;
-use crate::models::{BoardPolicy, Card, User};
+use crate::models::{Activity, ActivityType, BoardPolicy, Card, User};
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -24,7 +25,11 @@ pub async fn update(
     user.authorize(BoardPolicy::manage_cards, &board).await?;
 
     let due_at = input.due_on.in_tz("UTC")?.timestamp();
-    update!(card { due_at: Some(due_at) }).await?;
+    if card.due_at != Some(due_at) {
+        update!(card { due_at: Some(due_at) }).await?;
+        let data = json!({ "due_on": input.due_on });
+        Activity::on_card(&user, board.id, &card, ActivityType::DueDateSet, data).await?;
+    }
 
     Ok(redirect!(cards::show, &card))
 }
@@ -33,7 +38,10 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, mut card: Card) -
     let board = super::board_of(&card).await?;
     user.authorize(BoardPolicy::manage_cards, &board).await?;
 
-    update!(card { due_at: None }).await?;
+    if card.due_at.is_some() {
+        update!(card { due_at: None }).await?;
+        Activity::on_card(&user, board.id, &card, ActivityType::DueDateRemoved, json!({})).await?;
+    }
 
     Ok(redirect!(cards::show, &card))
 }

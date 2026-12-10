@@ -1,0 +1,83 @@
+import { Link } from '@inertiajs/react';
+
+import type { Activity } from '../types';
+import { formatDueDate } from './DueDate';
+
+interface Props {
+    activities: Activity[];
+    showCard?: boolean;
+}
+
+export default function ActivityList({ activities, showCard = false }: Props) {
+    return (
+        <ol className="flex flex-col gap-3">
+            {activities.map((activity) => (
+                <li key={activity.id} className="text-sm">
+                    <p className="text-zinc-800">
+                        <span className="font-medium">{activity.user.name}</span> {describe(activity)}
+                        {showCard && activity.data.card && <CardReference activity={activity} />}
+                    </p>
+                    <time dateTime={activity.created_at} className="text-xs text-zinc-600">
+                        {formatTime(activity.created_at)}
+                    </time>
+                </li>
+            ))}
+        </ol>
+    );
+}
+
+function CardReference({ activity }: { activity: Activity }) {
+    return (
+        <>
+            {' · '}
+            {activity.card_id ? (
+                <Link href={`/cards/${activity.card_id}`} className="font-medium underline hover:no-underline">
+                    {activity.data.card}
+                </Link>
+            ) : (
+                <span className="font-medium">{activity.data.card} (eliminada)</span>
+            )}
+        </>
+    );
+}
+
+function describe({ type, data }: Activity): string {
+    switch (type) {
+        case 'card_created':
+            return `creó la tarjeta en «${data.column}»`;
+        case 'card_moved':
+            return `movió la tarjeta de «${data.from}» a «${data.to}»`;
+        case 'assignee_added':
+            return `asignó la tarjeta a ${data.assignee}`;
+        case 'assignee_removed':
+            return `quitó a ${data.assignee} de la tarjeta`;
+        case 'title_edited':
+            return `cambió el título de «${data.from}» a «${data.to}»`;
+        case 'description_edited':
+            return 'editó la descripción';
+        case 'due_date_set':
+            return `puso la fecha de vencimiento al ${formatDueDate(data.due_on ?? '')}`;
+        case 'due_date_removed':
+            return 'quitó la fecha de vencimiento';
+        case 'label_added':
+            return `añadió la etiqueta «${data.label}»`;
+        case 'label_removed':
+            return `quitó la etiqueta «${data.label}»`;
+        case 'card_archived':
+            return 'archivó la tarjeta';
+        case 'card_restored':
+            return 'restauró la tarjeta';
+        case 'column_added':
+            return `añadió la columna «${data.column}»`;
+        case 'column_renamed':
+            return `renombró la columna «${data.from}» a «${data.to}»`;
+        case 'column_archived':
+            return `archivó la columna «${data.column}»`;
+        case 'column_restored':
+            return `restauró la columna «${data.column}»`;
+    }
+}
+
+function formatTime(timestamp: string): string {
+    return new Date(timestamp).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
+}
