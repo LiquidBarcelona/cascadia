@@ -109,6 +109,7 @@ pub fn routes(route: &mut Router) {
 
         route.get("/workspaces/{workspace}/members", workspaces::members::index);
         route.put("/workspaces/{workspace}/members/{user}", workspaces::members::update);
+        route.delete("/workspaces/{workspace}/members/{user}", workspaces::members::destroy);
         route.post("/workspaces/{workspace}/invitations", workspaces::invitations::store);
         route.delete("/invitations/{invitation}", workspaces::invitations::destroy);
     });

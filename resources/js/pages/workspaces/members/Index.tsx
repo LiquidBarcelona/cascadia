@@ -14,7 +14,7 @@ interface Props {
 }
 
 export default function Index({ workspace, members, invitations, can_manage }: Props) {
-    const { auth } = usePage<SharedProps>().props;
+    const { auth, errors } = usePage<SharedProps & { errors: Record<string, string> }>().props;
 
     return (
         <AppLayout>
@@ -25,6 +25,11 @@ export default function Index({ workspace, members, invitations, can_manage }: P
                 ← {workspace.name}
             </Link>
             <h1 className="mt-2 text-2xl font-semibold">Miembros</h1>
+            {errors.member && (
+                <p role="alert" className="mt-4 text-sm text-red-600">
+                    {errors.member}
+                </p>
+            )}
 
             <ul className="mt-6 divide-y divide-zinc-200 rounded-lg border border-zinc-200 bg-white">
                 {members.map((member) => (
@@ -38,11 +43,46 @@ export default function Index({ workspace, members, invitations, can_manage }: P
                             </p>
                             <p className="text-sm text-zinc-600">{member.email}</p>
                         </div>
-                        {can_manage ? (
-                            <RoleForm workspace={workspace} member={member} />
-                        ) : (
-                            <p className="text-sm text-zinc-600">{roleLabels[member.join.role]}</p>
-                        )}
+                        <div className="flex items-start gap-4">
+                            {can_manage ? (
+                                <RoleForm workspace={workspace} member={member} />
+                            ) : (
+                                <p className="py-1.5 text-sm text-zinc-600">{roleLabels[member.join.role]}</p>
+                            )}
+                            {member.id === auth.user?.id ? (
+                                <Link
+                                    href={`/workspaces/${workspace.id}/members/${member.id}`}
+                                    method="delete"
+                                    as="button"
+                                    preserveScroll
+                                    onBefore={() =>
+                                        confirm(
+                                            `¿Salir de «${workspace.name}»? Perderás el acceso a todos sus tableros.`,
+                                        )
+                                    }
+                                    className="py-1.5 text-sm font-medium text-red-700 hover:text-red-900"
+                                >
+                                    Salir del espacio
+                                </Link>
+                            ) : (
+                                can_manage && (
+                                    <Link
+                                        href={`/workspaces/${workspace.id}/members/${member.id}`}
+                                        method="delete"
+                                        as="button"
+                                        preserveScroll
+                                        onBefore={() =>
+                                            confirm(
+                                                `¿Quitar a ${member.name} del espacio? Perderá el acceso a todos sus tableros; sus comentarios y su historial se conservan.`,
+                                            )
+                                        }
+                                        className="py-1.5 text-sm font-medium text-red-700 hover:text-red-900"
+                                    >
+                                        Quitar
+                                    </Link>
+                                )
+                            )}
+                        </div>
                     </li>
                 ))}
             </ul>

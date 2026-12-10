@@ -4,6 +4,7 @@ use laravel::model::joined;
 use laravel::prelude::*;
 use laravel::validation::invalid;
 
+use crate::http::handlers::home;
 use crate::models::{Invitation, Membership, User, Workspace, WorkspacePolicy, WorkspaceRole};
 
 #[laravel::input(fills = Membership)]
@@ -62,4 +63,40 @@ pub async fn update(
         .await?;
 
     Ok(redirect!(index, &workspace).with("status", format!("Has cambiado el rol de {}.", member.name)))
+}
+
+pub async fn destroy(
+    Authenticated(user): Authenticated<User>,
+    workspace: Workspace,
+    member: User,
+) -> laravel::Result<Redirect> {
+    let is_leaving = user.id == member.id;
+    if !is_leaving {
+        user.authorize(WorkspacePolicy::manage_members, &workspace).await?;
+    }
+
+    let membership = workspace.members().joined().find(member.id).await?.or_abort(404)?;
+    if membership.join.role == WorkspaceRole::Admin && workspace.admin_count().await? <= 1 {
+        invalid!(member => "El espacio necesita al menos un administrador.");
+    }
+    let orphaned = workspace.boards_only_administered_by(&member).await?;
+    if !orphaned.is_empty() {
+        let names = orphaned
+            .iter()
+            .map(|board| board.name.as_str())
+            .collect::<Vec<_>>()
+            .join(", ");
+        invalid!(member => format!(
+            "{} es el único administrador de estos tableros: {names}. Antes nombra a otro administrador en ellos.",
+            member.name
+        ));
+    }
+
+    workspace.remove_member(&member).await?;
+
+    Ok(if is_leaving {
+        redirect!(home::show).with("status", format!("Has salido de {}.", workspace.name))
+    } else {
+        redirect!(index, &workspace).with("status", format!("Has quitado a {} del espacio.", member.name))
+    })
 }

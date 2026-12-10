@@ -1,10 +1,11 @@
 use laravel::auth::{Access, policy};
+use laravel::db::{self, col};
 use laravel::model::{BelongsTo, BelongsToMany, Faker, HasMany, IntoCreate, create, factory, join_row, model};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
-use crate::models::{Board, Invitation, User};
+use crate::models::{Board, BoardMembership, BoardRole, Invitation, User};
 
 #[model]
 pub struct Workspace {
@@ -44,6 +45,62 @@ impl Workspace {
             .filter(Membership::role.eq(WorkspaceRole::Admin))
             .count()
             .await
+    }
+
+    // Boards that would be left without an admin if this user went away.
+    pub async fn boards_only_administered_by(&self, user: &User) -> laravel::Result<Vec<Board>> {
+        let administered = self
+            .boards()
+            .filter(Board::members.exists_where(User::id.eq(user.id) & BoardMembership::role.eq(BoardRole::Admin)))
+            .order_by(Board::name)
+            .get()
+            .await?;
+
+        let mut orphaned = Vec::new();
+        for board in administered {
+            if board.admin_count().await? <= 1 {
+                orphaned.push(board);
+            }
+        }
+
+        Ok(orphaned)
+    }
+
+    // Comments, mentions and activity keep pointing at the user, so their name stays in the history.
+    pub async fn remove_member(&self, user: &User) -> laravel::Result<()> {
+        let boards = db::table("boards")
+            .select(["id"])
+            .filter(col("workspace_id").eq(self.id));
+        let columns = db::table("columns")
+            .select(["id"])
+            .filter(col("board_id").is_in(boards.clone()));
+        let cards = db::table("cards")
+            .select(["id"])
+            .filter(col("column_id").is_in(columns));
+        let of_user = col("user_id").eq(user.id);
+
+        db::transaction(async |_| {
+            db::table("card_user")
+                .filter(of_user.clone() & col("card_id").is_in(cards.clone()))
+                .delete()
+                .await?;
+            db::table("card_followers")
+                .filter(of_user.clone() & col("card_id").is_in(cards.clone()))
+                .delete()
+                .await?;
+            db::table("board_followers")
+                .filter(of_user.clone() & col("board_id").is_in(boards.clone()))
+                .delete()
+                .await?;
+            db::table("board_user")
+                .filter(of_user.clone() & col("board_id").is_in(boards.clone()))
+                .delete()
+                .await?;
+            self.members().detach(user).await?;
+
+            Ok(())
+        })
+        .await
     }
 }
 
