@@ -12,7 +12,7 @@ use laravel::model::{create, update};
 use laravel::prelude::*;
 use laravel::validation::invalid;
 
-use crate::events::CardCreated;
+use crate::events::{CardCreated, CardDeleted};
 use crate::http::handlers::workspaces::boards;
 use crate::models::{Board, BoardPolicy, Card, Column, User};
 
@@ -96,8 +96,21 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, card: Card) -> la
     let board = board_of(&card).await?;
     user.authorize(BoardPolicy::delete_cards, &board).await?;
 
+    // A stale archived list must not destroy a card that someone has restored meanwhile.
+    if card.archived_at.is_none() {
+        invalid!(card => "Archiva la tarjeta antes de eliminarla.");
+    }
+
     let status = format!("Has eliminado la tarjeta {}.", card.title);
+    let card_id = card.id;
     card.delete().await?;
+
+    broadcast::event(CardDeleted {
+        board_id: board.id,
+        card_id,
+    })
+    .to_others()
+    .await?;
 
     Ok(redirect!(boards::show, &board).with("status", status))
 }

@@ -34,3 +34,10 @@ pub struct CardRestored {
     pub board_id: u64,
     pub card_id: u64,
 }
+
+#[derive(Event)]
+#[event(broadcast(private = "boards.{board_id}"))]
+pub struct CardDeleted {
+    pub board_id: u64,
+    pub card_id: u64,
+}

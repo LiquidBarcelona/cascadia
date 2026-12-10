@@ -111,6 +111,22 @@ async fn workspace_admins_permanently_delete_cards(app: Application) -> laravel:
 }
 
 #[laravel::test]
+async fn a_card_still_on_the_board_cannot_be_deleted(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let task = create!(Card::factory() { column: &column(&board, 0).await? }).await?;
+    let admin = user(&board, WorkspaceRole::Admin, BoardRole::Member).await?;
+
+    app.delete(format!("/cards/{}", task.id))
+        .acting_as(&admin)
+        .await
+        .assert_invalid(&["card"]);
+
+    assert!(Card::find(task.id).await?.is_some());
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn board_admins_who_do_not_administer_the_workspace_cannot_delete_cards(app: Application) -> laravel::Result<()> {
     let board = Board::factory().create().await?;
     let task = create!(Card::factory() { column: &column(&board, 0).await?, archived_at: laravel::now() }).await?;

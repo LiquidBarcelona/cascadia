@@ -1179,8 +1179,16 @@ function NewChecklistItemForm({ card }: { card: Card }) {
 }
 
 function BoardUpdates({ board }: { board: Board }) {
-    useEcho(`boards.${board.id}`, ['CardCreated', 'CardMoved', 'CardArchived', 'CardRestored'], () => {
-        router.reload({ only: ['columns', 'cards', 'archived_cards'] });
+    const reload = () => router.reload({ only: ['columns', 'cards', 'archived_cards', 'card'] });
+
+    useEcho(`boards.${board.id}`, ['CardCreated', 'CardMoved', 'CardArchived', 'CardRestored'], reload);
+    useEcho<{ card_id: number }>(`boards.${board.id}`, 'CardDeleted', ({ card_id }) => {
+        // The open card's own URL is now a 404, so it cannot be reloaded.
+        if (window.location.pathname === `/cards/${card_id}`) {
+            router.visit(`/boards/${board.id}`);
+        } else {
+            reload();
+        }
     });
 
     return null;
