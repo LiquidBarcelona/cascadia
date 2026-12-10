@@ -10,7 +10,8 @@ use laravel::model::{create, joined, update};
 use laravel::prelude::*;
 
 use crate::models::{
-    Board, BoardMembership, BoardPolicy, BoardRole, BoardVisibility, Card, Column, User, Workspace, WorkspacePolicy,
+    Board, BoardMembership, BoardPolicy, BoardRole, BoardVisibility, Card, ChecklistItem, Column, User, Workspace,
+    WorkspacePolicy,
 };
 
 #[laravel::input(fills = Board)]
@@ -91,11 +92,16 @@ pub async fn board_page(user: &User, board: &Board, mut card: Option<Card>) -> l
         .filter(Card::column_id.is_in(&column_ids) & Card::is_active())
         .order_by(Card::position)
         .order_by(Card::id)
-        .with((Card::labels, Card::assignees))
+        .with((Card::labels, Card::assignees, Card::checklist_items))
         .get()
         .await?;
     if let Some(card) = &mut card {
-        card.load((Card::labels, Card::assignees)).await?;
+        card.load((
+            Card::labels,
+            Card::assignees,
+            Card::checklist_items.query(|items| items.order_by(ChecklistItem::position).order_by(ChecklistItem::id)),
+        ))
+        .await?;
     }
 
     Ok(inertia::render(

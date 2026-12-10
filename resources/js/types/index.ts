@@ -90,6 +90,17 @@ export interface Card {
     updated_at: string;
     labels?: Label[];
     assignees?: User[];
+    checklist_items?: ChecklistItem[];
+}
+
+export interface ChecklistItem {
+    id: number;
+    card_id: number;
+    text: string;
+    done: boolean;
+    position: number;
+    created_at: string;
+    updated_at: string;
 }
 
 export type LabelColour = 'green' | 'yellow' | 'orange' | 'red' | 'purple' | 'blue' | 'sky' | 'grey';

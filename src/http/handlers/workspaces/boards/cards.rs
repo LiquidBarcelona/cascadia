@@ -1,4 +1,5 @@
 pub mod assignees;
+pub mod checklist_items;
 pub mod due_dates;
 pub mod labels;
 pub mod positions;
@@ -90,7 +91,7 @@ pub async fn update(
     Ok(redirect!(show, &card))
 }
 
-async fn board_of(card: &Card) -> laravel::Result<Board> {
+pub async fn board_of(card: &Card) -> laravel::Result<Board> {
     let column = Column::find_or_fail(card.column_id).await?;
 
     Board::find_or_fail(column.board_id).await
