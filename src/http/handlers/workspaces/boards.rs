@@ -2,6 +2,7 @@ pub mod activities;
 pub mod archives;
 pub mod cards;
 pub mod columns;
+pub mod follows;
 pub mod labels;
 pub mod members;
 
@@ -267,6 +268,11 @@ pub async fn board_page(
         ),
         None => (Vec::new(), Vec::new()),
     };
+    let following_board = board.followers().find(user.id).await?.is_some();
+    let following_card = match &card {
+        Some(card) => card.followers().find(user.id).await?.is_some(),
+        None => false,
+    };
     if let Some(card) = &mut card {
         card.load((
             Card::labels,
@@ -278,7 +284,7 @@ pub async fn board_page(
 
     Ok(inertia::render(
         "boards/Show",
-        props! { board, workspace, can_configure, can_archive, can_manage_cards, can_delete_cards, columns, archived_columns, cards, archived_cards, card, activities, comments, mentionable, labels, assignable, filters },
+        props! { board, workspace, can_configure, can_archive, can_manage_cards, can_delete_cards, columns, archived_columns, cards, archived_cards, card, following_board, following_card, activities, comments, mentionable, labels, assignable, filters },
     ))
 }
 

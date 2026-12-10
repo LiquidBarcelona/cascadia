@@ -30,6 +30,8 @@ pub struct Notification {
 pub enum NotificationType {
     CardAssigned,
     CommentMention,
+    CardMoved,
+    CardCommented,
 }
 
 impl Notification {

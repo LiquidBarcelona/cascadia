@@ -1,6 +1,7 @@
 use laravel::broadcast;
 use laravel::db;
 use laravel::model::update;
+use laravel::notification;
 use laravel::prelude::*;
 use laravel::validation::invalid;
 use serde_json::json;
@@ -8,6 +9,7 @@ use serde_json::json;
 use crate::events::CardMoved;
 use crate::http::handlers::workspaces::boards;
 use crate::models::{Activity, ActivityType, BoardPolicy, Card, Column, User};
+use crate::notifications::CardMovedToColumn;
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -63,6 +65,14 @@ pub async fn update(
     })
     .to_others()
     .await?;
+
+    if card.column_id != target.id {
+        for watcher in card.watchers(&board, &user).await? {
+            notification::to(&watcher)
+                .send(CardMovedToColumn::new(&card, &board, &target, &user))
+                .await?;
+        }
+    }
 
     Ok(redirect!(boards::show, &board))
 }

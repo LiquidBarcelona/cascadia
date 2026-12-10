@@ -34,6 +34,8 @@ interface Props {
     cards: Card[];
     archived_cards: Card[];
     card: Card | null;
+    following_board: boolean;
+    following_card: boolean;
     activities: Activity[];
     comments: Comment[];
     mentionable: User[];
@@ -54,6 +56,8 @@ export default function Show({
     cards,
     archived_cards,
     card,
+    following_board,
+    following_card,
     activities,
     comments,
     mentionable,
@@ -77,6 +81,12 @@ export default function Show({
             <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
                 <h1 className="text-2xl font-semibold">{board.name}</h1>
                 <div className="flex items-center gap-3">
+                    <FollowButton
+                        href={`/boards/${board.id}/follow`}
+                        following={following_board}
+                        noun="tablero"
+                        subject="este tablero"
+                    />
                     <Link
                         href={`/boards/${board.id}/activity`}
                         className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100"
@@ -198,6 +208,7 @@ export default function Show({
                     key={card.id}
                     board={board}
                     card={card}
+                    following={following_card}
                     activities={activities}
                     comments={comments}
                     mentionable={mentionable}
@@ -477,9 +488,38 @@ function labelsOf(card: Card, labels: Label[]): Label[] {
     return labels.filter((label) => card.labels?.some((onCard) => onCard.id === label.id));
 }
 
+interface FollowButtonProps {
+    href: string;
+    following: boolean;
+    noun: string;
+    subject: string;
+}
+
+function FollowButton({ href, following, noun, subject }: FollowButtonProps) {
+    return (
+        <Link
+            href={href}
+            method={following ? 'delete' : 'post'}
+            as="button"
+            preserveScroll
+            title={
+                following ? `Dejarás de recibir avisos de ${subject}` : `Recibirás avisos de los cambios de ${subject}`
+            }
+            className={`rounded-md border px-3 py-1.5 text-sm font-medium ${
+                following
+                    ? 'border-blue-300 bg-blue-50 text-blue-800 hover:bg-blue-100'
+                    : 'border-zinc-300 hover:bg-zinc-100'
+            }`}
+        >
+            {following ? `Dejar de seguir ${noun}` : `Seguir ${noun}`}
+        </Link>
+    );
+}
+
 interface CardPanelProps {
     board: Board;
     card: Card;
+    following: boolean;
     activities: Activity[];
     comments: Comment[];
     mentionable: User[];
@@ -492,6 +532,7 @@ interface CardPanelProps {
 function CardPanel({
     board,
     card,
+    following,
     activities,
     comments,
     mentionable,
@@ -532,23 +573,31 @@ function CardPanel({
                 </button>
             </div>
 
-            {card.archived_at ? (
-                <p className="mt-2 rounded-md bg-amber-100 px-3 py-2 text-sm text-amber-900">
-                    Esta tarjeta está archivada y no aparece en el tablero.
-                </p>
-            ) : (
-                canEdit && (
-                    <Link
-                        href={`/cards/${card.id}/archive`}
-                        method="post"
-                        as="button"
-                        preserveScroll
-                        className="mt-2 rounded-md border border-zinc-300 px-3 py-1 text-sm font-medium hover:bg-zinc-50"
-                    >
-                        Archivar tarjeta
-                    </Link>
-                )
-            )}
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+                <FollowButton
+                    href={`/cards/${card.id}/follow`}
+                    following={following}
+                    noun="tarjeta"
+                    subject="esta tarjeta"
+                />
+                {card.archived_at ? (
+                    <p className="rounded-md bg-amber-100 px-3 py-2 text-sm text-amber-900">
+                        Esta tarjeta está archivada y no aparece en el tablero.
+                    </p>
+                ) : (
+                    canEdit && (
+                        <Link
+                            href={`/cards/${card.id}/archive`}
+                            method="post"
+                            as="button"
+                            preserveScroll
+                            className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-50"
+                        >
+                            Archivar tarjeta
+                        </Link>
+                    )
+                )}
+            </div>
 
             <CardLabelsEditor card={card} labels={labels} canEdit={canEdit} />
             <CardAssigneesEditor card={card} assignable={assignable} canEdit={canEdit} />

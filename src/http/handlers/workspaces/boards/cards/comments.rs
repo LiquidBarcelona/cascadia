@@ -6,7 +6,7 @@ use serde_json::json;
 
 use crate::http::handlers::workspaces::boards::cards;
 use crate::models::{Activity, ActivityType, Board, BoardPolicy, Card, Comment, CommentPolicy, User};
-use crate::notifications::CommentMention;
+use crate::notifications::{CardCommented, CommentMention};
 
 #[laravel::input(fills = Comment)]
 #[validate(authenticated)]
@@ -33,8 +33,16 @@ pub async fn store(
             ..input
         })
         .await?;
-        sync_mentions(&comment, &card, &board, &user).await?;
+        let mentioned = sync_mentions(&comment, &card, &board, &user).await?;
         Activity::on_card(&user, board.id, &card, ActivityType::CommentAdded, json!({})).await?;
+
+        for watcher in card.watchers(&board, &user).await? {
+            if !mentioned.contains(&watcher.id) {
+                notification::to(&watcher)
+                    .send(CardCommented::new(&card, &board, &user))
+                    .await?;
+            }
+        }
 
         Ok(())
     })
@@ -54,7 +62,9 @@ pub async fn update(
 
     db::transaction(async |_| {
         update!(comment { ..input }).await?;
-        sync_mentions(&comment, &card, &board, &user).await
+        sync_mentions(&comment, &card, &board, &user).await?;
+
+        Ok(())
     })
     .await?;
 
@@ -71,8 +81,9 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, comment: Comment)
     Ok(redirect!(cards::show, &card))
 }
 
-/// Syncs the mentioned users and notifies the ones newly mentioned, except the author.
-async fn sync_mentions(comment: &Comment, card: &Card, board: &Board, author: &User) -> laravel::Result<()> {
+/// Syncs the mentioned users, notifies the ones newly mentioned except the author, and returns
+/// everyone mentioned so that they don't also get the generic comment notice.
+async fn sync_mentions(comment: &Comment, card: &Card, board: &Board, author: &User) -> laravel::Result<Vec<u64>> {
     let members = board.mentionable_members().get().await?;
     let already: Vec<u64> = comment.mentions().get().await?.iter().map(|user| user.id).collect();
     let mentioned = Comment::mentioned_in(&comment.body, &members);
@@ -88,7 +99,7 @@ async fn sync_mentions(comment: &Comment, card: &Card, board: &Board, author: &U
             .await?;
     }
 
-    Ok(())
+    Ok(ids)
 }
 
 async fn card_and_board_of(comment: &Comment) -> laravel::Result<(Card, Board)> {

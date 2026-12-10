@@ -2,7 +2,7 @@ use laravel::db::{Builder, Condition};
 use laravel::model::{BelongsTo, BelongsToMany, Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
-use crate::models::{Activity, ChecklistItem, Column, Comment, Label, User};
+use crate::models::{Activity, Board, ChecklistItem, Column, Comment, Label, User};
 
 #[model]
 pub struct Card {
@@ -25,6 +25,8 @@ pub struct Card {
     pub labels: BelongsToMany<Label>,
     #[belongs_to_many]
     pub assignees: BelongsToMany<User>,
+    #[belongs_to_many(table = "card_followers")]
+    pub followers: BelongsToMany<User>,
     #[has_many]
     pub checklist_items: HasMany<ChecklistItem>,
     #[has_many]
@@ -44,6 +46,25 @@ impl Card {
 
     pub fn ordered_comments(&self) -> Builder<Comment> {
         self.comments().order_by(Comment::created_at).order_by(Comment::id)
+    }
+
+    /// Everyone who should hear about a change to the card: its assignees, its followers and its
+    /// board's followers who can still see the board, once each, minus the person who made the change.
+    pub async fn watchers(&self, board: &Board, actor: &User) -> laravel::Result<Vec<User>> {
+        let mut ids: Vec<u64> = Vec::new();
+        for users in [
+            self.assignees().get().await?,
+            self.followers().get().await?,
+            board.followers().get().await?,
+        ] {
+            ids.extend(users.iter().map(|user| user.id));
+        }
+
+        board
+            .mentionable_members()
+            .filter(User::id.is_in(&ids) & User::id.ne(actor.id))
+            .get()
+            .await
     }
 
     pub fn ordered_checklist_items(&self) -> Builder<ChecklistItem> {
