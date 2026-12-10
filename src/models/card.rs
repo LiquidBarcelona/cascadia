@@ -23,6 +23,8 @@ pub struct Card {
     pub creator: BelongsTo<User>,
     #[belongs_to_many]
     pub labels: BelongsToMany<Label>,
+    #[belongs_to_many]
+    pub assignees: BelongsToMany<User>,
 }
 
 impl Card {

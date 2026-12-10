@@ -85,21 +85,22 @@ pub async fn board_page(user: &User, board: &Board, mut card: Option<Card>) -> l
         Vec::new()
     };
     let labels = board.ordered_labels().get().await?;
+    let assignable = board.assignable_members().get().await?;
     let column_ids: Vec<u64> = columns.iter().map(|column| column.id).collect();
     let cards = Card::query()
         .filter(Card::column_id.is_in(&column_ids) & Card::is_active())
         .order_by(Card::position)
         .order_by(Card::id)
-        .with(Card::labels)
+        .with((Card::labels, Card::assignees))
         .get()
         .await?;
     if let Some(card) = &mut card {
-        card.load(Card::labels).await?;
+        card.load((Card::labels, Card::assignees)).await?;
     }
 
     Ok(inertia::render(
         "boards/Show",
-        props! { board, workspace, can_configure, can_manage_cards, columns, archived_columns, cards, card, labels },
+        props! { board, workspace, can_configure, can_manage_cards, columns, archived_columns, cards, card, labels, assignable },
     ))
 }
 
