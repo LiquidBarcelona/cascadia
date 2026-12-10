@@ -1,3 +1,5 @@
+pub mod positions;
+
 use laravel::head::{self, Head};
 use laravel::inertia::Page;
 use laravel::model::{create, update};

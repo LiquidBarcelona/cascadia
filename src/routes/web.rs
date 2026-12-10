@@ -45,6 +45,7 @@ pub fn routes(route: &mut Router) {
         route.post("/columns/{column}/cards", workspaces::boards::cards::store);
         route.get("/cards/{card}", workspaces::boards::cards::show);
         route.put("/cards/{card}", workspaces::boards::cards::update);
+        route.put("/cards/{card}/position", workspaces::boards::cards::positions::update);
 
         route.get("/workspaces/{workspace}/members", workspaces::members::index);
         route.put("/workspaces/{workspace}/members/{user}", workspaces::members::update);
