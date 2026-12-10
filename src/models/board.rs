@@ -21,6 +21,8 @@ pub struct Board {
     pub workspace: BelongsTo<Workspace>,
     #[belongs_to_many]
     pub members: BelongsToMany<User, BoardMembership>,
+    #[belongs_to_many(table = "board_followers")]
+    pub followers: BelongsToMany<User>,
     #[has_many]
     pub columns: HasMany<Column>,
     #[has_many]

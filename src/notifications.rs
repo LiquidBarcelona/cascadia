@@ -4,7 +4,7 @@ use laravel::notification::Receives;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::models::{Board, Card, Notification, NotificationType, User};
+use crate::models::{Board, Card, Column, Notification, NotificationType, User};
 
 /// Stores the notice in the `notifications` table, where the header bell reads it.
 #[derive(Clone, Copy)]
@@ -94,6 +94,73 @@ impl CommentMention {
         DatabaseMessage {
             card_id: self.card_id,
             r#type: NotificationType::CommentMention,
+            data: json!({ "actor": self.actor, "card": self.card, "board": self.board }),
+        }
+    }
+}
+
+pub struct CardMovedToColumn {
+    pub card_id: u64,
+    pub card: String,
+    pub board: String,
+    pub column: String,
+    pub actor: String,
+}
+
+impl CardMovedToColumn {
+    pub fn new(card: &Card, board: &Board, column: &Column, actor: &User) -> Self {
+        Self {
+            card_id: card.id,
+            card: card.title.clone(),
+            board: board.name.clone(),
+            column: column.name.clone(),
+            actor: actor.name.clone(),
+        }
+    }
+}
+
+#[notification]
+impl CardMovedToColumn {
+    #[via(Database)]
+    fn database(&self, _user: &User) -> DatabaseMessage {
+        DatabaseMessage {
+            card_id: self.card_id,
+            r#type: NotificationType::CardMoved,
+            data: json!({
+                "actor": self.actor,
+                "card": self.card,
+                "board": self.board,
+                "column": self.column,
+            }),
+        }
+    }
+}
+
+pub struct CardCommented {
+    pub card_id: u64,
+    pub card: String,
+    pub board: String,
+    pub actor: String,
+}
+
+impl CardCommented {
+    pub fn new(card: &Card, board: &Board, actor: &User) -> Self {
+        Self {
+            card_id: card.id,
+            card: card.title.clone(),
+            board: board.name.clone(),
+            actor: actor.name.clone(),
+        }
+    }
+}
+
+#[notification]
+impl CardCommented {
+    #[via(Database)]
+    fn database(&self, _user: &User) -> DatabaseMessage {
+        DatabaseMessage {
+            card_id: self.card_id,
+            r#type: NotificationType::CardCommented,
             data: json!({ "actor": self.actor, "card": self.card, "board": self.board }),
         }
     }

@@ -96,6 +96,10 @@ function describe({ type, data }: AppNotification): string {
             return `${data.actor} te ha asignado «${data.card}» en ${data.board}`;
         case 'comment_mention':
             return `${data.actor} te ha mencionado en «${data.card}» de ${data.board}`;
+        case 'card_moved':
+            return `${data.actor} ha movido «${data.card}» a ${data.column} en ${data.board}`;
+        case 'card_commented':
+            return `${data.actor} ha comentado en «${data.card}» de ${data.board}`;
     }
 }
 

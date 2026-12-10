@@ -29,6 +29,8 @@ pub fn routes(route: &mut Router) {
         route.get("/boards/{board}/activity", workspaces::boards::activities::index);
         route.put("/boards/{board}", workspaces::boards::update);
         route.delete("/boards/{board}", workspaces::boards::destroy);
+        route.post("/boards/{board}/follow", workspaces::boards::follows::store);
+        route.delete("/boards/{board}/follow", workspaces::boards::follows::destroy);
         route.post("/boards/{board}/archive", workspaces::boards::archives::store);
         route.delete("/boards/{board}/archive", workspaces::boards::archives::destroy);
         route.post("/boards/{board}/members", workspaces::boards::members::store);
@@ -58,6 +60,8 @@ pub fn routes(route: &mut Router) {
         route.delete("/cards/{card}", workspaces::boards::cards::destroy);
         route.post("/cards/{card}/archive", workspaces::boards::cards::archives::store);
         route.delete("/cards/{card}/archive", workspaces::boards::cards::archives::destroy);
+        route.post("/cards/{card}/follow", workspaces::boards::cards::follows::store);
+        route.delete("/cards/{card}/follow", workspaces::boards::cards::follows::destroy);
         route.post("/cards/{card}/labels", workspaces::boards::cards::labels::store);
         route.delete(
             "/cards/{card}/labels/{label}",
