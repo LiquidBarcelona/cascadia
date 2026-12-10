@@ -1,6 +1,7 @@
 pub mod completions;
 pub mod positions;
 
+use laravel::db;
 use laravel::model::{create, update};
 use laravel::prelude::*;
 
@@ -54,8 +55,11 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, item: ChecklistIt
     let (card, board) = card_and_board_of(&item).await?;
     user.authorize(BoardPolicy::manage_cards, &board).await?;
 
-    item.delete().await?;
-    positions::renumber(card.ordered_checklist_items().get().await?).await?;
+    db::transaction(async |_| {
+        item.delete().await?;
+        positions::renumber(card.ordered_checklist_items().get().await?).await
+    })
+    .await?;
 
     Ok(redirect!(cards::show, &card))
 }
