@@ -1,4 +1,6 @@
-use app::models::{Board, BoardMembership, BoardRole, Card, Column, Label, Membership, User, Workspace, WorkspaceRole};
+use app::models::{
+    Board, BoardMembership, BoardRole, Card, ChecklistItem, Column, Label, Membership, User, Workspace, WorkspaceRole,
+};
 use laravel::model::{create, joined};
 use laravel::testing::prelude::*;
 
@@ -168,6 +170,55 @@ async fn an_open_card_keeps_the_board_filtered(app: Application) -> laravel::Res
         .equals("card.id", wanted.id)
         .has_count("cards", 1)
         .equals("filters.q", "buscada");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn changes_made_on_a_filtered_board_keep_the_filters(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let todo = column(&board).await?;
+    let member = board_user(&board, BoardRole::Member).await?;
+
+    app.post(format!("/columns/{}/cards", todo.id))
+        .acting_as(&member)
+        .from(&format!("/boards/{}?q=nueva&due=week", board.id))
+        .form([("title", "Nueva")])
+        .await
+        .assert_redirect_to(format!("/boards/{}?q=nueva&due=week", board.id));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn changes_made_on_an_open_card_keep_the_filters(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let todo = column(&board).await?;
+    let task = card(&todo).await?;
+    let step = create!(ChecklistItem::factory() { card: &task, position: 0 }).await?;
+    let member = board_user(&board, BoardRole::Member).await?;
+
+    app.post(format!("/checklist-items/{}/completion", step.id))
+        .acting_as(&member)
+        .from(&format!("/cards/{}?assignee=me", task.id))
+        .await
+        .assert_redirect_to(format!("/cards/{}?assignee=me", task.id));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn filters_are_not_carried_over_from_other_pages(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let todo = column(&board).await?;
+    let member = board_user(&board, BoardRole::Member).await?;
+
+    app.post(format!("/columns/{}/cards", todo.id))
+        .acting_as(&member)
+        .from(&format!("/workspaces/{}?q=nueva", board.workspace_id))
+        .form([("title", "Nueva")])
+        .await
+        .assert_redirect_to(format!("/boards/{}", board.id));
 
     Ok(())
 }
