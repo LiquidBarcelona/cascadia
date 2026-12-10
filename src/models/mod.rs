@@ -6,6 +6,7 @@ mod column;
 mod comment;
 mod invitation;
 mod label;
+mod notification;
 mod user;
 mod workspace;
 
@@ -17,5 +18,6 @@ pub use column::{Column, ColumnFactory};
 pub use comment::{Comment, CommentFactory, CommentPolicy};
 pub use invitation::{Invitation, InvitationFactory};
 pub use label::{Label, LabelColour, LabelFactory};
+pub use notification::{Notification, NotificationPolicy, NotificationType};
 pub use user::{User, UserFactory};
 pub use workspace::{Membership, Workspace, WorkspaceFactory, WorkspacePolicy, WorkspaceRole};

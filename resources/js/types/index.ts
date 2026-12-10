@@ -10,7 +10,22 @@ export interface SharedProps {
         user: User | null;
     };
     status: string | null;
+    notifications: NotificationSummary | null;
     [key: string]: unknown;
+}
+
+export interface AppNotification {
+    id: number;
+    card_id: number;
+    type: 'card_assigned';
+    data: { actor: string; card: string; board: string };
+    read_at: string | null;
+    created_at: string;
+}
+
+export interface NotificationSummary {
+    unread_count: number;
+    recent: AppNotification[];
 }
 
 export type WorkspaceRole = 'admin' | 'member';

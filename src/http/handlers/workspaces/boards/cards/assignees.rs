@@ -1,9 +1,11 @@
+use laravel::notification;
 use laravel::prelude::*;
 use laravel::validation::invalid;
 use serde_json::json;
 
 use crate::http::handlers::workspaces::boards::cards;
 use crate::models::{Activity, ActivityType, BoardPolicy, Card, User};
+use crate::notifications::CardAssigned;
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -32,6 +34,12 @@ pub async fn store(
         card.assignees().attach(&assignee).await?;
         let data = json!({ "assignee": assignee.name });
         Activity::on_card(&user, board.id, &card, ActivityType::AssigneeAdded, data).await?;
+
+        if assignee.id != user.id {
+            notification::to(&assignee)
+                .send(CardAssigned::new(&card, &board, &user))
+                .await?;
+        }
     }
 
     Ok(redirect!(cards::show, &card))
