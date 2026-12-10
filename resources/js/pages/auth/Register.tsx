@@ -1,9 +1,7 @@
 import { Form, Link } from '@inertiajs/react';
 
+import TextField from '../../components/TextField';
 import AuthLayout from '../../layouts/AuthLayout';
-
-const inputClass =
-    'w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 focus:outline-none';
 
 export default function Register() {
     return (
@@ -16,66 +14,42 @@ export default function Register() {
             >
                 {({ errors, processing }) => (
                     <>
-                        <div className="flex flex-col gap-1">
-                            <label htmlFor="name" className="text-sm font-medium">
-                                Nombre
-                            </label>
-                            <input
-                                id="name"
-                                type="text"
-                                name="name"
-                                required
-                                autoFocus
-                                autoComplete="name"
-                                className={inputClass}
-                            />
-                            {errors.name && <p className="text-sm text-red-600">{errors.name}</p>}
-                        </div>
+                        <TextField
+                            name="name"
+                            type="text"
+                            label="Nombre"
+                            error={errors.name}
+                            required
+                            autoFocus
+                            autoComplete="name"
+                        />
 
-                        <div className="flex flex-col gap-1">
-                            <label htmlFor="email" className="text-sm font-medium">
-                                Correo electrónico
-                            </label>
-                            <input
-                                id="email"
-                                type="email"
-                                name="email"
-                                required
-                                autoComplete="email"
-                                className={inputClass}
-                            />
-                            {errors.email && <p className="text-sm text-red-600">{errors.email}</p>}
-                        </div>
+                        <TextField
+                            name="email"
+                            type="email"
+                            label="Correo electrónico"
+                            error={errors.email}
+                            required
+                            autoComplete="email"
+                        />
 
-                        <div className="flex flex-col gap-1">
-                            <label htmlFor="password" className="text-sm font-medium">
-                                Contraseña
-                            </label>
-                            <input
-                                id="password"
-                                type="password"
-                                name="password"
-                                required
-                                minLength={8}
-                                autoComplete="new-password"
-                                className={inputClass}
-                            />
-                            {errors.password && <p className="text-sm text-red-600">{errors.password}</p>}
-                        </div>
+                        <TextField
+                            name="password"
+                            type="password"
+                            label="Contraseña"
+                            error={errors.password}
+                            required
+                            minLength={8}
+                            autoComplete="new-password"
+                        />
 
-                        <div className="flex flex-col gap-1">
-                            <label htmlFor="password_confirmation" className="text-sm font-medium">
-                                Repite la contraseña
-                            </label>
-                            <input
-                                id="password_confirmation"
-                                type="password"
-                                name="password_confirmation"
-                                required
-                                autoComplete="new-password"
-                                className={inputClass}
-                            />
-                        </div>
+                        <TextField
+                            name="password_confirmation"
+                            type="password"
+                            label="Repite la contraseña"
+                            required
+                            autoComplete="new-password"
+                        />
 
                         <button
                             type="submit"

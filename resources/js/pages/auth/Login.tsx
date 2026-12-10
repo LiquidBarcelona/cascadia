@@ -1,9 +1,7 @@
 import { Form, Link } from '@inertiajs/react';
 
+import TextField from '../../components/TextField';
 import AuthLayout from '../../layouts/AuthLayout';
-
-const inputClass =
-    'w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 focus:outline-none';
 
 export default function Login() {
     return (
@@ -11,36 +9,24 @@ export default function Login() {
             <Form action="/login" method="post" resetOnError={['password']} className="flex flex-col gap-4">
                 {({ errors, processing }) => (
                     <>
-                        <div className="flex flex-col gap-1">
-                            <label htmlFor="email" className="text-sm font-medium">
-                                Correo electrónico
-                            </label>
-                            <input
-                                id="email"
-                                type="email"
-                                name="email"
-                                required
-                                autoFocus
-                                autoComplete="email"
-                                className={inputClass}
-                            />
-                            {errors.email && <p className="text-sm text-red-600">{errors.email}</p>}
-                        </div>
+                        <TextField
+                            name="email"
+                            type="email"
+                            label="Correo electrónico"
+                            error={errors.email}
+                            required
+                            autoFocus
+                            autoComplete="email"
+                        />
 
-                        <div className="flex flex-col gap-1">
-                            <label htmlFor="password" className="text-sm font-medium">
-                                Contraseña
-                            </label>
-                            <input
-                                id="password"
-                                type="password"
-                                name="password"
-                                required
-                                autoComplete="current-password"
-                                className={inputClass}
-                            />
-                            {errors.password && <p className="text-sm text-red-600">{errors.password}</p>}
-                        </div>
+                        <TextField
+                            name="password"
+                            type="password"
+                            label="Contraseña"
+                            error={errors.password}
+                            required
+                            autoComplete="current-password"
+                        />
 
                         <label className="flex items-center gap-2 text-sm">
                             <input type="checkbox" name="remember" value="1" />
