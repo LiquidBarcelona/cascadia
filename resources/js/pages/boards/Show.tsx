@@ -93,12 +93,14 @@ function ColumnSettings({ column, index, isLast }: { column: Column; index: numb
                 <Form
                     action={`/columns/${column.id}`}
                     method="put"
+                    errorBag={`column-${column.id}`}
                     options={{ preserveScroll: true }}
                     onSuccess={() => setRenaming(false)}
                     className="flex flex-col gap-2"
                 >
                     {({ errors, processing }) => (
                         <>
+                            <input type="hidden" name="_form" value={`column-${column.id}`} />
                             <label htmlFor={`column-${column.id}-name`} className="sr-only">
                                 Nombre de la columna
                             </label>
@@ -195,12 +197,14 @@ function NewColumnForm({ board }: { board: Board }) {
         <Form
             action={`/boards/${board.id}/columns`}
             method="post"
+            errorBag="new-column"
             options={{ preserveScroll: true }}
             resetOnSuccess
             className="flex flex-col gap-2 rounded-lg border border-dashed border-zinc-300 p-3"
         >
             {({ errors, processing }) => (
                 <>
+                    <input type="hidden" name="_form" value="new-column" />
                     <label htmlFor="new-column-name" className="text-sm font-medium">
                         Nueva columna
                     </label>

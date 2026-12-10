@@ -49,16 +49,25 @@ async fn admins_add_columns_at_the_end(app: Application) -> laravel::Result<()> 
 }
 
 #[laravel::test]
-async fn a_column_needs_a_name(app: Application) -> laravel::Result<()> {
+async fn a_column_needs_a_name_and_its_error_stays_on_its_own_form(app: Application) -> laravel::Result<()> {
     let (admin, board) = board_with_admin().await?;
+
+    let todo = column(&board, "Pendiente", 0).await?;
 
     app.post(format!("/boards/{}/columns", board.id))
         .acting_as(&admin)
-        .form([("name", "")])
+        .form([("_form", "new-column"), ("name", "")])
         .await
-        .assert_invalid(&["name"]);
+        .assert_invalid_in("new-column", &["name"]);
 
-    assert_eq!(board.columns().count().await?, 0);
+    let rename_form = format!("column-{}", todo.id);
+    app.put(format!("/columns/{}", todo.id))
+        .acting_as(&admin)
+        .form([("_form", rename_form.as_str()), ("name", "")])
+        .await
+        .assert_invalid_in(&rename_form, &["name"]);
+
+    assert_eq!(names(&board).await?, ["Pendiente"]);
 
     Ok(())
 }
