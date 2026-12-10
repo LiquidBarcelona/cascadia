@@ -29,6 +29,7 @@ pub struct Notification {
 #[serde(rename_all = "snake_case")]
 pub enum NotificationType {
     CardAssigned,
+    CommentMention,
 }
 
 impl Notification {

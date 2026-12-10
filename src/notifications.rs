@@ -68,3 +68,33 @@ impl CardAssigned {
         }
     }
 }
+
+pub struct CommentMention {
+    pub card_id: u64,
+    pub card: String,
+    pub board: String,
+    pub actor: String,
+}
+
+impl CommentMention {
+    pub fn new(card: &Card, board: &Board, actor: &User) -> Self {
+        Self {
+            card_id: card.id,
+            card: card.title.clone(),
+            board: board.name.clone(),
+            actor: actor.name.clone(),
+        }
+    }
+}
+
+#[notification]
+impl CommentMention {
+    #[via(Database)]
+    fn database(&self, _user: &User) -> DatabaseMessage {
+        DatabaseMessage {
+            card_id: self.card_id,
+            r#type: NotificationType::CommentMention,
+            data: json!({ "actor": self.actor, "card": self.card, "board": self.board }),
+        }
+    }
+}

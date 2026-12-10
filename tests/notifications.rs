@@ -1,5 +1,5 @@
 use app::models::{
-    Board, BoardMembership, BoardRole, Card, Column, Membership, Notification, User, Workspace, WorkspaceRole,
+    Board, BoardMembership, BoardRole, Card, Column, Comment, Membership, Notification, User, Workspace, WorkspaceRole,
 };
 use laravel::model::{create, joined};
 use laravel::testing::prelude::*;
@@ -125,6 +125,73 @@ async fn marking_all_read_clears_only_your_unread_count(app: Application) -> lar
         .equals("notifications.unread_count", 1);
 
     Ok(())
+}
+
+#[laravel::test]
+async fn mentioning_someone_in_a_comment_notifies_them_with_a_link_to_the_card(
+    app: Application,
+) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let author = board_user(&board, BoardRole::Member).await?;
+    let mentioned = board_user(&board, BoardRole::Observer).await?;
+    let task = card(&board).await?;
+
+    comment(&app, &author, &task, &format!("Hola @{}, mira esto", mentioned.name)).await;
+
+    app.get("/")
+        .acting_as(&mentioned)
+        .await
+        .assert_inertia()
+        .equals("notifications.unread_count", 1)
+        .equals("notifications.recent.0.card_id", task.id)
+        .equals("notifications.recent.0.type", "comment_mention")
+        .equals("notifications.recent.0.data.actor", author.name.as_str());
+    app.get("/")
+        .acting_as(&author)
+        .await
+        .assert_inertia()
+        .equals("notifications.unread_count", 0);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn mentioning_yourself_or_editing_a_comment_again_notifies_nobody_extra(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let author = board_user(&board, BoardRole::Member).await?;
+    let mentioned = board_user(&board, BoardRole::Member).await?;
+    let task = card(&board).await?;
+
+    comment(&app, &author, &task, &format!("Nota para @{}", author.name)).await;
+    assert_eq!(Notification::query().count().await?, 0);
+
+    comment(&app, &author, &task, &format!("@{} y @{}", author.name, mentioned.name)).await;
+    assert_eq!(Notification::query().count().await?, 1);
+
+    let existing = task
+        .comments()
+        .filter(Comment::id.gt(0))
+        .get()
+        .await?
+        .into_iter()
+        .max_by_key(|c| c.id)
+        .unwrap();
+    app.put(format!("/comments/{}", existing.id))
+        .acting_as(&author)
+        .form([("body", format!("@{} otra vez", mentioned.name))])
+        .await
+        .assert_redirect();
+    assert_eq!(Notification::query().count().await?, 1);
+
+    Ok(())
+}
+
+async fn comment(app: &Application, actor: &User, task: &Card, body: &str) {
+    app.post(format!("/cards/{}/comments", task.id))
+        .acting_as(actor)
+        .form([("body", body)])
+        .await
+        .assert_redirect();
 }
 
 async fn assign(app: &Application, actor: &User, task: &Card, assignee: &User) {
