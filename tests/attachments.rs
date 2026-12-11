@@ -1,5 +1,6 @@
 use app::models::{
-    Attachment, Board, BoardMembership, BoardRole, Card, Column, Membership, User, Workspace, WorkspaceRole,
+    Activity, ActivityType, Attachment, Board, BoardMembership, BoardRole, Card, Column, Membership, User, Workspace,
+    WorkspaceRole,
 };
 use laravel::http::client::Attachment as Upload;
 use laravel::model::{create, joined};
@@ -110,6 +111,51 @@ async fn files_over_ten_megabytes_are_rejected(app: Application) -> laravel::Res
         .assert_redirect_to(format!("/cards/{}", task.id));
 
     assert_eq!(task.attachments().count().await?, 1);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn at_most_ten_files_per_upload(app: Application) -> laravel::Result<()> {
+    storage::fake("local")?;
+    let board = Board::factory().create().await?;
+    let member = board_user(&board, BoardRole::Member).await?;
+    let task = card(&board).await?;
+
+    let mut request = app.post(format!("/cards/{}/attachments", task.id)).acting_as(&member);
+    for n in 0..11 {
+        request = request.attach(
+            "files[]",
+            Upload::from_data(b"hola\n".to_vec(), format!("nota-{n}.txt")),
+        );
+    }
+    request.await.assert_invalid(&["files"]);
+
+    assert_eq!(task.attachments().count().await?, 0);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn adding_and_removing_attachments_is_recorded_in_the_card_activity(app: Application) -> laravel::Result<()> {
+    storage::fake("local")?;
+    let board = Board::factory().create().await?;
+    let member = board_user(&board, BoardRole::Member).await?;
+    let task = card(&board).await?;
+    let attachment = upload(&app, &member, &task).await?;
+
+    app.delete(format!("/attachments/{}", attachment.id))
+        .acting_as(&member)
+        .await
+        .assert_redirect();
+
+    let activities = task.activities().order_by(Activity::id).get().await?;
+    let types: Vec<ActivityType> = activities.iter().map(|activity| activity.r#type).collect();
+    assert_eq!(types, [ActivityType::AttachmentAdded, ActivityType::AttachmentRemoved]);
+    for activity in &activities {
+        assert_eq!(activity.user_id, member.id);
+        assert_eq!(activity.data["attachment"], "Presupuesto.pdf");
+    }
 
     Ok(())
 }
