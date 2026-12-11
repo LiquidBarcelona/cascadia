@@ -69,6 +69,16 @@ function describe({ type, data }: Activity): string {
             return 'restauró la tarjeta';
         case 'comment_added':
             return 'comentó en la tarjeta';
+        case 'checklist_item_added':
+            return `añadió «${data.item}» a la checklist`;
+        case 'checklist_item_renamed':
+            return `cambió «${data.from}» de la checklist a «${data.to}»`;
+        case 'checklist_item_completed':
+            return `marcó «${data.item}» de la checklist`;
+        case 'checklist_item_reopened':
+            return `desmarcó «${data.item}» de la checklist`;
+        case 'checklist_item_removed':
+            return `quitó «${data.item}» de la checklist`;
         case 'attachment_added':
             return `adjuntó «${data.attachment}»`;
         case 'attachment_removed':

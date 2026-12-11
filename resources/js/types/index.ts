@@ -165,6 +165,11 @@ export type ActivityType =
     | 'card_archived'
     | 'card_restored'
     | 'comment_added'
+    | 'checklist_item_added'
+    | 'checklist_item_renamed'
+    | 'checklist_item_completed'
+    | 'checklist_item_reopened'
+    | 'checklist_item_removed'
     | 'attachment_added'
     | 'attachment_removed'
     | 'column_added'
@@ -182,6 +187,7 @@ export interface ActivityData {
     label?: string;
     colour?: LabelColour;
     attachment?: string;
+    item?: string;
 }
 
 export interface Activity {
