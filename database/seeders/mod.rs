@@ -1,3 +1,7 @@
+mod demo;
+
+pub use demo::demo;
+
 use laravel::db::seeder;
 use laravel::model::create;
 
