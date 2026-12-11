@@ -1,6 +1,6 @@
 import { Form, Link } from '@inertiajs/react';
 
-import type { Attachment, Card } from '../types';
+import type { Attachment, Card } from '../../types';
 
 const ACCEPTED_FILES = [
     'image/jpeg',

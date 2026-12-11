@@ -1,7 +1,7 @@
 import { Form, Link, usePage } from '@inertiajs/react';
 import { useId, useRef, useState } from 'react';
 
-import type { Card, Comment, SharedProps, User } from '../types';
+import type { Card, Comment, SharedProps, User } from '../../types';
 
 interface Props {
     card: Card;

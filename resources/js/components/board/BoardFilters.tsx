@@ -1,7 +1,7 @@
 import { Link, router } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 
-import type { Board, CardFilters, Label, User } from '../types';
+import type { Board, CardFilters, Label, User } from '../../types';
 
 export function isFiltering(filters: CardFilters): boolean {
     return filterQuery(filters) !== '';
