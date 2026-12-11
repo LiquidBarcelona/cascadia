@@ -1,5 +1,6 @@
 pub mod archives;
 pub mod assignees;
+pub mod attachments;
 pub mod checklist_items;
 pub mod comments;
 pub mod due_dates;
@@ -17,7 +18,7 @@ use serde_json::json;
 
 use crate::events::{CardCreated, CardDeleted};
 use crate::http::handlers::workspaces::boards::{self, CardFilters};
-use crate::models::{Activity, ActivityType, Board, BoardPolicy, Card, Column, User};
+use crate::models::{Activity, ActivityType, Attachment, Board, BoardPolicy, Card, Column, User};
 
 #[laravel::input(fills = Card)]
 #[validate(authenticated)]
@@ -128,7 +129,9 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, card: Card) -> la
 
     let status = format!("Has eliminado la tarjeta {}.", card.title);
     let card_id = card.id;
+    let attachments = card.attachments().get().await?;
     card.delete().await?;
+    Attachment::delete_files(&attachments).await?;
 
     broadcast::event(CardDeleted {
         board_id: board.id,

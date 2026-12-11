@@ -2,7 +2,7 @@ use laravel::db::{Builder, Condition};
 use laravel::model::{BelongsTo, BelongsToMany, Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
-use crate::models::{Activity, Board, ChecklistItem, Column, Comment, Label, User};
+use crate::models::{Activity, Attachment, Board, ChecklistItem, Column, Comment, Label, User};
 
 #[model]
 pub struct Card {
@@ -36,6 +36,8 @@ pub struct Card {
     pub activities: HasMany<Activity>,
     #[has_many]
     pub comments: HasMany<Comment>,
+    #[has_many]
+    pub attachments: HasMany<Attachment>,
 }
 
 impl Card {

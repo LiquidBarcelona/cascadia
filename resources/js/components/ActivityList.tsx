@@ -69,6 +69,10 @@ function describe({ type, data }: Activity): string {
             return 'restauró la tarjeta';
         case 'comment_added':
             return 'comentó en la tarjeta';
+        case 'attachment_added':
+            return `adjuntó «${data.attachment}»`;
+        case 'attachment_removed':
+            return `eliminó el adjunto «${data.attachment}»`;
         case 'column_added':
             return `añadió la columna «${data.column}»`;
         case 'column_renamed':

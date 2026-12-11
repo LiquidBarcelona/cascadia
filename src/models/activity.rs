@@ -38,6 +38,8 @@ pub enum ActivityType {
     CardArchived,
     CardRestored,
     CommentAdded,
+    AttachmentAdded,
+    AttachmentRemoved,
     ColumnAdded,
     ColumnRenamed,
     ColumnArchived,

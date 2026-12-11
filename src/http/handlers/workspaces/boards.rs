@@ -16,8 +16,8 @@ use laravel::validation::invalid;
 use serde::{Deserialize, Serialize};
 
 use crate::models::{
-    Activity, Board, BoardMembership, BoardPolicy, BoardRole, BoardVisibility, Card, ChecklistItem, Column, Comment,
-    Label, User, Workspace, WorkspacePolicy,
+    Activity, Attachment, Board, BoardMembership, BoardPolicy, BoardRole, BoardVisibility, Card, ChecklistItem, Column,
+    Comment, Label, User, Workspace, WorkspacePolicy,
 };
 
 #[laravel::input(fills = Board)]
@@ -156,7 +156,20 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, board: Board) -> 
 
     let workspace = Workspace::find_or_fail(board.workspace_id).await?;
     let status = format!("Has eliminado el tablero {}.", board.name);
+    let column_ids: Vec<u64> = board.columns().get().await?.iter().map(|column| column.id).collect();
+    let card_ids: Vec<u64> = Card::query()
+        .filter(Card::column_id.is_in(&column_ids))
+        .get()
+        .await?
+        .iter()
+        .map(|card| card.id)
+        .collect();
+    let attachments = Attachment::query()
+        .filter(Attachment::card_id.is_in(&card_ids))
+        .get()
+        .await?;
     board.delete().await?;
+    Attachment::delete_files(&attachments).await?;
 
     Ok(redirect!(super::show, &workspace).with("status", status))
 }
@@ -279,6 +292,8 @@ pub async fn board_page(
             Card::labels,
             Card::assignees,
             Card::checklist_items.query(|items| items.order_by(ChecklistItem::position).order_by(ChecklistItem::id)),
+            Card::attachments
+                .query(|attachments| attachments.order_by(Attachment::created_at).order_by(Attachment::id)),
         ))
         .await?;
     }

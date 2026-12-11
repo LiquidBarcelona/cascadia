@@ -108,6 +108,17 @@ export interface Card {
     labels?: Label[];
     assignees?: User[];
     checklist_items?: ChecklistItem[];
+    attachments?: Attachment[];
+}
+
+export interface Attachment {
+    id: number;
+    card_id: number;
+    user_id: number;
+    name: string;
+    size: number;
+    created_at: string;
+    updated_at: string;
 }
 
 export interface ChecklistItem {
@@ -154,6 +165,8 @@ export type ActivityType =
     | 'card_archived'
     | 'card_restored'
     | 'comment_added'
+    | 'attachment_added'
+    | 'attachment_removed'
     | 'column_added'
     | 'column_renamed'
     | 'column_archived'
@@ -168,6 +181,7 @@ export interface ActivityData {
     due_on?: string;
     label?: string;
     colour?: LabelColour;
+    attachment?: string;
 }
 
 export interface Activity {

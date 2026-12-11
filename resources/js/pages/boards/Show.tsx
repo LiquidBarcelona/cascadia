@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import ActivityList from '../../components/ActivityList';
 import AssigneeInitials from '../../components/AssigneeInitials';
+import CardAttachments from '../../components/CardAttachments';
 import CardComments from '../../components/CardComments';
 import BoardFilters, { filterQuery, isFiltering } from '../../components/BoardFilters';
 import DueDate, { dueOn } from '../../components/DueDate';
@@ -603,6 +604,7 @@ function CardPanel({
             <CardAssigneesEditor card={card} assignable={assignable} canEdit={canEdit} />
             <CardDueDateEditor card={card} canEdit={canEdit} />
             <CardChecklist card={card} canEdit={canEdit} />
+            <CardAttachments card={card} canEdit={canEdit} />
 
             {canEdit ? (
                 <Form

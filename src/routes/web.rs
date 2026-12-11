@@ -105,6 +105,21 @@ pub fn routes(route: &mut Router) {
             workspaces::boards::cards::checklist_items::positions::update,
         );
 
+        route
+            .post(
+                "/cards/{card}/attachments",
+                workspaces::boards::cards::attachments::store,
+            )
+            .middleware(workspaces::boards::cards::attachments::upload_limit());
+        route.get(
+            "/attachments/{attachment}",
+            workspaces::boards::cards::attachments::show,
+        );
+        route.delete(
+            "/attachments/{attachment}",
+            workspaces::boards::cards::attachments::destroy,
+        );
+
         route.post("/cards/{card}/comments", workspaces::boards::cards::comments::store);
         route.put("/comments/{comment}", workspaces::boards::cards::comments::update);
         route.delete("/comments/{comment}", workspaces::boards::cards::comments::destroy);
