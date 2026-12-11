@@ -433,7 +433,7 @@ function moveCard(card: Card, from: number, index: number) {
 
     router
         .optimistic<{ cards: Card[]; columns: Column[] }>((props) => ({
-            cards: placeCard(props.cards, card.id, to, index),
+            cards: placeCard(props.cards, card.id, to, index, isStored),
             columns: from === to ? props.columns : props.columns.map(recount(from, to)),
         }))
         .put(

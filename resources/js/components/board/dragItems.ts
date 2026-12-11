@@ -33,15 +33,26 @@ export function cardsOf(cards: Card[], columnId: number): Card[] {
 /**
  * Moves `cardId` to `index` among the cards of `columnId`, counting the other
  * cards only — the same index the move endpoint takes.
+ *
+ * `countable` says which of those cards the index counts, so an index meant for
+ * the server, which knows nothing of the cards a composer has not saved yet,
+ * lands on the same slot here. It defaults to all of them, the way the board
+ * counts its own slots while a card is travelling.
  */
-export function placeCard(cards: Card[], cardId: number, columnId: number, index: number): Card[] {
+export function placeCard(
+    cards: Card[],
+    cardId: number,
+    columnId: number,
+    index: number,
+    countable: (card: Card) => boolean = () => true,
+): Card[] {
     const card = cards.find((other) => other.id === cardId);
     if (!card) {
         return cards;
     }
 
     const others = cards.filter((other) => other.id !== cardId);
-    const column = cardsOf(others, columnId);
+    const column = cardsOf(others, columnId).filter(countable);
     const at = Math.max(0, Math.min(index, column.length));
     const next = column[at];
     const previous = column[at - 1];

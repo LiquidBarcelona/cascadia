@@ -9,7 +9,7 @@ import BoardFilters, { filterQuery, isFiltering } from '../../components/board/B
 import BoardHeader from '../../components/board/BoardHeader';
 import BoardUpdates from '../../components/board/BoardUpdates';
 import { CardPreview, ColumnPreview } from '../../components/board/DragPreview';
-import { columnItemId, noDisplacement } from '../../components/board/dragItems';
+import { cardsOf, columnItemId, noDisplacement } from '../../components/board/dragItems';
 import NewColumnForm from '../../components/board/NewColumnForm';
 import useBoardDrag from '../../components/board/useBoardDrag';
 import useCollapsedColumns from '../../components/board/useCollapsedColumns';
@@ -129,7 +129,7 @@ export default function Show({
                                 column={column}
                                 index={index}
                                 isLast={index === drag.columns.length - 1}
-                                cards={drag.cards.filter((card) => card.column_id === column.id)}
+                                cards={cardsOf(drag.cards, column.id)}
                                 labels={labels}
                                 query={query}
                                 filtering={filtering}
