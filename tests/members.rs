@@ -108,6 +108,9 @@ async fn admins_remove_a_member_from_the_workspace_and_its_boards(app: Applicati
     board.followers().attach(&member).await?;
     let other_board = Board::factory().create().await?;
     other_board.followers().attach(&member).await?;
+    board_member(&other_board, &member, BoardRole::Member).await?;
+    let other_task = card(&other_board).await?;
+    other_task.assignees().attach(&member).await?;
 
     app.delete(format!("/workspaces/{}/members/{}", workspace.id, member.id))
         .acting_as(&admin)
@@ -120,6 +123,8 @@ async fn admins_remove_a_member_from_the_workspace_and_its_boards(app: Applicati
     assert!(task.followers().find(member.id).await?.is_none());
     assert!(board.followers().find(member.id).await?.is_none());
     assert!(other_board.followers().find(member.id).await?.is_some());
+    assert!(other_board.members().find(member.id).await?.is_some());
+    assert!(other_task.assignees().find(member.id).await?.is_some());
 
     app.get(format!("/boards/{}", board.id))
         .acting_as(&member)
