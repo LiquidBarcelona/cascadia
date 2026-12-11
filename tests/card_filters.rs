@@ -183,7 +183,7 @@ async fn changes_made_on_a_filtered_board_keep_the_filters(app: Application) -> 
     app.post(format!("/columns/{}/cards", todo.id))
         .acting_as(&member)
         .from(&format!("/boards/{}?q=nueva&due=week", board.id))
-        .form([("title", "Nueva")])
+        .form([("titles[]", "Nueva")])
         .await
         .assert_redirect_to(format!("/boards/{}?q=nueva&due=week", board.id));
 
@@ -216,7 +216,7 @@ async fn filters_are_not_carried_over_from_other_pages(app: Application) -> lara
     app.post(format!("/columns/{}/cards", todo.id))
         .acting_as(&member)
         .from(&format!("/workspaces/{}?q=nueva", board.workspace_id))
-        .form([("title", "Nueva")])
+        .form([("titles[]", "Nueva")])
         .await
         .assert_redirect_to(format!("/boards/{}", board.id));
 

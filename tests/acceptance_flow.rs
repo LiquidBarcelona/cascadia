@@ -205,7 +205,7 @@ async fn a_team_walks_the_whole_mvp_flow(app: Application) -> laravel::Result<()
         .assert_forbidden();
     app.post(format!("/columns/{}/cards", web_columns[0].id))
         .acting_as(&carla)
-        .form([("title", "Mía")])
+        .form([("titles[]", "Mía")])
         .await
         .assert_forbidden();
     assert_eq!(
@@ -334,7 +334,7 @@ async fn add_board_member(app: &Application, admin: &User, board: &Board, user: 
 async fn create_card(app: &Application, author: &User, column: &Column, title: &str) -> laravel::Result<Card> {
     app.post(format!("/columns/{}/cards", column.id))
         .acting_as(author)
-        .form([("title", title)])
+        .form([("titles[]", title)])
         .await
         .assert_redirect();
 

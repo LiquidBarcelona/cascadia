@@ -72,7 +72,7 @@ async fn creating_a_card_broadcasts_it_on_the_board_channel(app: Application) ->
 
     app.post(format!("/columns/{}/cards", todo.id))
         .acting_as(&member)
-        .form([("title", "Nueva")])
+        .form([("titles[]", "Nueva")])
         .await
         .assert_redirect();
 
@@ -94,9 +94,9 @@ async fn invalid_cards_broadcast_nothing(app: Application) -> laravel::Result<()
 
     app.post(format!("/columns/{}/cards", todo.id))
         .acting_as(&member)
-        .form([("title", "")])
+        .form([("titles[]", "")])
         .await
-        .assert_invalid(&["title"]);
+        .assert_invalid(&["titles.0"]);
 
     broadcasts.assert_nothing_broadcasted();
 

@@ -17,7 +17,7 @@ async fn card_changes_are_recorded_and_shown_newest_first(app: Application) -> l
 
     app.post(format!("/columns/{}/cards", todo.id))
         .acting_as(&member)
-        .form([("title", "Preparar demo")])
+        .form([("titles[]", "Preparar demo")])
         .await
         .assert_redirect();
     let card = Card::query()
@@ -292,7 +292,7 @@ async fn activity_survives_when_its_user_leaves_the_workspace(app: Application) 
 
     app.post(format!("/columns/{}/cards", todo.id))
         .acting_as(&leaver)
-        .form([("title", "Hecha por quien se fue")])
+        .form([("titles[]", "Hecha por quien se fue")])
         .await
         .assert_redirect();
     let card = Card::query()

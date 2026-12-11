@@ -9,6 +9,7 @@ pub mod labels;
 pub mod positions;
 
 use laravel::broadcast;
+use laravel::db;
 use laravel::head::{self, Head};
 use laravel::inertia::Page;
 use laravel::model::{create, update};
@@ -20,14 +21,22 @@ use crate::events::{self, CardCreated, CardDeleted};
 use crate::http::handlers::workspaces::boards::{self, CardFilters};
 use crate::models::{Activity, ActivityType, Attachment, Board, BoardPolicy, Card, Column, User};
 
-#[laravel::input(fills = Card)]
+/// One card per title, in order: the composer sends several when a list is pasted into it.
+#[laravel::input]
 #[validate(authenticated)]
-pub struct NewCard {
+pub struct NewCards {
     #[validate(
+        bail,
         required.message("Introduce un título para la tarjeta."),
-        max_length(255).message("El título no puede tener más de :max caracteres."),
+        max_items(50).message("No se pueden crear más de :max tarjetas a la vez."),
+        each(
+            required.message("Introduce un título para la tarjeta."),
+            max_length(255).message("El título no puede tener más de :max caracteres."),
+        ),
     )]
-    title: String,
+    titles: Vec<String>,
+    /// Index among the column's active cards to insert at; the bottom when left out.
+    position: Option<usize>,
 }
 
 #[laravel::input(fills = Card)]
@@ -45,39 +54,77 @@ pub struct EditCard {
 pub async fn store(
     Authenticated(user): Authenticated<User>,
     column: Column,
-    Valid(input): Valid<NewCard>,
+    Valid(input): Valid<NewCards>,
 ) -> laravel::Result<Redirect> {
     let board = Board::find_or_fail(column.board_id).await?;
     user.authorize(BoardPolicy::manage_cards, &board).await?;
 
     if column.archived_at.is_some() {
-        invalid!(title => "Restaura la columna antes de añadirle tarjetas.");
+        invalid!(titles => "Restaura la columna antes de añadirle tarjetas.");
     }
 
-    let last: Option<i32> = column.cards().max(Card::position).await?;
-    let card = create!(Card {
-        column: &column,
-        creator: &user,
-        position: last.map_or(0, |position| position + 1),
-        ..input
+    let cards = db::transaction(async |tx| {
+        // Concurrent composers on one column must not hand out the same positions.
+        db::query!(tx, "SELECT id FROM columns WHERE id = {column.id} FOR UPDATE")
+            .statement()
+            .await?;
+
+        let count = i32::try_from(input.titles.len()).unwrap_or(i32::MAX);
+        let active = column
+            .cards()
+            .filter(Card::is_active())
+            .order_by(Card::position)
+            .get()
+            .await?;
+        let first = match input.position.and_then(|index| active.get(index)) {
+            Some(next) => {
+                column
+                    .cards()
+                    .filter(Card::is_active())
+                    .filter(Card::position.ge(next.position))
+                    .increment(Card::position, count)
+                    .await?;
+                next.position
+            }
+            None => {
+                let last: Option<i32> = column.cards().max(Card::position).await?;
+                last.map_or(0, |position| position + 1)
+            }
+        };
+
+        let mut cards = Vec::with_capacity(input.titles.len());
+        for (position, title) in (first..).zip(&input.titles) {
+            let card = create!(Card {
+                column: &column,
+                creator: &user,
+                title: title.as_str(),
+                position,
+            })
+            .await?;
+            Activity::on_card(
+                &user,
+                board.id,
+                &card,
+                ActivityType::CardCreated,
+                json!({ "column": column.name }),
+            )
+            .await?;
+            cards.push(card);
+        }
+
+        Ok(cards)
     })
-    .await?;
-    Activity::on_card(
-        &user,
-        board.id,
-        &card,
-        ActivityType::CardCreated,
-        json!({ "column": column.name }),
-    )
     .await?;
 
-    broadcast::event(CardCreated {
-        board_id: board.id,
-        card_id: card.id,
-        column_id: column.id,
-    })
-    .to_others()
-    .await?;
+    for card in cards {
+        broadcast::event(CardCreated {
+            board_id: board.id,
+            card_id: card.id,
+            column_id: column.id,
+        })
+        .to_others()
+        .await?;
+    }
 
     Ok(redirect!(boards::show, &board))
 }
