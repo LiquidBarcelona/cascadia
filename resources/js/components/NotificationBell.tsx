@@ -3,6 +3,7 @@ import { useEcho } from '@laravel/echo-react';
 import { Bell } from 'lucide-react';
 
 import type { AppNotification, NotificationSummary } from '../types';
+import { iconButtonClasses } from './ui/IconButton';
 import Popover from './ui/Popover';
 import Tooltip from './ui/Tooltip';
 
@@ -31,8 +32,7 @@ export default function NotificationBell({ notifications }: { notifications: Not
                         aria-expanded={open}
                         aria-haspopup="true"
                         aria-label={`Avisos: ${label}`}
-                        className="relative flex size-8 cursor-pointer items-center justify-center rounded-md
-                            text-text-muted transition-colors hover:bg-surface-hover hover:text-text"
+                        className={iconButtonClasses({ className: 'relative' })}
                     >
                         <Bell aria-hidden="true" className="size-4" />
                         {unread_count > 0 && (

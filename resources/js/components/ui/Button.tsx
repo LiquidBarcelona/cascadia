@@ -37,7 +37,7 @@ export function buttonClasses({ variant = 'secondary', size = 'md', className = 
 }
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement>, ButtonStyle {
-    /** Replaces the label with a spinner and blocks further clicks. */
+    /** Puts a spinner before the label and blocks further clicks. */
     loading?: boolean;
 }
 

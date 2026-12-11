@@ -18,9 +18,10 @@ const LIFETIME: Record<ToastTone, number> = { success: 6000, danger: 9000 };
 /**
  * Errors a handler refuses an action with, as opposed to the validation errors
  * a form shows next to its own fields. They have no field to sit beside, so
- * they are announced here.
+ * they are announced here. `position` and `column_id` come from a card or
+ * column move, which has no form at all.
  */
-const ACTION_ERRORS = ['board', 'card', 'column', 'member'] as const;
+const ACTION_ERRORS = ['board', 'card', 'member', 'position', 'column_id'] as const;
 
 const tones: Record<ToastTone, { icon: typeof CircleCheck; className: string }> = {
     success: { icon: CircleCheck, className: 'text-success' },

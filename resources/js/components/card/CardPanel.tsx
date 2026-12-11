@@ -71,7 +71,7 @@ export default function CardPanel({
                                 {card.title}
                             </span>
                         )}
-                        <IconButton label="Cerrar tarjeta" size="sm" onClick={close}>
+                        <IconButton label="Cerrar tarjeta" size="sm" align="end" onClick={close}>
                             <X aria-hidden="true" className="size-4" />
                         </IconButton>
                     </div>

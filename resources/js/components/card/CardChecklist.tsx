@@ -149,7 +149,7 @@ function ChecklistRow({ item, index, isLast, canEdit }: ChecklistRowProps) {
                     <ChecklistMoveButton item={item} position={index + 1} disabled={isLast} label="Bajar">
                         <ArrowDown aria-hidden="true" className="size-3.5" />
                     </ChecklistMoveButton>
-                    <IconButton label={`Editar: ${item.text}`} size="sm" onClick={() => setEditing(true)}>
+                    <IconButton label={`Editar: ${item.text}`} size="sm" align="end" onClick={() => setEditing(true)}>
                         <Pencil aria-hidden="true" className="size-3.5" />
                     </IconButton>
                     <Link

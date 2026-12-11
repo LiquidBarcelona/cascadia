@@ -16,6 +16,7 @@ export default function FollowButton({ href, following, noun, subject }: FollowB
 
     return (
         <Tooltip
+            align="start"
             label={
                 following ? `Dejarás de recibir avisos de ${subject}` : `Recibirás avisos de los cambios de ${subject}`
             }

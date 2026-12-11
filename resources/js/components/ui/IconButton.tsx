@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 import type { ButtonVariant } from './Button';
-import Tooltip, { type TooltipPlacement } from './Tooltip';
+import Tooltip, { type TooltipAlign, type TooltipPlacement } from './Tooltip';
 
 export type IconButtonSize = 'sm' | 'md';
 
@@ -37,12 +37,13 @@ interface Props extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-labe
     /** Required: it is both the accessible name and the tooltip. */
     label: string;
     placement?: TooltipPlacement;
+    align?: TooltipAlign;
     children: ReactNode;
 }
 
-export default function IconButton({ label, placement, variant, size, className, children, ...button }: Props) {
+export default function IconButton({ label, placement, align, variant, size, className, children, ...button }: Props) {
     return (
-        <Tooltip label={label} placement={placement}>
+        <Tooltip label={label} placement={placement} align={align}>
             <button
                 type="button"
                 {...button}
