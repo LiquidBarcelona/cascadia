@@ -79,20 +79,22 @@ pub async fn destroy(
     if membership.join.role == WorkspaceRole::Admin && workspace.admin_count().await? <= 1 {
         invalid!(member => "El espacio necesita al menos un administrador.");
     }
-    let orphaned = workspace.boards_only_administered_by(&member).await?;
-    if !orphaned.is_empty() {
-        let names = orphaned
-            .iter()
-            .map(|board| board.name.as_str())
-            .collect::<Vec<_>>()
-            .join(", ");
-        invalid!(member => format!(
-            "{} es el único administrador de estos tableros: {names}. Antes nombra a otro administrador en ellos.",
-            member.name
-        ));
+    // Someone leaving can still name another board admin; someone removed cannot, so their boards pass to the admin removing them.
+    if is_leaving {
+        let orphaned = workspace.boards_only_administered_by(&member).await?;
+        if !orphaned.is_empty() {
+            let names = orphaned
+                .iter()
+                .map(|board| board.name.as_str())
+                .collect::<Vec<_>>()
+                .join(", ");
+            invalid!(member => format!(
+                "Eres el único administrador de estos tableros: {names}. Antes nombra a otro administrador en ellos."
+            ));
+        }
     }
 
-    workspace.remove_member(&member).await?;
+    workspace.remove_member(&member, &user).await?;
 
     Ok(if is_leaving {
         redirect!(home::show).with("status", format!("Has salido de {}.", workspace.name))

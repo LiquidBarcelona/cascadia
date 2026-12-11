@@ -1,6 +1,6 @@
 use laravel::auth::{Access, policy};
 use laravel::db::{self, col};
-use laravel::model::{BelongsTo, BelongsToMany, Faker, HasMany, IntoCreate, create, factory, join_row, model};
+use laravel::model::{BelongsTo, BelongsToMany, Faker, HasMany, IntoCreate, create, factory, join_row, joined, model};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
@@ -67,7 +67,9 @@ impl Workspace {
     }
 
     // Comments, mentions and activity keep pointing at the user, so their name stays in the history.
-    pub async fn remove_member(&self, user: &User) -> laravel::Result<()> {
+    // Boards the user alone administered go to `heir`, so none is left without an admin.
+    pub async fn remove_member(&self, user: &User, heir: &User) -> laravel::Result<()> {
+        let orphaned = self.boards_only_administered_by(user).await?;
         let boards = db::table("boards")
             .select(["id"])
             .filter(col("workspace_id").eq(self.id));
@@ -80,6 +82,14 @@ impl Workspace {
         let of_user = col("user_id").eq(user.id);
 
         db::transaction(async |_| {
+            for board in &orphaned {
+                let admin = joined!(BoardMembership { role: BoardRole::Admin });
+                if board.members().find(heir.id).await?.is_some() {
+                    board.members().update_join_row(heir, admin).await?;
+                } else {
+                    board.members().attach((heir, admin)).await?;
+                }
+            }
             db::table("card_user")
                 .filter(of_user.clone() & col("card_id").is_in(cards.clone()))
                 .delete()

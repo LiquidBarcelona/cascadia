@@ -211,7 +211,7 @@ async fn an_admin_can_leave_when_another_admin_remains(app: Application) -> lara
 }
 
 #[laravel::test]
-async fn the_only_admin_of_a_board_cannot_be_removed(app: Application) -> laravel::Result<()> {
+async fn the_only_admin_of_a_board_cannot_leave(app: Application) -> laravel::Result<()> {
     let admin = User::factory().create().await?;
     let member = User::factory().create().await?;
     let workspace = workspace_with(&admin, WorkspaceRole::Admin).await?;
@@ -219,15 +219,33 @@ async fn the_only_admin_of_a_board_cannot_be_removed(app: Application) -> larave
     board_in(&workspace, &member, BoardVisibility::Private).await?;
 
     app.delete(format!("/workspaces/{}/members/{}", workspace.id, member.id))
-        .acting_as(&admin)
-        .await
-        .assert_invalid(&["member"]);
-    app.delete(format!("/workspaces/{}/members/{}", workspace.id, member.id))
         .acting_as(&member)
         .await
         .assert_invalid(&["member"]);
 
     assert_eq!(role_in(&workspace, &member).await?, Some(WorkspaceRole::Member));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn removing_the_only_admin_of_a_board_hands_it_to_the_admin(app: Application) -> laravel::Result<()> {
+    let admin = User::factory().create().await?;
+    let member = User::factory().create().await?;
+    let workspace = workspace_with(&admin, WorkspaceRole::Admin).await?;
+    add_member(&workspace, &member, WorkspaceRole::Member).await?;
+    let private = board_in(&workspace, &member, BoardVisibility::Private).await?;
+    let shared = board_in(&workspace, &member, BoardVisibility::Workspace).await?;
+    board_member(&shared, &admin, BoardRole::Observer).await?;
+
+    app.delete(format!("/workspaces/{}/members/{}", workspace.id, member.id))
+        .acting_as(&admin)
+        .await
+        .assert_redirect_to(format!("/workspaces/{}/members", workspace.id));
+
+    assert_eq!(role_in(&workspace, &member).await?, None);
+    assert_eq!(private.role_of(&admin).await?, Some(BoardRole::Admin));
+    assert_eq!(shared.role_of(&admin).await?, Some(BoardRole::Admin));
 
     Ok(())
 }
