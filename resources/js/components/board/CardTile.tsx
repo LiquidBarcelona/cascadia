@@ -1,9 +1,11 @@
 import { Link } from '@inertiajs/react';
+import { GripVertical, ListChecks } from 'lucide-react';
 
 import type { Card, ChecklistItem, Label } from '../../types';
-import AssigneeInitials from '../AssigneeInitials';
 import CardLabels from '../card/CardLabels';
 import DueDate, { dueOn } from '../DueDate';
+import { AvatarStack } from '../ui/Avatar';
+import Badge from '../ui/Badge';
 
 interface CardTileProps {
     card: Card;
@@ -18,16 +20,14 @@ export default function CardTile({ card, labels, query, draggable }: CardTilePro
             href={`/cards/${card.id}${query}`}
             preserveScroll
             draggable={false}
-            className={`flex items-start gap-2 rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm shadow-sm hover:border-zinc-400 ${draggable ? 'cursor-grab' : ''}`}
+            className={`flex items-start gap-1.5 rounded-md border border-border bg-surface-raised px-2 py-1.5
+                text-sm shadow-xs transition-colors hover:border-border-strong hover:bg-surface-hover
+                ${draggable ? 'cursor-grab' : ''}`}
         >
-            {draggable && (
-                <span aria-hidden="true" className="select-none text-zinc-400">
-                    ⠿
-                </span>
-            )}
-            <span className="flex flex-col gap-1">
+            {draggable && <GripVertical aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-text-subtle" />}
+            <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <CardLabels card={card} labels={labels} />
-                <span>{card.title}</span>
+                <span className="text-text">{card.title}</span>
                 <CardFooter card={card} />
             </span>
         </Link>
@@ -42,12 +42,12 @@ function CardFooter({ card }: { card: Card }) {
     }
 
     return (
-        <span className="flex flex-wrap items-center justify-between gap-2">
-            <span className="flex flex-wrap items-center gap-2">
+        <span className="flex flex-wrap items-center justify-between gap-1.5">
+            <span className="flex flex-wrap items-center gap-1.5">
                 <DueDate card={card} />
                 <ChecklistProgress items={items} />
             </span>
-            <AssigneeInitials users={assignees} />
+            <AvatarStack users={assignees} size="xs" description={(user) => `Responsable: ${user.name}`} />
         </span>
     );
 }
@@ -58,16 +58,15 @@ function ChecklistProgress({ items }: { items: ChecklistItem[] }) {
     }
 
     const done = items.filter((item) => item.done).length;
-    const complete = done === items.length;
 
     return (
-        <span
+        <Badge
+            tone={done === items.length ? 'success' : 'neutral'}
             title={`Checklist: ${done} de ${items.length} completados`}
-            className={`rounded px-1.5 py-0.5 text-xs font-medium ${complete ? 'bg-green-100 text-green-800' : 'bg-zinc-100 text-zinc-700'}`}
         >
-            <span aria-hidden="true">☑ </span>
+            <ListChecks aria-hidden="true" className="size-3" />
             <span className="sr-only">Checklist: </span>
             {done}/{items.length}
-        </span>
+        </Badge>
     );
 }

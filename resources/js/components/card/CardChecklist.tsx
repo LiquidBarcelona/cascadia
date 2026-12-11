@@ -1,7 +1,11 @@
 import { Form, Link, router } from '@inertiajs/react';
+import { ArrowDown, ArrowUp, Pencil, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 
 import type { Card, ChecklistItem } from '../../types';
+import Button from '../ui/Button';
+import IconButton, { iconButtonClasses } from '../ui/IconButton';
+import { compactInputClasses, errorClasses } from '../ui/form';
 
 export default function CardChecklist({ card, canEdit }: { card: Card; canEdit: boolean }) {
     const items = card.checklist_items ?? [];
@@ -14,11 +18,11 @@ export default function CardChecklist({ card, canEdit }: { card: Card; canEdit: 
     return (
         <section aria-labelledby="card-checklist-title" className="mt-4">
             <div className="flex items-center justify-between gap-2">
-                <h3 id="card-checklist-title" className="text-sm font-medium">
+                <h3 id="card-checklist-title" className="text-sm font-medium text-text">
                     Checklist
                 </h3>
                 {items.length > 0 && (
-                    <span className="text-sm text-zinc-600">
+                    <span className="text-xs tabular-nums text-text-muted">
                         {done}/{items.length}
                     </span>
                 )}
@@ -28,13 +32,13 @@ export default function CardChecklist({ card, canEdit }: { card: Card; canEdit: 
                     value={done}
                     max={items.length}
                     aria-label="Progreso de la checklist"
-                    className="mt-1 h-1.5 w-full overflow-hidden rounded-full accent-green-600"
+                    className="mt-1.5 h-1 w-full overflow-hidden rounded-full accent-success"
                 />
             )}
             {items.length === 0 ? (
-                <p className="mt-1 text-sm text-zinc-600">Esta tarjeta todavía no tiene checklist.</p>
+                <p className="mt-1 text-sm text-text-muted">Esta tarjeta todavía no tiene checklist.</p>
             ) : (
-                <ul className="mt-2 flex flex-col gap-1">
+                <ul className="mt-1.5 flex flex-col">
                     {items.map((item, index) => (
                         <ChecklistRow
                             key={item.id}
@@ -83,14 +87,14 @@ function ChecklistRow({ item, index, isLast, canEdit }: ChecklistRowProps) {
 
     if (editing) {
         return (
-            <li>
+            <li className="py-0.5">
                 <Form
                     action={`/checklist-items/${item.id}`}
                     method="put"
                     errorBag={`checklist-item-${item.id}`}
                     options={{ preserveScroll: true }}
                     onSuccess={() => setEditing(false)}
-                    className="flex flex-wrap items-center gap-2"
+                    className="flex flex-wrap items-center gap-1.5"
                 >
                     {({ errors, processing }) => (
                         <>
@@ -105,23 +109,15 @@ function ChecklistRow({ item, index, isLast, canEdit }: ChecklistRowProps) {
                                 required
                                 maxLength={255}
                                 autoFocus
-                                className="min-w-0 flex-1 rounded-md border border-zinc-300 px-2 py-1 text-sm"
+                                className={`${compactInputClasses} min-w-0 flex-1`}
                             />
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="rounded-md bg-zinc-900 px-3 py-1 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
-                            >
+                            <Button type="submit" variant="primary" size="sm" loading={processing}>
                                 Guardar
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setEditing(false)}
-                                className="px-2 py-1 text-sm text-zinc-600 hover:text-zinc-900"
-                            >
+                            </Button>
+                            <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>
                                 Cancelar
-                            </button>
-                            {errors.text && <p className="w-full text-sm text-red-600">{errors.text}</p>}
+                            </Button>
+                            {errors.text && <p className={`w-full ${errorClasses}`}>{errors.text}</p>}
                         </>
                     )}
                 </Form>
@@ -130,46 +126,41 @@ function ChecklistRow({ item, index, isLast, canEdit }: ChecklistRowProps) {
     }
 
     return (
-        <li className="group flex items-center gap-2 rounded px-1 py-0.5 hover:bg-zinc-50">
+        <li className="flex items-center gap-2 rounded-md px-1 py-1 transition-colors hover:bg-surface-hover">
             <input
                 id={checkboxId}
                 type="checkbox"
                 checked={item.done}
                 disabled={!canEdit}
                 onChange={toggle}
-                className="size-4 accent-green-600"
+                className="size-3.5 accent-accent"
             />
             <label
                 htmlFor={checkboxId}
-                className={`flex-1 text-sm ${item.done ? 'text-zinc-500 line-through' : 'text-zinc-900'}`}
+                className={`flex-1 text-sm ${item.done ? 'text-text-subtle line-through' : 'text-text'}`}
             >
                 {item.text}
             </label>
             {canEdit && (
-                <span className="flex items-center gap-0.5 text-sm">
+                <span className="flex items-center gap-0.5">
                     <ChecklistMoveButton item={item} position={index - 1} disabled={index === 0} label="Subir">
-                        ↑
+                        <ArrowUp aria-hidden="true" className="size-3.5" />
                     </ChecklistMoveButton>
                     <ChecklistMoveButton item={item} position={index + 1} disabled={isLast} label="Bajar">
-                        ↓
+                        <ArrowDown aria-hidden="true" className="size-3.5" />
                     </ChecklistMoveButton>
-                    <button
-                        type="button"
-                        onClick={() => setEditing(true)}
-                        aria-label={`Editar: ${item.text}`}
-                        className="rounded px-1.5 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900"
-                    >
-                        Editar
-                    </button>
+                    <IconButton label={`Editar: ${item.text}`} size="sm" onClick={() => setEditing(true)}>
+                        <Pencil aria-hidden="true" className="size-3.5" />
+                    </IconButton>
                     <Link
                         href={`/checklist-items/${item.id}`}
                         method="delete"
                         as="button"
                         preserveScroll
                         aria-label={`Eliminar: ${item.text}`}
-                        className="rounded px-1.5 text-zinc-500 hover:bg-zinc-200 hover:text-zinc-900"
+                        className={iconButtonClasses({ variant: 'danger', size: 'sm' })}
                     >
-                        ✕
+                        <X aria-hidden="true" className="size-3.5" />
                     </Link>
                 </span>
             )}
@@ -182,7 +173,7 @@ interface ChecklistMoveButtonProps {
     position: number;
     disabled: boolean;
     label: string;
-    children: string;
+    children: React.ReactNode;
 }
 
 function ChecklistMoveButton({ item, position, disabled, label, children }: ChecklistMoveButtonProps) {
@@ -195,7 +186,7 @@ function ChecklistMoveButton({ item, position, disabled, label, children }: Chec
             preserveScroll
             disabled={disabled}
             aria-label={`${label}: ${item.text}`}
-            className="rounded px-1.5 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900 disabled:opacity-30 disabled:hover:bg-transparent"
+            className={iconButtonClasses({ size: 'sm' })}
         >
             {children}
         </Link>
@@ -210,7 +201,7 @@ function NewChecklistItemForm({ card }: { card: Card }) {
             errorBag="new-checklist-item"
             options={{ preserveScroll: true }}
             resetOnSuccess
-            className="mt-2 flex flex-wrap items-center gap-2"
+            className="mt-2 flex flex-wrap items-center gap-1.5"
         >
             {({ errors, processing }) => (
                 <>
@@ -224,16 +215,13 @@ function NewChecklistItemForm({ card }: { card: Card }) {
                         required
                         maxLength={255}
                         placeholder="Añadir un elemento"
-                        className="min-w-0 flex-1 rounded-md border border-zinc-300 px-2 py-1 text-sm"
+                        className={`${compactInputClasses} min-w-0 flex-1`}
                     />
-                    <button
-                        type="submit"
-                        disabled={processing}
-                        className="rounded-md border border-zinc-300 px-3 py-1 text-sm font-medium hover:bg-zinc-50 disabled:opacity-50"
-                    >
+                    <Button type="submit" size="sm" loading={processing}>
+                        <Plus aria-hidden="true" className="size-3.5" />
                         Añadir
-                    </button>
-                    {errors.text && <p className="w-full text-sm text-red-600">{errors.text}</p>}
+                    </Button>
+                    {errors.text && <p className={`w-full ${errorClasses}`}>{errors.text}</p>}
                 </>
             )}
         </Form>

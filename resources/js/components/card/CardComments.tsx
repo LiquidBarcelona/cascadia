@@ -2,6 +2,9 @@ import { Form, Link, usePage } from '@inertiajs/react';
 import { useId, useRef, useState } from 'react';
 
 import type { Card, Comment, SharedProps, User } from '../../types';
+import Avatar from '../ui/Avatar';
+import Button from '../ui/Button';
+import { compactInputClasses, errorClasses } from '../ui/form';
 
 interface Props {
     card: Card;
@@ -13,14 +16,14 @@ export default function CardComments({ card, comments, mentionable }: Props) {
     const [formKey, setFormKey] = useState(0);
 
     return (
-        <section aria-labelledby="card-comments-title" className="mt-6 border-t border-zinc-200 pt-4">
-            <h3 id="card-comments-title" className="mb-3 text-sm font-medium">
+        <section aria-labelledby="card-comments-title" className="mt-6 border-t border-border pt-4">
+            <h3 id="card-comments-title" className="mb-3 text-sm font-medium text-text">
                 Comentarios
             </h3>
             {comments.length === 0 ? (
-                <p className="text-sm text-zinc-600">Todavía no hay comentarios.</p>
+                <p className="text-sm text-text-muted">Todavía no hay comentarios.</p>
             ) : (
-                <ol className="flex flex-col gap-3">
+                <ol className="flex flex-col gap-3.5">
                     {comments.map((comment) => (
                         <CommentItem key={comment.id} comment={comment} mentionable={mentionable} />
                     ))}
@@ -46,14 +49,10 @@ export default function CardComments({ card, comments, mentionable }: Props) {
                             mentionable={mentionable}
                             placeholder="Escribe un comentario. Usa @ para mencionar a alguien."
                         />
-                        {errors.body && <p className="text-sm text-red-600">{errors.body}</p>}
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="self-start rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
-                        >
+                        {errors.body && <p className={errorClasses}>{errors.body}</p>}
+                        <Button type="submit" variant="primary" size="sm" loading={processing} className="self-start">
                             Comentar
-                        </button>
+                        </Button>
                     </>
                 )}
             </Form>
@@ -68,81 +67,76 @@ function CommentItem({ comment, mentionable }: { comment: Comment; mentionable: 
     const bag = `comment-${comment.id}`;
 
     return (
-        <li className="text-sm">
-            <p className="text-zinc-800">
-                <span className="font-medium">{comment.user.name}</span>{' '}
-                <time dateTime={comment.created_at} className="text-xs text-zinc-600">
-                    {formatTime(comment.created_at)}
-                </time>
-            </p>
-            {editing ? (
-                <Form
-                    action={`/comments/${comment.id}`}
-                    method="put"
-                    errorBag={bag}
-                    options={{ preserveScroll: true }}
-                    onSuccess={() => setEditing(false)}
-                    className="mt-1 flex flex-col gap-2"
-                >
-                    {({ errors, processing }) => (
-                        <>
-                            <input type="hidden" name="_form" value={bag} />
-                            <label htmlFor={`${bag}-body`} className="sr-only">
-                                Texto del comentario
-                            </label>
-                            <MentionTextarea
-                                id={`${bag}-body`}
-                                mentionable={mentionable}
-                                defaultValue={comment.body}
-                                autoFocus
-                            />
-                            {errors.body && <p className="text-sm text-red-600">{errors.body}</p>}
-                            <div className="flex items-center gap-2">
-                                <button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="rounded-md bg-zinc-900 px-3 py-1 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
-                                >
-                                    Guardar
-                                </button>
+        <li className="flex gap-2 text-sm">
+            <Avatar user={comment.user} size="sm" description="" className="mt-0.5 shrink-0" />
+            <div className="min-w-0 flex-1">
+                <p className="text-text">
+                    <span className="font-medium">{comment.user.name}</span>{' '}
+                    <time dateTime={comment.created_at} className="text-xs text-text-subtle">
+                        {formatTime(comment.created_at)}
+                    </time>
+                </p>
+                {editing ? (
+                    <Form
+                        action={`/comments/${comment.id}`}
+                        method="put"
+                        errorBag={bag}
+                        options={{ preserveScroll: true }}
+                        onSuccess={() => setEditing(false)}
+                        className="mt-1 flex flex-col gap-2"
+                    >
+                        {({ errors, processing }) => (
+                            <>
+                                <input type="hidden" name="_form" value={bag} />
+                                <label htmlFor={`${bag}-body`} className="sr-only">
+                                    Texto del comentario
+                                </label>
+                                <MentionTextarea
+                                    id={`${bag}-body`}
+                                    mentionable={mentionable}
+                                    defaultValue={comment.body}
+                                    autoFocus
+                                />
+                                {errors.body && <p className={errorClasses}>{errors.body}</p>}
+                                <div className="flex items-center gap-2">
+                                    <Button type="submit" variant="primary" size="sm" loading={processing}>
+                                        Guardar
+                                    </Button>
+                                    <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>
+                                        Cancelar
+                                    </Button>
+                                </div>
+                            </>
+                        )}
+                    </Form>
+                ) : (
+                    <>
+                        <p className="mt-0.5 whitespace-pre-line text-text">
+                            <CommentBody comment={comment} />
+                        </p>
+                        {isAuthor && (
+                            <span className="mt-1 flex gap-3 text-xs">
                                 <button
                                     type="button"
-                                    onClick={() => setEditing(false)}
-                                    className="px-2 py-1 text-sm text-zinc-600 hover:text-zinc-900"
+                                    onClick={() => setEditing(true)}
+                                    className="cursor-pointer font-medium text-text-muted hover:text-text"
                                 >
-                                    Cancelar
+                                    Editar
                                 </button>
-                            </div>
-                        </>
-                    )}
-                </Form>
-            ) : (
-                <>
-                    <p className="mt-1 whitespace-pre-line text-zinc-800">
-                        <CommentBody comment={comment} />
-                    </p>
-                    {isAuthor && (
-                        <span className="mt-1 flex gap-2 text-xs">
-                            <button
-                                type="button"
-                                onClick={() => setEditing(true)}
-                                className="text-zinc-600 underline hover:text-zinc-900"
-                            >
-                                Editar
-                            </button>
-                            <Link
-                                href={`/comments/${comment.id}`}
-                                method="delete"
-                                as="button"
-                                preserveScroll
-                                className="text-zinc-600 underline hover:text-red-700"
-                            >
-                                Eliminar
-                            </Link>
-                        </span>
-                    )}
-                </>
-            )}
+                                <Link
+                                    href={`/comments/${comment.id}`}
+                                    method="delete"
+                                    as="button"
+                                    preserveScroll
+                                    className="cursor-pointer font-medium text-text-muted hover:text-danger-text"
+                                >
+                                    Eliminar
+                                </Link>
+                            </span>
+                        )}
+                    </>
+                )}
+            </div>
         </li>
     );
 }
@@ -157,7 +151,7 @@ function CommentBody({ comment }: { comment: Comment }) {
 
     return comment.body.split(pattern).map((part, index) =>
         index % 2 === 1 ? (
-            <mark key={index} className="rounded bg-sky-100 px-0.5 font-medium text-sky-900">
+            <mark key={index} className="rounded-sm bg-accent-soft px-0.5 font-medium text-accent-text">
                 {part}
             </mark>
         ) : (
@@ -260,14 +254,14 @@ function MentionTextarea({ id, mentionable, defaultValue = '', placeholder, auto
                 rows={3}
                 placeholder={placeholder}
                 autoFocus={autoFocus}
-                className="w-full rounded-md border border-zinc-300 px-2 py-1 text-sm"
+                className={`${compactInputClasses} w-full`}
             />
             <ul
                 id={listId}
                 role="listbox"
                 aria-label="Miembros del tablero"
                 hidden={!isOpen}
-                className="absolute left-0 z-10 mt-1 w-64 rounded-md border border-zinc-200 bg-white py-1 shadow-lg"
+                className="absolute left-0 z-20 mt-1 w-64 rounded-lg border border-border bg-surface-overlay py-1 shadow-md"
             >
                 {suggestions.map((user, index) => (
                     <li
@@ -277,7 +271,7 @@ function MentionTextarea({ id, mentionable, defaultValue = '', placeholder, auto
                         aria-selected={index === active}
                         onMouseDown={(event) => event.preventDefault()}
                         onClick={() => choose(user)}
-                        className={`cursor-pointer px-3 py-1 text-sm ${index === active ? 'bg-zinc-100' : ''}`}
+                        className={`cursor-pointer px-3 py-1.5 text-sm ${index === active ? 'bg-surface-hover' : ''}`}
                     >
                         {user.name}
                     </li>

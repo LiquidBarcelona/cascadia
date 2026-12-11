@@ -1,4 +1,7 @@
+import { CalendarDays } from 'lucide-react';
+
 import type { Card } from '../types';
+import Badge from './ui/Badge';
 
 export function dueOn(card: Card): string | null {
     return card.due_at ? card.due_at.slice(0, 10) : null;
@@ -34,11 +37,10 @@ export default function DueDate({ card }: { card: Card }) {
     const overdue = isOverdue(date);
 
     return (
-        <span
-            className={`inline-block rounded px-1.5 py-0.5 text-xs font-medium ${overdue ? 'bg-red-600 text-white' : 'bg-zinc-100 text-zinc-700'}`}
-        >
+        <Badge tone={overdue ? 'danger' : 'neutral'}>
+            <CalendarDays aria-hidden="true" className="size-3" />
             <time dateTime={date}>{formatDueDate(date)}</time>
-            {overdue && ' · Vencida'}
-        </span>
+            {overdue && <span className="font-semibold">· Vencida</span>}
+        </Badge>
     );
 }

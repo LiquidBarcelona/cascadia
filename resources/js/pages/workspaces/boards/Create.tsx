@@ -1,6 +1,9 @@
 import { Form, Link } from '@inertiajs/react';
+import { ArrowLeft } from 'lucide-react';
 
 import TextField from '../../../components/TextField';
+import Button from '../../../components/ui/Button';
+import { errorClasses, inputClasses, labelClasses } from '../../../components/ui/form';
 import AppLayout from '../../../layouts/AppLayout';
 import type { Board, Workspace } from '../../../types';
 
@@ -10,12 +13,14 @@ export default function Create({ workspace, boards }: { workspace: Workspace; bo
             <div className="max-w-xl">
                 <Link
                     href={`/workspaces/${workspace.id}`}
-                    className="text-sm font-medium text-zinc-600 hover:text-zinc-900"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-text-muted transition-colors
+                        hover:text-text"
                 >
-                    ← {workspace.name}
+                    <ArrowLeft aria-hidden="true" className="size-3.5" />
+                    {workspace.name}
                 </Link>
-                <h1 className="mt-2 text-2xl font-semibold">Nuevo tablero</h1>
-                <p className="mt-2 text-zinc-600">
+                <h1 className="mt-1 text-xl font-semibold tracking-tight">Nuevo tablero</h1>
+                <p className="mt-1.5 text-sm text-text-muted">
                     Un tablero por proyecto. Empieza vacío o copia las columnas y etiquetas de otro tablero.
                 </p>
 
@@ -33,37 +38,24 @@ export default function Create({ workspace, boards }: { workspace: Workspace; bo
                             />
 
                             <fieldset className="flex flex-col gap-2">
-                                <legend className="text-sm font-medium">Visibilidad</legend>
-                                <label className="flex items-start gap-2 text-sm">
-                                    <input
-                                        type="radio"
-                                        name="visibility"
-                                        value="workspace"
-                                        defaultChecked
-                                        className="mt-0.5"
-                                    />
-                                    <span>
-                                        Del espacio
-                                        <span className="block text-zinc-600">
-                                            Lo ven todos los miembros de {workspace.name}.
-                                        </span>
-                                    </span>
-                                </label>
-                                <label className="flex items-start gap-2 text-sm">
-                                    <input type="radio" name="visibility" value="private" className="mt-0.5" />
-                                    <span>
-                                        Privado
-                                        <span className="block text-zinc-600">
-                                            Solo lo ven los miembros del tablero.
-                                        </span>
-                                    </span>
-                                </label>
-                                {errors.visibility && <p className="text-sm text-red-600">{errors.visibility}</p>}
+                                <legend className={labelClasses}>Visibilidad</legend>
+                                <VisibilityOption
+                                    value="workspace"
+                                    defaultChecked
+                                    title="Del espacio"
+                                    description={`Lo ven todos los miembros de ${workspace.name}.`}
+                                />
+                                <VisibilityOption
+                                    value="private"
+                                    title="Privado"
+                                    description="Solo lo ven los miembros del tablero."
+                                />
+                                {errors.visibility && <p className={errorClasses}>{errors.visibility}</p>}
                             </fieldset>
 
                             {boards.length > 0 && (
-                                <div className="flex flex-col gap-1">
-                                    <label htmlFor="source_board_id" className="text-sm font-medium">
+                                <div className="flex flex-col gap-1.5">
+                                    <label htmlFor="source_board_id" className={labelClasses}>
                                         Empezar desde
                                     </label>
                                     <select
@@ -71,7 +63,7 @@ export default function Create({ workspace, boards }: { workspace: Workspace; bo
                                         name="source_board_id"
                                         defaultValue=""
                                         aria-describedby="source_board_id-help"
-                                        className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 focus:outline-none"
+                                        className={`${inputClasses} w-full cursor-pointer`}
                                     >
                                         <option value="">Tablero vacío</option>
                                         {boards.map((board) => (
@@ -80,26 +72,21 @@ export default function Create({ workspace, boards }: { workspace: Workspace; bo
                                             </option>
                                         ))}
                                     </select>
-                                    <p id="source_board_id-help" className="text-sm text-zinc-600">
+                                    <p id="source_board_id-help" className="text-xs text-text-subtle">
                                         Se copian las columnas activas y las etiquetas, sin tarjetas.
                                     </p>
-                                    {errors.source_board_id && (
-                                        <p className="text-sm text-red-600">{errors.source_board_id}</p>
-                                    )}
+                                    {errors.source_board_id && <p className={errorClasses}>{errors.source_board_id}</p>}
                                 </div>
                             )}
 
-                            <div className="flex items-center gap-4">
-                                <button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
-                                >
+                            <div className="flex items-center gap-3">
+                                <Button type="submit" variant="primary" loading={processing}>
                                     Crear tablero
-                                </button>
+                                </Button>
                                 <Link
                                     href={`/workspaces/${workspace.id}`}
-                                    className="text-sm font-medium text-zinc-600 hover:text-zinc-900"
+                                    className="rounded-md px-2 py-1 text-sm font-medium text-text-muted
+                                        transition-colors hover:bg-surface-hover hover:text-text"
                                 >
                                     Cancelar
                                 </Link>
@@ -109,5 +96,33 @@ export default function Create({ workspace, boards }: { workspace: Workspace; bo
                 </Form>
             </div>
         </AppLayout>
+    );
+}
+
+interface VisibilityOptionProps {
+    value: Board['visibility'];
+    defaultChecked?: boolean;
+    title: string;
+    description: string;
+}
+
+function VisibilityOption({ value, defaultChecked, title, description }: VisibilityOptionProps) {
+    return (
+        <label
+            className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border bg-surface-raised
+                p-2.5 transition-colors hover:border-border-strong has-checked:border-accent has-checked:bg-accent-soft"
+        >
+            <input
+                type="radio"
+                name="visibility"
+                value={value}
+                defaultChecked={defaultChecked}
+                className="mt-0.5 size-3.5 accent-accent"
+            />
+            <span>
+                <span className="block text-sm font-medium">{title}</span>
+                <span className="block text-xs text-text-muted">{description}</span>
+            </span>
+        </label>
     );
 }

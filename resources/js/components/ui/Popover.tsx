@@ -1,0 +1,108 @@
+import { type ReactNode, type RefObject, useCallback, useEffect, useRef, useState } from 'react';
+
+export type PopoverAlign = 'start' | 'end';
+
+export interface PopoverTrigger {
+    ref: RefObject<HTMLButtonElement | null>;
+    open: boolean;
+    toggle: () => void;
+}
+
+interface Props {
+    /** Names the panel for screen readers. */
+    label: string;
+    trigger: (trigger: PopoverTrigger) => ReactNode;
+    children: (api: { close: () => void }) => ReactNode;
+    align?: PopoverAlign;
+    /** Tailwind width class for the panel. */
+    width?: string;
+    className?: string;
+    onKeyDown?: (event: React.KeyboardEvent<HTMLDivElement>) => void;
+    onOpen?: (panel: HTMLDivElement) => void;
+}
+
+const MARGIN = 8;
+
+/**
+ * A panel anchored under a button, on the native popover API: the browser gives
+ * us the top layer, Escape and the click-outside dismissal for free. Only the
+ * placement is ours, because CSS anchor positioning is not everywhere yet.
+ */
+export default function Popover({
+    label,
+    trigger,
+    children,
+    align = 'start',
+    width = 'w-64',
+    className = '',
+    onKeyDown,
+    onOpen,
+}: Props) {
+    const button = useRef<HTMLButtonElement>(null);
+    const panel = useRef<HTMLDivElement>(null);
+    const [open, setOpen] = useState(false);
+
+    const place = useCallback(() => {
+        const anchor = button.current?.getBoundingClientRect();
+        const element = panel.current;
+        if (!anchor || !element) {
+            return;
+        }
+
+        const panelWidth = element.offsetWidth;
+        const left = align === 'end' ? anchor.right - panelWidth : anchor.left;
+        const room = window.innerWidth - panelWidth - MARGIN;
+
+        element.style.left = `${Math.round(Math.min(Math.max(MARGIN, left), Math.max(MARGIN, room)))}px`;
+        element.style.top = `${Math.round(anchor.bottom + 4)}px`;
+        element.style.maxHeight = `${Math.round(Math.max(120, window.innerHeight - anchor.bottom - MARGIN * 2))}px`;
+    }, [align]);
+
+    const close = useCallback(() => panel.current?.hidePopover(), []);
+
+    const toggle = useCallback(() => {
+        if (panel.current?.matches(':popover-open')) {
+            close();
+            return;
+        }
+        panel.current?.showPopover();
+        place();
+    }, [close, place]);
+
+    useEffect(() => {
+        if (!open) {
+            return;
+        }
+        window.addEventListener('resize', place);
+        // `true`: the board scrolls its columns, not the window.
+        window.addEventListener('scroll', place, true);
+
+        return () => {
+            window.removeEventListener('resize', place);
+            window.removeEventListener('scroll', place, true);
+        };
+    }, [open, place]);
+
+    return (
+        <>
+            {trigger({ ref: button, open, toggle })}
+            <div
+                ref={panel}
+                popover="auto"
+                aria-label={label}
+                onToggle={(event) => {
+                    const opened = event.newState === 'open';
+                    setOpen(opened);
+                    if (opened) {
+                        onOpen?.(event.currentTarget);
+                    }
+                }}
+                onKeyDown={onKeyDown}
+                className={`fixed m-0 overflow-y-auto rounded-lg border border-border bg-surface-overlay p-0
+                    text-text shadow-lg ${width} ${className}`}
+            >
+                {children({ close })}
+            </div>
+        </>
+    );
+}

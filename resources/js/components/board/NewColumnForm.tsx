@@ -1,6 +1,9 @@
 import { Form } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
 
 import type { Board } from '../../types';
+import Button from '../ui/Button';
+import { compactInputClasses, errorClasses, labelClasses } from '../ui/form';
 
 export default function NewColumnForm({ board }: { board: Board }) {
     return (
@@ -10,12 +13,12 @@ export default function NewColumnForm({ board }: { board: Board }) {
             errorBag="new-column"
             options={{ preserveScroll: true }}
             resetOnSuccess
-            className="flex flex-col gap-2 rounded-lg border border-dashed border-zinc-300 p-3"
+            className="flex flex-col gap-2 rounded-lg border border-dashed border-border-strong p-2"
         >
             {({ errors, processing }) => (
                 <>
                     <input type="hidden" name="_form" value="new-column" />
-                    <label htmlFor="new-column-name" className="text-sm font-medium">
+                    <label htmlFor="new-column-name" className={`${labelClasses} px-1`}>
                         Nueva columna
                     </label>
                     <input
@@ -24,16 +27,13 @@ export default function NewColumnForm({ board }: { board: Board }) {
                         required
                         maxLength={255}
                         placeholder="Nombre de la columna"
-                        className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm"
+                        className={`${compactInputClasses} w-full`}
                     />
-                    {errors.name && <p className="text-sm text-red-600">{errors.name}</p>}
-                    <button
-                        type="submit"
-                        disabled={processing}
-                        className="self-start rounded-md bg-zinc-900 px-3 py-1 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
-                    >
+                    {errors.name && <p className={errorClasses}>{errors.name}</p>}
+                    <Button type="submit" variant="ghost" size="sm" loading={processing} className="self-start">
+                        <Plus aria-hidden="true" className="size-3.5" />
                         Añadir columna
-                    </button>
+                    </Button>
                 </>
             )}
         </Form>

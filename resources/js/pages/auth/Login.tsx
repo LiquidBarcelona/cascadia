@@ -1,6 +1,7 @@
 import { Form, Link } from '@inertiajs/react';
 
 import TextField from '../../components/TextField';
+import Button from '../../components/ui/Button';
 import AuthLayout from '../../layouts/AuthLayout';
 
 export default function Login() {
@@ -28,22 +29,18 @@ export default function Login() {
                             autoComplete="current-password"
                         />
 
-                        <label className="flex items-center gap-2 text-sm">
-                            <input type="checkbox" name="remember" value="1" />
+                        <label className="flex cursor-pointer items-center gap-2 text-sm text-text-muted">
+                            <input type="checkbox" name="remember" value="1" className="size-3.5 accent-accent" />
                             Recordarme
                         </label>
 
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
-                        >
+                        <Button type="submit" variant="primary" loading={processing} className="w-full">
                             Entrar
-                        </button>
+                        </Button>
 
-                        <p className="text-center text-sm text-zinc-600">
+                        <p className="text-center text-sm text-text-muted">
                             ¿No tienes cuenta?{' '}
-                            <Link href="/register" className="font-medium text-zinc-900 underline">
+                            <Link href="/register" className="font-medium text-accent-text hover:underline">
                                 Regístrate
                             </Link>
                         </p>

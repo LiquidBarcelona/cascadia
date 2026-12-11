@@ -1,24 +1,32 @@
 import { Link } from '@inertiajs/react';
+import { ArchiveRestore, ChevronRight } from 'lucide-react';
 
 import type { Column } from '../../types';
+import { buttonClasses } from '../ui/Button';
 
 export default function ArchivedColumns({ columns }: { columns: Column[] }) {
     return (
-        <details className="mt-6">
-            <summary className="cursor-pointer text-sm font-medium text-zinc-600 hover:text-zinc-900">
+        <details className="group mt-4">
+            <summary
+                className="flex w-fit cursor-pointer list-none items-center gap-1 rounded-md px-1 py-1 text-sm
+                    font-medium text-text-muted transition-colors hover:text-text"
+            >
+                <ChevronRight aria-hidden="true" className="size-3.5 transition-transform group-open:rotate-90" />
                 Columnas archivadas ({columns.length})
             </summary>
-            <ul className="mt-3 max-w-md divide-y divide-zinc-200 rounded-lg border border-zinc-200 bg-white">
+            <ul className="mt-2 max-w-md divide-y divide-border rounded-lg border border-border bg-surface-raised">
                 {columns.map((column) => (
-                    <li key={column.id} className="flex items-center justify-between gap-4 px-4 py-2">
-                        <span>{column.name}</span>
+                    <li key={column.id} className="flex items-center justify-between gap-3 px-3 py-2">
+                        <span className="min-w-0 truncate text-sm">{column.name}</span>
                         <Link
                             href={`/columns/${column.id}/archive`}
                             method="delete"
                             as="button"
                             preserveScroll
-                            className="text-sm font-medium text-zinc-700 hover:text-zinc-900"
+                            aria-label={`Restaurar: ${column.name}`}
+                            className={buttonClasses({ size: 'sm' })}
                         >
+                            <ArchiveRestore aria-hidden="true" className="size-3.5" />
                             Restaurar
                         </Link>
                     </li>

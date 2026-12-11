@@ -1,6 +1,9 @@
 import { Form } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
 
 import type { Column } from '../../types';
+import Button from '../ui/Button';
+import { compactInputClasses, errorClasses } from '../ui/form';
 
 export default function NewCardForm({ column }: { column: Column }) {
     const formName = `new-card-${column.id}`;
@@ -12,7 +15,7 @@ export default function NewCardForm({ column }: { column: Column }) {
             errorBag={formName}
             options={{ preserveScroll: true }}
             resetOnSuccess
-            className="mt-3 flex flex-col gap-2"
+            className="mt-2 flex flex-col gap-1.5"
         >
             {({ errors, processing }) => (
                 <>
@@ -26,16 +29,13 @@ export default function NewCardForm({ column }: { column: Column }) {
                         required
                         maxLength={255}
                         placeholder="Añadir una tarjeta…"
-                        className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm"
+                        className={`${compactInputClasses} w-full`}
                     />
-                    {errors.title && <p className="text-sm text-red-600">{errors.title}</p>}
-                    <button
-                        type="submit"
-                        disabled={processing}
-                        className="self-start rounded-md bg-zinc-900 px-3 py-1 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
-                    >
+                    {errors.title && <p className={errorClasses}>{errors.title}</p>}
+                    <Button type="submit" variant="ghost" size="sm" loading={processing} className="self-start">
+                        <Plus aria-hidden="true" className="size-3.5" />
                         Añadir tarjeta
-                    </button>
+                    </Button>
                 </>
             )}
         </Form>

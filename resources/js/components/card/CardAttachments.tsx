@@ -1,6 +1,10 @@
 import { Form, Link } from '@inertiajs/react';
+import { Paperclip, Trash2, Upload } from 'lucide-react';
 
 import type { Attachment, Card } from '../../types';
+import Button from '../ui/Button';
+import { iconButtonClasses } from '../ui/IconButton';
+import { errorClasses } from '../ui/form';
 
 const ACCEPTED_FILES = [
     'image/jpeg',
@@ -28,13 +32,13 @@ export default function CardAttachments({ card, canEdit }: { card: Card; canEdit
 
     return (
         <section aria-labelledby="card-attachments-title" className="mt-4">
-            <h3 id="card-attachments-title" className="text-sm font-medium">
+            <h3 id="card-attachments-title" className="text-sm font-medium text-text">
                 Adjuntos
             </h3>
             {attachments.length === 0 ? (
-                <p className="mt-1 text-sm text-zinc-600">Esta tarjeta no tiene archivos adjuntos.</p>
+                <p className="mt-1 text-sm text-text-muted">Esta tarjeta no tiene archivos adjuntos.</p>
             ) : (
-                <ul className="mt-2 flex flex-col gap-1">
+                <ul className="mt-1.5 flex flex-col">
                     {attachments.map((attachment) => (
                         <AttachmentRow key={attachment.id} attachment={attachment} canEdit={canEdit} />
                     ))}
@@ -47,15 +51,16 @@ export default function CardAttachments({ card, canEdit }: { card: Card; canEdit
 
 function AttachmentRow({ attachment, canEdit }: { attachment: Attachment; canEdit: boolean }) {
     return (
-        <li className="flex items-center gap-2 text-sm">
+        <li className="flex items-center gap-2 rounded-md px-1 py-1 text-sm transition-colors hover:bg-surface-hover">
+            <Paperclip aria-hidden="true" className="size-3.5 shrink-0 text-text-subtle" />
             <a
                 href={`/attachments/${attachment.id}`}
                 download
-                className="min-w-0 truncate font-medium underline hover:no-underline"
+                className="min-w-0 truncate font-medium text-accent-text hover:underline"
             >
                 {attachment.name}
             </a>
-            <span className="shrink-0 text-zinc-600">{formatSize(attachment.size)}</span>
+            <span className="shrink-0 text-xs text-text-subtle">{formatSize(attachment.size)}</span>
             {canEdit && (
                 <Link
                     href={`/attachments/${attachment.id}`}
@@ -63,9 +68,10 @@ function AttachmentRow({ attachment, canEdit }: { attachment: Attachment; canEdi
                     as="button"
                     preserveScroll
                     onBefore={() => confirm(`¿Eliminar el adjunto «${attachment.name}»? No se puede deshacer.`)}
-                    className="ml-auto shrink-0 text-zinc-600 hover:text-red-700"
+                    aria-label={`Eliminar el adjunto ${attachment.name}`}
+                    className={iconButtonClasses({ variant: 'danger', size: 'sm', className: 'ml-auto' })}
                 >
-                    Eliminar<span className="sr-only"> {attachment.name}</span>
+                    <Trash2 aria-hidden="true" className="size-3.5" />
                 </Link>
             )}
         </li>
@@ -80,7 +86,7 @@ function NewAttachmentsForm({ card }: { card: Card }) {
             errorBag="new-attachments"
             options={{ preserveScroll: true }}
             resetOnSuccess
-            className="mt-2 flex flex-wrap items-center gap-2"
+            className="mt-2 flex flex-wrap items-center gap-1.5"
         >
             {({ errors, processing, progress }) => (
                 <>
@@ -96,15 +102,14 @@ function NewAttachmentsForm({ card }: { card: Card }) {
                         required
                         accept={ACCEPTED_FILES}
                         aria-describedby="new-attachments-hint"
-                        className="min-w-0 flex-1 text-sm"
+                        className="min-w-0 flex-1 text-sm text-text-muted file:mr-2 file:cursor-pointer
+                            file:rounded-md file:border file:border-border file:bg-surface-raised file:px-2
+                            file:py-1 file:text-sm file:font-medium file:text-text"
                     />
-                    <button
-                        type="submit"
-                        disabled={processing}
-                        className="rounded-md border border-zinc-300 px-3 py-1 text-sm font-medium hover:bg-zinc-50 disabled:opacity-50"
-                    >
+                    <Button type="submit" size="sm" loading={processing}>
+                        <Upload aria-hidden="true" className="size-3.5" />
                         Subir
-                    </button>
+                    </Button>
                     {progress && (
                         <progress
                             value={progress.percentage}
@@ -113,13 +118,13 @@ function NewAttachmentsForm({ card }: { card: Card }) {
                             className="w-full"
                         />
                     )}
-                    <p id="new-attachments-hint" className="w-full text-xs text-zinc-600">
+                    <p id="new-attachments-hint" className="w-full text-xs text-text-subtle">
                         Imágenes, PDF, Office, texto, CSV o ZIP. Máximo 10 MB por archivo.
                     </p>
                     {Object.entries(errors)
                         .filter(([field]) => field === 'files' || field.startsWith('files.'))
                         .map(([field, message]) => (
-                            <p key={field} className="w-full text-sm text-red-600">
+                            <p key={field} className={`w-full ${errorClasses}`}>
                                 {message}
                             </p>
                         ))}

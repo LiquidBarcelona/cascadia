@@ -1,0 +1,19 @@
+/**
+ * The shared look of form controls. The focus ring is global (see `app.css`).
+ *
+ * None of these set a width: a caller adds `w-full` or `flex-1` where it wants
+ * one. Two utilities for the same property in one class list race each other in
+ * the stylesheet, so the base must stay out of the way.
+ */
+export const inputClasses =
+    'rounded-md border border-border bg-surface-raised px-2.5 py-1.5 text-sm text-text ' +
+    'transition-colors placeholder:text-text-subtle hover:border-border-strong disabled:opacity-50';
+
+/** The same control, sized for a dense row: a column header, a card panel. */
+export const compactInputClasses =
+    'rounded-md border border-border bg-surface-raised px-2 py-1 text-sm text-text ' +
+    'transition-colors placeholder:text-text-subtle hover:border-border-strong disabled:opacity-50';
+
+export const labelClasses = 'text-sm font-medium text-text';
+
+export const errorClasses = 'text-sm text-danger-text';

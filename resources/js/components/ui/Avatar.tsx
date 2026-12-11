@@ -1,0 +1,98 @@
+import type { User } from '../../types';
+
+export type AvatarSize = 'xs' | 'sm' | 'md';
+
+const sizes: Record<AvatarSize, string> = {
+    xs: 'size-5 text-[0.625rem]',
+    sm: 'size-6 text-[0.6875rem]',
+    md: 'size-8 text-xs',
+};
+
+/** One tint per person, picked from the name so it never changes under them. */
+const tints = [
+    'bg-rose-100 text-rose-900',
+    'bg-amber-100 text-amber-900',
+    'bg-lime-100 text-lime-900',
+    'bg-emerald-100 text-emerald-900',
+    'bg-teal-100 text-teal-900',
+    'bg-sky-100 text-sky-900',
+    'bg-indigo-100 text-indigo-900',
+    'bg-fuchsia-100 text-fuchsia-900',
+];
+
+export function initials(name: string): string {
+    return name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((word) => word[0].toUpperCase())
+        .join('');
+}
+
+export function tintOf(name: string): string {
+    let hash = 0;
+    for (const character of name) {
+        hash = (hash * 31 + character.codePointAt(0)!) % 1_000_003;
+    }
+
+    return tints[hash % tints.length];
+}
+
+interface AvatarProps {
+    user: User;
+    size?: AvatarSize;
+    /** The screen-reader text. Pass an empty string when the surround already names the person. */
+    description?: string;
+    className?: string;
+}
+
+export default function Avatar({ user, size = 'sm', description, className = '' }: AvatarProps) {
+    return (
+        <span
+            className={`inline-flex items-center justify-center rounded-full font-semibold
+                ${sizes[size]} ${tintOf(user.name)} ${className}`}
+        >
+            <span aria-hidden="true">{initials(user.name)}</span>
+            {description !== '' && <span className="sr-only">{description ?? user.name}</span>}
+        </span>
+    );
+}
+
+interface StackProps {
+    users: User[];
+    size?: AvatarSize;
+    max?: number;
+    description?: (user: User) => string;
+}
+
+export function AvatarStack({ users, size = 'sm', max = 3, description }: StackProps) {
+    if (users.length === 0) {
+        return null;
+    }
+
+    const shown = users.length > max ? users.slice(0, max - 1) : users;
+    const hidden = users.slice(shown.length);
+
+    return (
+        <span className="flex items-center -space-x-1">
+            {shown.map((user) => (
+                <Avatar
+                    key={user.id}
+                    user={user}
+                    size={size}
+                    description={description?.(user)}
+                    className="ring-2 ring-surface-raised"
+                />
+            ))}
+            {hidden.length > 0 && (
+                <span
+                    className={`inline-flex items-center justify-center rounded-full bg-surface-active
+                        font-semibold text-text-muted ring-2 ring-surface-raised ${sizes[size]}`}
+                >
+                    <span aria-hidden="true">+{hidden.length}</span>
+                    <span className="sr-only">y {hidden.map((user) => user.name).join(', ')}</span>
+                </span>
+            )}
+        </span>
+    );
+}

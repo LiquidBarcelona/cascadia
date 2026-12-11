@@ -1,6 +1,7 @@
 import { Form, Link } from '@inertiajs/react';
 
 import TextField from '../../components/TextField';
+import Button from '../../components/ui/Button';
 import AuthLayout from '../../layouts/AuthLayout';
 
 export default function Register({ email }: { email: string | null }) {
@@ -52,17 +53,13 @@ export default function Register({ email }: { email: string | null }) {
                             autoComplete="new-password"
                         />
 
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
-                        >
+                        <Button type="submit" variant="primary" loading={processing} className="w-full">
                             Crear cuenta
-                        </button>
+                        </Button>
 
-                        <p className="text-center text-sm text-zinc-600">
+                        <p className="text-center text-sm text-text-muted">
                             ¿Ya tienes cuenta?{' '}
-                            <Link href="/login" className="font-medium text-zinc-900 underline">
+                            <Link href="/login" className="font-medium text-accent-text hover:underline">
                                 Inicia sesión
                             </Link>
                         </p>

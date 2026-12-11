@@ -30,12 +30,16 @@ export default function BoardColumn({
     return (
         <li
             // `relative` holds the sr-only labels inside the scroller: loose, they widen the page.
-            className="relative flex w-72 shrink-0 snap-start flex-col rounded-lg border border-zinc-200 bg-zinc-100 p-3"
+            className="relative flex w-72 shrink-0 snap-start flex-col rounded-lg border border-border
+                bg-surface-sunken p-2"
         >
             {canConfigure ? (
-                <ColumnSettings column={column} index={index} isLast={isLast} />
+                <ColumnSettings column={column} index={index} isLast={isLast} count={cards.length} />
             ) : (
-                <h2 className="font-semibold">{column.name}</h2>
+                <div className="flex items-center gap-1.5 px-1 py-0.5">
+                    <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{column.name}</h2>
+                    <span className="text-xs tabular-nums text-text-subtle">{cards.length}</span>
+                </div>
             )}
             <CardList column={column} cards={cards} labels={labels} query={query} drag={drag} />
             {canManageCards && <NewCardForm column={column} />}
