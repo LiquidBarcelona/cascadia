@@ -81,7 +81,7 @@ export default function Show({
             </Link>
             <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
                 <h1 className="text-2xl font-semibold">{board.name}</h1>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2">
                     <FollowButton
                         href={`/boards/${board.id}/follow`}
                         following={following_board}
@@ -152,7 +152,8 @@ export default function Show({
                 {columns.map((column, index) => (
                     <li
                         key={column.id}
-                        className="flex w-72 shrink-0 snap-start flex-col rounded-lg border border-zinc-200 bg-zinc-100 p-3"
+                        // `relative` holds the sr-only labels inside the scroller: loose, they widen the page.
+                        className="relative flex w-72 shrink-0 snap-start flex-col rounded-lg border border-zinc-200 bg-zinc-100 p-3"
                     >
                         {can_configure ? (
                             <ColumnSettings column={column} index={index} isLast={index === columns.length - 1} />
@@ -170,7 +171,7 @@ export default function Show({
                     </li>
                 ))}
                 {can_configure && (
-                    <li className="w-72 shrink-0 snap-start">
+                    <li className="relative w-72 shrink-0 snap-start">
                         <NewColumnForm board={board} />
                     </li>
                 )}
@@ -558,7 +559,7 @@ function CardPanel({
                 event.preventDefault();
                 close();
             }}
-            className="m-auto w-full max-w-lg rounded-lg p-6 shadow-xl backdrop:bg-zinc-900/40"
+            className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-lg p-6 shadow-xl backdrop:bg-zinc-900/40"
         >
             <div className="flex items-start justify-between gap-4">
                 <h2 id="card-title" className={canEdit ? 'sr-only' : 'text-xl font-semibold'}>

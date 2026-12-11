@@ -4,10 +4,11 @@ pub mod positions;
 use laravel::db;
 use laravel::model::{create, update};
 use laravel::prelude::*;
+use serde_json::json;
 
 use crate::events;
 use crate::http::handlers::workspaces::boards::cards;
-use crate::models::{Board, BoardPolicy, Card, ChecklistItem, User};
+use crate::models::{Activity, ActivityType, Board, BoardPolicy, Card, ChecklistItem, User};
 
 #[laravel::input(fills = ChecklistItem)]
 #[validate(authenticated)]
@@ -28,13 +29,15 @@ pub async fn store(
     user.authorize(BoardPolicy::manage_cards, &board).await?;
 
     let last: Option<i32> = card.checklist_items().max(ChecklistItem::position).await?;
-    create!(ChecklistItem {
+    let item = create!(ChecklistItem {
         card: &card,
         done: false,
         position: last.map_or(0, |position| position + 1),
         ..input
     })
     .await?;
+    let data = json!({ "item": item.text });
+    Activity::on_card(&user, board.id, &card, ActivityType::ChecklistItemAdded, data).await?;
     events::card_updated(&board, &card).await?;
 
     Ok(redirect!(cards::show, &card))
@@ -48,7 +51,13 @@ pub async fn update(
     let (card, board) = card_and_board_of(&item).await?;
     user.authorize(BoardPolicy::manage_cards, &board).await?;
 
+    if item.text == input.text {
+        return Ok(redirect!(cards::show, &card));
+    }
+
+    let data = json!({ "from": item.text, "to": input.text });
     update!(item { ..input }).await?;
+    Activity::on_card(&user, board.id, &card, ActivityType::ChecklistItemRenamed, data).await?;
     events::card_updated(&board, &card).await?;
 
     Ok(redirect!(cards::show, &card))
@@ -58,11 +67,13 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, item: ChecklistIt
     let (card, board) = card_and_board_of(&item).await?;
     user.authorize(BoardPolicy::manage_cards, &board).await?;
 
+    let data = json!({ "item": item.text });
     db::transaction(async |_| {
         item.delete().await?;
         positions::renumber(card.ordered_checklist_items().get().await?).await
     })
     .await?;
+    Activity::on_card(&user, board.id, &card, ActivityType::ChecklistItemRemoved, data).await?;
     events::card_updated(&board, &card).await?;
 
     Ok(redirect!(cards::show, &card))

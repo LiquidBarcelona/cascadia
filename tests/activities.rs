@@ -1,6 +1,6 @@
 use app::models::{
-    Activity, ActivityType, Board, BoardMembership, BoardRole, Card, Column, Label, Membership, User, Workspace,
-    WorkspaceRole,
+    Activity, ActivityType, Board, BoardMembership, BoardRole, Card, ChecklistItem, Column, Label, Membership, User,
+    Workspace, WorkspaceRole,
 };
 use laravel::model::{create, joined};
 use laravel::testing::prelude::*;
@@ -133,8 +133,79 @@ async fn changes_that_change_nothing_are_not_recorded(app: Application) -> larav
         .acting_as(&member)
         .await
         .assert_redirect();
+    let item = create!(ChecklistItem {
+        card: &card,
+        text: "Igual",
+        done: false,
+        position: 0,
+    })
+    .await?;
+    app.put(format!("/checklist-items/{}", item.id))
+        .acting_as(&member)
+        .form([("text", "Igual")])
+        .await
+        .assert_redirect();
+    app.delete(format!("/checklist-items/{}/completion", item.id))
+        .acting_as(&member)
+        .await
+        .assert_redirect();
 
     assert!(types_of(&card).await?.is_empty());
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn checklist_changes_are_recorded_with_the_item_text(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let member = board_user(&board, BoardRole::Member).await?;
+    let todo = column(&board, "Pendiente", 0).await?;
+    let card = create!(Card::factory() { column: &todo }).await?;
+
+    app.post(format!("/cards/{}/checklist-items", card.id))
+        .acting_as(&member)
+        .form([("text", "Bocetos")])
+        .await
+        .assert_redirect();
+    let item = card.checklist_items().first_or_fail().await?;
+    let steps: Vec<Step> = vec![
+        ("POST", format!("/checklist-items/{}/completion", item.id), vec![]),
+        ("DELETE", format!("/checklist-items/{}/completion", item.id), vec![]),
+        (
+            "PUT",
+            format!("/checklist-items/{}", item.id),
+            vec![("text", "Bocetos finales".into())],
+        ),
+        ("DELETE", format!("/checklist-items/{}", item.id), vec![]),
+    ];
+    for (method, path, form) in steps {
+        let request = match method {
+            "POST" => app.post(path),
+            "PUT" => app.put(path),
+            _ => app.delete(path),
+        };
+        request.acting_as(&member).form(form).await.assert_redirect();
+    }
+
+    assert_eq!(
+        types_of(&card).await?,
+        [
+            ActivityType::ChecklistItemAdded,
+            ActivityType::ChecklistItemCompleted,
+            ActivityType::ChecklistItemReopened,
+            ActivityType::ChecklistItemRenamed,
+            ActivityType::ChecklistItemRemoved,
+        ]
+    );
+
+    app.get(format!("/cards/{}", card.id))
+        .acting_as(&member)
+        .await
+        .assert_inertia()
+        .equals("activities.4.data.item", "Bocetos")
+        .equals("activities.1.data.from", "Bocetos")
+        .equals("activities.1.data.to", "Bocetos finales")
+        .equals("activities.0.data.item", "Bocetos finales");
 
     Ok(())
 }
