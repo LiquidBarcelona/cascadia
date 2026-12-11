@@ -111,6 +111,11 @@ export interface Card {
     assignees?: User[];
     checklist_items?: ChecklistItem[];
     attachments?: Attachment[];
+    /** Board page tiles only. */
+    comments_count?: number;
+    attachments_count?: number;
+    /** Board page tiles only: whether the current user follows the card. */
+    followers_exists?: boolean;
 }
 
 export interface Attachment {

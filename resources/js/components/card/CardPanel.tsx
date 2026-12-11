@@ -62,15 +62,18 @@ export default function CardPanel({
             {/* The flex layout lives here: a display utility on the dialog would keep it visible when closed. */}
             <div className="flex max-h-[88vh] flex-col">
                 <header className="border-b border-border px-4 py-2.5">
-                    <div className="flex items-center gap-2">
-                        <h2 id="card-title" className={canEdit ? 'sr-only' : 'min-w-0 flex-1 truncate font-semibold'}>
+                    <div className="flex items-start gap-2">
+                        <h2
+                            id="card-title"
+                            className={canEdit ? 'sr-only' : 'min-w-0 flex-1 font-semibold break-words'}
+                        >
                             {card.title}
                         </h2>
                         {canEdit && (
                             // The `h2` above already carries the title: this one only repeats it on screen.
                             <span
                                 aria-hidden="true"
-                                className="min-w-0 flex-1 truncate text-sm font-medium text-text-muted"
+                                className="min-w-0 flex-1 text-sm font-medium break-words text-text-muted"
                             >
                                 {card.title}
                             </span>

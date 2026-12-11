@@ -253,6 +253,8 @@ pub async fn board_page(
         .order_by(Card::position)
         .order_by(Card::id)
         .with((Card::labels, Card::assignees, Card::checklist_items))
+        .with_count((Card::comments, Card::attachments))
+        .with_exists(Card::followers.query(|followers| followers.filter(User::id.eq(user.id))))
         .get()
         .await?;
     let archived_cards = if can_manage_cards || can_delete_cards {

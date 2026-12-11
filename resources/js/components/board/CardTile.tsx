@@ -1,13 +1,18 @@
-import { Link } from '@inertiajs/react';
-import { GripVertical, ListChecks } from 'lucide-react';
+import { Link, router } from '@inertiajs/react';
+import { AlignLeft, CalendarDays, Eye, GripVertical, ListChecks, MessageSquare, Paperclip, Pencil } from 'lucide-react';
+import type { ReactNode } from 'react';
 
-import type { Card, ChecklistItem, Label } from '../../types';
-import Spinner from '../ui/Spinner';
-import { isPending } from './CardComposer';
-import CardLabels from '../card/CardLabels';
-import DueDate, { dueOn } from '../DueDate';
+import type { Card, Label } from '../../types';
+import { labelsOf } from '../card/CardLabels';
+import { dueOn, formatLongDueDate, formatShortDueDate, isDueSoon, isOverdue } from '../DueDate';
+import LabelBadge, { barClass } from '../LabelBadge';
 import { AvatarStack } from '../ui/Avatar';
-import Badge from '../ui/Badge';
+import Badge, { type BadgeTone } from '../ui/Badge';
+import IconButton from '../ui/IconButton';
+import Spinner from '../ui/Spinner';
+import Tooltip from '../ui/Tooltip';
+import { isPending } from './CardComposer';
+import useLabelNames from './useLabelNames';
 
 interface CardTileProps {
     card: Card;
@@ -16,15 +21,14 @@ interface CardTileProps {
     draggable: boolean;
 }
 
-const tileClasses =
-    'flex items-start gap-1.5 rounded-md border border-border bg-surface-raised px-2 py-1.5 text-sm shadow-xs';
+const tileClasses = 'rounded-md border border-border bg-surface-raised px-2 py-1.5 text-sm shadow-xs';
 
 export default function CardTile({ card, labels, query, draggable }: CardTileProps) {
     if (isPending(card)) {
         // Not stored yet: there is no card page to open until the server answers.
         return (
-            <div aria-busy="true" className={`${tileClasses} opacity-70`}>
-                <span className="min-w-0 flex-1 text-text">{card.title}</span>
+            <div aria-busy="true" className={`flex items-start gap-1.5 opacity-70 ${tileClasses}`}>
+                <span className="line-clamp-4 min-w-0 flex-1 break-words text-text">{card.title}</span>
                 <span className="mt-0.5 flex shrink-0 text-text-subtle">
                     <Spinner label="Guardando" className="size-3.5" />
                 </span>
@@ -32,57 +36,184 @@ export default function CardTile({ card, labels, query, draggable }: CardTilePro
         );
     }
 
+    const href = `/cards/${card.id}${query}`;
+    const open = () => router.visit(href, { preserveScroll: true });
+
     return (
-        <Link
-            href={`/cards/${card.id}${query}`}
-            preserveScroll
-            draggable={false}
-            className={`${tileClasses} transition-colors hover:border-border-strong hover:bg-surface-hover
-                ${draggable ? 'cursor-grab' : ''}`}
+        // The title is the link; the rest of the tile opens the card too, for the mouse, without nesting
+        // the label switch and the pencil inside the link.
+        <div
+            onClick={(event) => {
+                if (!(event.target as Element).closest('a, button')) {
+                    open();
+                }
+            }}
+            className={`group/tile relative flex cursor-pointer items-start gap-1.5 transition-[translate,box-shadow,border-color]
+                hover:-translate-y-px hover:border-border-strong hover:shadow-md
+                has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-0 has-[a:focus-visible]:outline-accent
+                ${draggable ? 'active:cursor-grabbing' : ''} ${tileClasses}`}
         >
             {draggable && <GripVertical aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-text-subtle" />}
             <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <CardLabels card={card} labels={labels} />
-                <span className="text-text">{card.title}</span>
+                <LabelStrip card={card} labels={labels} />
+                <Link
+                    href={href}
+                    preserveScroll
+                    draggable={false}
+                    className="line-clamp-4 break-words text-text focus-visible:outline-none"
+                >
+                    {card.title}
+                </Link>
                 <CardFooter card={card} />
             </span>
-        </Link>
+            <span
+                className="absolute top-1 right-1 opacity-0 transition-opacity group-hover/tile:opacity-100
+                    group-focus-within/tile:opacity-100"
+            >
+                <IconButton label="Editar tarjeta" variant="secondary" size="sm" align="end" onClick={open}>
+                    <Pencil aria-hidden="true" className="size-3.5" />
+                </IconButton>
+            </span>
+        </div>
+    );
+}
+
+function LabelStrip({ card, labels }: { card: Card; labels: Label[] }) {
+    const names = useLabelNames();
+    const onCard = labelsOf(card, labels);
+    if (onCard.length === 0) {
+        return null;
+    }
+
+    return (
+        <button
+            type="button"
+            aria-pressed={names.shown}
+            title={names.shown ? 'Ocultar nombres de etiquetas' : 'Mostrar nombres de etiquetas'}
+            onClick={names.toggle}
+            className="flex cursor-pointer flex-wrap gap-1 self-start rounded-sm"
+        >
+            <span className="sr-only">Nombres de etiquetas: </span>
+            {onCard.map((label) =>
+                names.shown ? (
+                    <LabelBadge key={label.id} label={label} />
+                ) : (
+                    <span
+                        key={label.id}
+                        title={label.name}
+                        className={`h-2 w-10 rounded-full transition-opacity hover:opacity-80 ${barClass(label.colour)}`}
+                    >
+                        <span className="sr-only">{label.name}</span>
+                    </span>
+                ),
+            )}
+        </button>
     );
 }
 
 function CardFooter({ card }: { card: Card }) {
+    const badges = cardBadges(card);
     const assignees = card.assignees ?? [];
-    const items = card.checklist_items ?? [];
-    if (assignees.length === 0 && !dueOn(card) && items.length === 0) {
+    if (badges.length === 0 && assignees.length === 0) {
         return null;
     }
 
     return (
-        <span className="flex flex-wrap items-center justify-between gap-1.5">
-            <span className="flex flex-wrap items-center gap-1.5">
-                <DueDate card={card} />
-                <ChecklistProgress items={items} />
+        <span className="flex items-end justify-between gap-1.5">
+            <span className="flex flex-wrap items-center gap-1">
+                {badges.map((badge) => (
+                    <Tooltip key={badge.key} label={badge.label} placement="top" align="start">
+                        <Badge tone={badge.tone}>
+                            {badge.icon}
+                            {badge.text && <span aria-hidden="true">{badge.text}</span>}
+                            <span className="sr-only">{badge.label}</span>
+                        </Badge>
+                    </Tooltip>
+                ))}
             </span>
-            <AvatarStack users={assignees} size="xs" description={(user) => `Responsable: ${user.name}`} />
+            <span className="ml-auto shrink-0">
+                <AvatarStack users={assignees} size="xs" description={(user) => `Responsable: ${user.name}`} />
+            </span>
         </span>
     );
 }
 
-function ChecklistProgress({ items }: { items: ChecklistItem[] }) {
-    if (items.length === 0) {
-        return null;
+interface TileBadge {
+    key: string;
+    tone: BadgeTone;
+    icon: ReactNode;
+    /** What the badge shows; the label says it in full for the tooltip and screen readers. */
+    text?: string;
+    label: string;
+}
+
+function cardBadges(card: Card): TileBadge[] {
+    const badges: TileBadge[] = [];
+    const icon = 'size-3';
+
+    const due = dueOn(card);
+    if (due) {
+        const overdue = isOverdue(due);
+        badges.push({
+            key: 'due',
+            tone: overdue ? 'danger' : isDueSoon(due) ? 'warning' : 'neutral',
+            icon: <CalendarDays aria-hidden="true" className={icon} />,
+            text: formatShortDueDate(due),
+            label: `${overdue ? 'Venció' : 'Vence'} el ${formatLongDueDate(due)}`,
+        });
     }
 
-    const done = items.filter((item) => item.done).length;
+    const items = card.checklist_items ?? [];
+    if (items.length > 0) {
+        const done = items.filter((item) => item.done).length;
+        badges.push({
+            key: 'checklist',
+            tone: done === items.length ? 'success' : 'neutral',
+            icon: <ListChecks aria-hidden="true" className={icon} />,
+            text: `${done}/${items.length}`,
+            label: `Checklist: ${done} de ${items.length} completados`,
+        });
+    }
 
-    return (
-        <Badge
-            tone={done === items.length ? 'success' : 'neutral'}
-            title={`Checklist: ${done} de ${items.length} completados`}
-        >
-            <ListChecks aria-hidden="true" className="size-3" />
-            <span className="sr-only">Checklist: </span>
-            {done}/{items.length}
-        </Badge>
-    );
+    const comments = card.comments_count ?? 0;
+    if (comments > 0) {
+        badges.push({
+            key: 'comments',
+            tone: 'neutral',
+            icon: <MessageSquare aria-hidden="true" className={icon} />,
+            text: String(comments),
+            label: comments === 1 ? '1 comentario' : `${comments} comentarios`,
+        });
+    }
+
+    const attachments = card.attachments_count ?? 0;
+    if (attachments > 0) {
+        badges.push({
+            key: 'attachments',
+            tone: 'neutral',
+            icon: <Paperclip aria-hidden="true" className={icon} />,
+            text: String(attachments),
+            label: attachments === 1 ? '1 adjunto' : `${attachments} adjuntos`,
+        });
+    }
+
+    if (card.description?.trim()) {
+        badges.push({
+            key: 'description',
+            tone: 'neutral',
+            icon: <AlignLeft aria-hidden="true" className={icon} />,
+            label: 'Tiene descripción',
+        });
+    }
+
+    if (card.followers_exists) {
+        badges.push({
+            key: 'following',
+            tone: 'neutral',
+            icon: <Eye aria-hidden="true" className={icon} />,
+            label: 'Sigues esta tarjeta',
+        });
+    }
+
+    return badges;
 }
