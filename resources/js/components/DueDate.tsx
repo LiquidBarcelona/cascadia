@@ -11,22 +11,40 @@ export function isOverdue(date: string): boolean {
     return date < localToday();
 }
 
-function localToday(): string {
+/** Due today or tomorrow, in the browser's own calendar. */
+export function isDueSoon(date: string): boolean {
+    return date === localToday() || date === localToday(1);
+}
+
+function localToday(daysAhead = 0): string {
     const now = new Date();
+    now.setDate(now.getDate() + daysAhead);
     const month = String(now.getMonth() + 1).padStart(2, '0');
     const day = String(now.getDate()).padStart(2, '0');
 
     return `${now.getFullYear()}-${month}-${day}`;
 }
 
-export function formatDueDate(date: string): string {
+function toDate(date: string): Date {
     const [year, month, day] = date.split('-').map(Number);
 
-    return new Date(year, month - 1, day).toLocaleDateString('es-ES', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-    });
+    return new Date(year, month - 1, day);
+}
+
+export function formatDueDate(date: string): string {
+    return toDate(date).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+/** '12 dic'; the year only shows when it is not this one. */
+export function formatShortDueDate(date: string): string {
+    const day = toDate(date);
+    const thisYear = day.getFullYear() === new Date().getFullYear();
+
+    return day.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: thisYear ? undefined : 'numeric' });
+}
+
+export function formatLongDueDate(date: string): string {
+    return toDate(date).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 export default function DueDate({ card }: { card: Card }) {
