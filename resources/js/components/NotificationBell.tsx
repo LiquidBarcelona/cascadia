@@ -100,6 +100,8 @@ function describe({ type, data }: AppNotification): string {
             return `${data.actor} ha movido «${data.card}» a ${data.column} en ${data.board}`;
         case 'card_commented':
             return `${data.actor} ha comentado en «${data.card}» de ${data.board}`;
+        case 'card_due_soon':
+            return `«${data.card}» de ${data.board} vence pronto`;
     }
 }
 

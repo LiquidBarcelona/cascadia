@@ -14,6 +14,9 @@ pub struct Card {
     pub position: i32,
     pub due_at: Option<Timestamp>,
     pub archived_at: Option<Timestamp>,
+    /// The due date whose "due soon" notice was already sent, so each due date is announced once.
+    #[serde(skip)]
+    pub due_soon_notified_for: Option<Timestamp>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 
@@ -48,9 +51,16 @@ impl Card {
         self.comments().order_by(Comment::created_at).order_by(Comment::id)
     }
 
-    /// Everyone who should hear about a change to the card: its assignees, its followers and its
-    /// board's followers who can still see the board, once each, minus the person who made the change.
+    /// Everyone who should hear about a change to the card, minus the person who made it.
     pub async fn watchers(&self, board: &Board, actor: &User) -> laravel::Result<Vec<User>> {
+        let mut watchers = self.all_watchers(board).await?;
+        watchers.retain(|watcher| watcher.id != actor.id);
+
+        Ok(watchers)
+    }
+
+    /// The card's assignees, its followers and its board's followers who can still see the board, once each.
+    pub async fn all_watchers(&self, board: &Board) -> laravel::Result<Vec<User>> {
         let mut ids: Vec<u64> = Vec::new();
         for users in [
             self.assignees().get().await?,
@@ -60,11 +70,7 @@ impl Card {
             ids.extend(users.iter().map(|user| user.id));
         }
 
-        board
-            .mentionable_members()
-            .filter(User::id.is_in(&ids) & User::id.ne(actor.id))
-            .get()
-            .await
+        board.mentionable_members().filter(User::id.is_in(&ids)).get().await
     }
 
     pub fn ordered_checklist_items(&self) -> Builder<ChecklistItem> {

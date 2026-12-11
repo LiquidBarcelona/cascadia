@@ -32,6 +32,7 @@ pub enum NotificationType {
     CommentMention,
     CardMoved,
     CardCommented,
+    CardDueSoon,
 }
 
 impl Notification {
