@@ -250,3 +250,22 @@ async fn column(board: &Board) -> laravel::Result<Column> {
 async fn card(column: &Column) -> laravel::Result<Card> {
     create!(Card::factory() { column: column }).await
 }
+
+#[laravel::test]
+async fn each_column_carries_its_total_of_active_cards_while_filtering(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let todo = column(&board).await?;
+    create!(Card::factory() { column: &todo, title: "Revisar facturas" }).await?;
+    create!(Card::factory() { column: &todo, title: "Otra cosa" }).await?;
+    create!(Card::factory() { column: &todo, title: "Facturas viejas", archived_at: laravel::now() }).await?;
+    let viewer = board_user(&board, BoardRole::Observer).await?;
+
+    app.get(format!("/boards/{}?q=facturas", board.id))
+        .acting_as(&viewer)
+        .await
+        .assert_inertia()
+        .has_count("cards", 1)
+        .equals("columns.0.cards_count", 2);
+
+    Ok(())
+}

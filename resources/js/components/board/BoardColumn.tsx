@@ -1,6 +1,9 @@
+import { Maximize2 } from 'lucide-react';
+import { useState } from 'react';
+
 import type { Card, Column, Label } from '../../types';
 import CardList from './CardList';
-import ColumnSettings from './ColumnSettings';
+import ColumnHeader, { CardCount } from './ColumnHeader';
 import NewCardForm from './NewCardForm';
 import type { CardDrag } from './useCardDrag';
 
@@ -11,7 +14,10 @@ interface BoardColumnProps {
     cards: Card[];
     labels: Label[];
     query: string;
+    filtering: boolean;
     drag: CardDrag | null;
+    collapsed: boolean;
+    onToggleCollapsed: () => void;
     canConfigure: boolean;
     canManageCards: boolean;
 }
@@ -23,26 +29,67 @@ export default function BoardColumn({
     cards,
     labels,
     query,
+    filtering,
     drag,
+    collapsed,
+    onToggleCollapsed,
     canConfigure,
     canManageCards,
 }: BoardColumnProps) {
+    const [composing, setComposing] = useState(false);
+    // While filtering the cards prop holds only the matches; the column's own count holds them all.
+    const total = column.cards_count ?? cards.length;
+
+    if (collapsed) {
+        return (
+            <li className="relative flex max-h-full shrink-0 snap-start">
+                <h2 className="flex">
+                    <button
+                        type="button"
+                        onClick={onToggleCollapsed}
+                        aria-label={`Expandir la columna ${column.name}`}
+                        title="Expandir columna"
+                        className="flex w-10 cursor-pointer flex-col items-center gap-2 rounded-lg border border-border
+                            bg-surface-sunken py-2 text-text transition-colors hover:bg-surface-hover"
+                    >
+                        <Maximize2 aria-hidden="true" className="size-3.5 shrink-0 text-text-subtle" />
+                        <CardCount visible={cards.length} total={total} filtering={filtering} />
+                        <span className="min-h-0 truncate text-sm font-semibold [writing-mode:vertical-rl]">
+                            {column.name}
+                        </span>
+                    </button>
+                </h2>
+            </li>
+        );
+    }
+
     return (
         <li
             // `relative` holds the sr-only labels inside the scroller: loose, they widen the page.
             className="relative flex max-h-full w-72 shrink-0 snap-start flex-col rounded-lg border border-border
                 bg-surface-sunken p-2"
         >
-            {canConfigure ? (
-                <ColumnSettings column={column} index={index} isLast={isLast} count={cards.length} />
-            ) : (
-                <div className="flex items-center gap-1.5 px-1 py-0.5">
-                    <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{column.name}</h2>
-                    <span className="text-xs tabular-nums text-text-subtle">{cards.length}</span>
-                </div>
-            )}
+            <ColumnHeader
+                column={column}
+                index={index}
+                isLast={isLast}
+                visible={cards.length}
+                total={total}
+                filtering={filtering}
+                canConfigure={canConfigure}
+                canManageCards={canManageCards}
+                onAddCard={() => setComposing(true)}
+                onCollapse={onToggleCollapsed}
+            />
             <CardList column={column} cards={cards} labels={labels} query={query} drag={drag} />
-            {canManageCards && <NewCardForm column={column} />}
+            {canManageCards && (
+                <NewCardForm
+                    column={column}
+                    open={composing}
+                    onOpen={() => setComposing(true)}
+                    onClose={() => setComposing(false)}
+                />
+            )}
         </li>
     );
 }
