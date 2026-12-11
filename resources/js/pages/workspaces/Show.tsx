@@ -5,6 +5,10 @@ import type { Board, Workspace } from '../../types';
 
 const visibilityLabels = { private: 'Privado', workspace: 'Del espacio' };
 
+interface FavouritableBoard extends Board {
+    favourite: boolean;
+}
+
 interface ArchivedBoard extends Board {
     can_restore: boolean;
     can_delete: boolean;
@@ -16,7 +20,7 @@ export default function Show({
     archived_boards,
 }: {
     workspace: Workspace;
-    boards: Board[];
+    boards: FavouritableBoard[];
     archived_boards: ArchivedBoard[];
 }) {
     return (
@@ -51,13 +55,26 @@ export default function Show({
             ) : (
                 <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {boards.map((board) => (
-                        <li key={board.id}>
+                        <li key={board.id} className="relative">
                             <Link
                                 href={`/boards/${board.id}`}
-                                className="block h-full rounded-lg border border-zinc-200 bg-white p-4 hover:border-zinc-400"
+                                className="block h-full rounded-lg border border-zinc-200 bg-white p-4 pr-12 hover:border-zinc-400"
                             >
                                 <h3 className="font-medium">{board.name}</h3>
                                 <p className="mt-3 text-sm text-zinc-600">{visibilityLabels[board.visibility]}</p>
+                            </Link>
+                            <Link
+                                href={`/boards/${board.id}/favourite`}
+                                method={board.favourite ? 'delete' : 'post'}
+                                as="button"
+                                preserveScroll
+                                aria-pressed={board.favourite}
+                                aria-label={`Favorito: ${board.name}`}
+                                className={`absolute right-3 top-3 rounded p-1 text-xl leading-none ${
+                                    board.favourite ? 'text-amber-500' : 'text-zinc-400 hover:text-zinc-700'
+                                }`}
+                            >
+                                {board.favourite ? '★' : '☆'}
                             </Link>
                         </li>
                     ))}

@@ -2,6 +2,7 @@ pub mod activities;
 pub mod archives;
 pub mod cards;
 pub mod columns;
+pub mod favourites;
 pub mod follows;
 pub mod labels;
 pub mod members;

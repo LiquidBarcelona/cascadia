@@ -23,6 +23,8 @@ pub struct Board {
     pub members: BelongsToMany<User, BoardMembership>,
     #[belongs_to_many(table = "board_followers")]
     pub followers: BelongsToMany<User>,
+    #[belongs_to_many(table = "board_favourites")]
+    pub favourited_by: BelongsToMany<User>,
     #[has_many]
     pub columns: HasMany<Column>,
     #[has_many]

@@ -34,6 +34,8 @@ pub fn routes(route: &mut Router) {
         route.delete("/boards/{board}", workspaces::boards::destroy);
         route.post("/boards/{board}/follow", workspaces::boards::follows::store);
         route.delete("/boards/{board}/follow", workspaces::boards::follows::destroy);
+        route.post("/boards/{board}/favourite", workspaces::boards::favourites::store);
+        route.delete("/boards/{board}/favourite", workspaces::boards::favourites::destroy);
         route.post("/boards/{board}/archive", workspaces::boards::archives::store);
         route.delete("/boards/{board}/archive", workspaces::boards::archives::destroy);
         route.post("/boards/{board}/members", workspaces::boards::members::store);
