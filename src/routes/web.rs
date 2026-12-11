@@ -31,6 +31,7 @@ pub fn routes(route: &mut Router) {
         route.get("/boards/{board}/edit", workspaces::boards::edit);
         route.get("/boards/{board}/activity", workspaces::boards::activities::index);
         route.put("/boards/{board}", workspaces::boards::update);
+        route.put("/boards/{board}/name", workspaces::boards::names::update);
         route.delete("/boards/{board}", workspaces::boards::destroy);
         route.post("/boards/{board}/follow", workspaces::boards::follows::store);
         route.delete("/boards/{board}/follow", workspaces::boards::follows::destroy);

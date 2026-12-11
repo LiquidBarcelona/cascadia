@@ -1,13 +1,14 @@
 import { echoIsConfigured } from '@laravel/echo-react';
+import { useState } from 'react';
 
-import ArchivedCards from '../../components/board/ArchivedCards';
-import ArchivedColumns from '../../components/board/ArchivedColumns';
+import ArchivedDialog from '../../components/board/ArchivedDialog';
 import BoardColumn from '../../components/board/BoardColumn';
 import BoardFilters, { filterQuery, isFiltering } from '../../components/board/BoardFilters';
 import BoardHeader from '../../components/board/BoardHeader';
 import BoardUpdates from '../../components/board/BoardUpdates';
 import NewColumnForm from '../../components/board/NewColumnForm';
 import useCardDrag from '../../components/board/useCardDrag';
+import useStripScroll from '../../components/board/useStripScroll';
 import CardPanel from '../../components/card/CardPanel';
 import AppLayout from '../../layouts/AppLayout';
 import type { Activity, Board, Card, CardFilters, Column, Comment, Label, User, Workspace } from '../../types';
@@ -26,6 +27,8 @@ interface Props {
     card: Card | null;
     following_board: boolean;
     following_card: boolean;
+    favourite: boolean;
+    members: User[];
     activities: Activity[];
     comments: Comment[];
     mentionable: User[];
@@ -48,6 +51,8 @@ export default function Show({
     card,
     following_board,
     following_card,
+    favourite,
+    members,
     activities,
     comments,
     mentionable,
@@ -58,16 +63,24 @@ export default function Show({
     const drag = useCardDrag(cards);
     const filtering = isFiltering(filters);
     const query = filterQuery(filters);
+    const strip = useStripScroll<HTMLOListElement>();
+    const [archivedOpen, setArchivedOpen] = useState(false);
+    // Archived columns only reach admins; the server already leaves them out for everyone else.
+    const archivedCount = archived_cards.length + archived_columns.length;
 
     return (
-        <AppLayout>
+        <AppLayout variant="full">
             {echoIsConfigured() && <BoardUpdates board={board} query={query} />}
             <BoardHeader
                 board={board}
                 workspace={workspace}
+                members={members}
+                favourite={favourite}
                 following={following_board}
                 canArchive={can_archive}
                 canConfigure={can_configure}
+                archivedCount={archivedCount}
+                onOpenArchived={() => setArchivedOpen(true)}
             />
 
             {columns.length === 0 && !can_configure && (
@@ -87,7 +100,12 @@ export default function Show({
                 <p className="mt-2 text-xs text-text-subtle">Quita los filtros para mover tarjetas arrastrándolas.</p>
             )}
 
-            <ol className="mt-4 flex snap-x items-start gap-3 overflow-x-auto pb-4" aria-label="Columnas">
+            <ol
+                ref={strip}
+                className="-mx-3 mt-3 flex min-h-0 flex-1 snap-x items-start gap-3 overflow-x-auto scroll-px-3 px-3 pb-3
+                    sm:-mx-4 sm:snap-none sm:px-4"
+                aria-label="Columnas"
+            >
                 {columns.map((column, index) => (
                     <BoardColumn
                         key={column.id}
@@ -109,11 +127,14 @@ export default function Show({
                 )}
             </ol>
 
-            {archived_cards.length > 0 && (
-                <ArchivedCards cards={archived_cards} canRestore={can_manage_cards} canDelete={can_delete_cards} />
-            )}
-
-            {can_configure && archived_columns.length > 0 && <ArchivedColumns columns={archived_columns} />}
+            <ArchivedDialog
+                open={archivedOpen}
+                onClose={() => setArchivedOpen(false)}
+                cards={archived_cards}
+                columns={archived_columns}
+                canRestoreCards={can_manage_cards}
+                canDeleteCards={can_delete_cards}
+            />
 
             {card && (
                 <CardPanel

@@ -20,7 +20,7 @@ export default function CardList({ column, cards, labels, query, drag }: CardLis
 
     return (
         <ol
-            className={`mt-2 flex min-h-8 flex-col gap-1.5 rounded-md transition-colors ${target !== null && others.length === 0 ? 'bg-accent-soft' : ''}`}
+            className={`mt-2 flex min-h-8 flex-col gap-1.5 overflow-y-auto rounded-md p-0.5 transition-colors ${target !== null && others.length === 0 ? 'bg-accent-soft' : ''}`}
             aria-label="Tarjetas"
             onDragOver={(event) => {
                 if (!drag?.dragged) {

@@ -10,14 +10,41 @@ import { Toasts } from '../components/ui/Toast';
 import Avatar from '../components/ui/Avatar';
 import type { SharedProps, User } from '../types';
 
-export default function AppLayout({ children }: { children: ReactNode }) {
+/**
+ * `contained` centres the page in a readable column; `full` hands the page the
+ * whole viewport below the header and never scrolls it, so the page scrolls its
+ * own regions (the board's column strip and columns).
+ */
+export type LayoutVariant = 'contained' | 'full';
+
+const frames: Record<LayoutVariant, { root: string; bar: string; main: string }> = {
+    contained: {
+        root: 'min-h-screen',
+        bar: 'mx-auto max-w-6xl',
+        main: 'mx-auto max-w-6xl px-3 py-6 sm:px-6 sm:py-8',
+    },
+    full: {
+        root: 'flex h-dvh flex-col overflow-hidden',
+        bar: '',
+        main: 'flex min-h-0 flex-1 flex-col px-3 pt-3 sm:px-4',
+    },
+};
+
+export default function AppLayout({
+    children,
+    variant = 'contained',
+}: {
+    children: ReactNode;
+    variant?: LayoutVariant;
+}) {
     const { url, props } = usePage<SharedProps>();
     const { name, auth, notifications } = props;
+    const frame = frames[variant];
 
     return (
-        <div className="min-h-screen bg-surface text-text">
-            <header className="sticky top-0 z-30 border-b border-border bg-surface-raised/90 backdrop-blur-sm">
-                <div className="mx-auto flex h-12 max-w-6xl items-center gap-2 px-3 sm:px-6">
+        <div className={`bg-surface text-text ${frame.root}`}>
+            <header className="sticky top-0 z-30 shrink-0 border-b border-border bg-surface-raised/90 backdrop-blur-sm">
+                <div className={`flex h-12 items-center gap-2 px-3 sm:px-6 ${frame.bar}`}>
                     <Link
                         href="/"
                         className="flex items-center gap-2 rounded-md px-1.5 py-1 text-sm font-semibold
@@ -51,7 +78,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 </div>
             </header>
 
-            <main className="mx-auto max-w-6xl px-3 py-6 sm:px-6 sm:py-8">{children}</main>
+            <main className={frame.main}>{children}</main>
 
             <Toasts />
         </div>
