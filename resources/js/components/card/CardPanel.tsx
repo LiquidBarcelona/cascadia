@@ -67,7 +67,11 @@ export default function CardPanel({
                             {card.title}
                         </h2>
                         {canEdit && (
-                            <span className="min-w-0 flex-1 truncate text-sm font-medium text-text-muted">
+                            // The `h2` above already carries the title: this one only repeats it on screen.
+                            <span
+                                aria-hidden="true"
+                                className="min-w-0 flex-1 truncate text-sm font-medium text-text-muted"
+                            >
                                 {card.title}
                             </span>
                         )}

@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 
 import TextField from '../../../components/TextField';
 import Button from '../../../components/ui/Button';
+import RadioCard from '../../../components/ui/RadioCard';
 import { errorClasses, inputClasses, labelClasses } from '../../../components/ui/form';
 import AppLayout from '../../../layouts/AppLayout';
 import type { Board, Workspace } from '../../../types';
@@ -39,13 +40,15 @@ export default function Create({ workspace, boards }: { workspace: Workspace; bo
 
                             <fieldset className="flex flex-col gap-2">
                                 <legend className={labelClasses}>Visibilidad</legend>
-                                <VisibilityOption
+                                <RadioCard
+                                    name="visibility"
                                     value="workspace"
                                     defaultChecked
                                     title="Del espacio"
                                     description={`Lo ven todos los miembros de ${workspace.name}.`}
                                 />
-                                <VisibilityOption
+                                <RadioCard
+                                    name="visibility"
                                     value="private"
                                     title="Privado"
                                     description="Solo lo ven los miembros del tablero."
@@ -96,33 +99,5 @@ export default function Create({ workspace, boards }: { workspace: Workspace; bo
                 </Form>
             </div>
         </AppLayout>
-    );
-}
-
-interface VisibilityOptionProps {
-    value: Board['visibility'];
-    defaultChecked?: boolean;
-    title: string;
-    description: string;
-}
-
-function VisibilityOption({ value, defaultChecked, title, description }: VisibilityOptionProps) {
-    return (
-        <label
-            className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border bg-surface-raised
-                p-2.5 transition-colors hover:border-border-strong has-checked:border-accent has-checked:bg-accent-soft"
-        >
-            <input
-                type="radio"
-                name="visibility"
-                value={value}
-                defaultChecked={defaultChecked}
-                className="mt-0.5 size-3.5 accent-accent"
-            />
-            <span>
-                <span className="block text-sm font-medium">{title}</span>
-                <span className="block text-xs text-text-muted">{description}</span>
-            </span>
-        </label>
     );
 }

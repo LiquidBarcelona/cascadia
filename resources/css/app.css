@@ -130,6 +130,17 @@
     --color-success-border: var(--success-border);
     --color-success-text: var(--success-text);
 
+    /*
+     * Tailwind bakes a shadow's value into the utility instead of referencing
+     * the theme variable, so these have to be mapped here: without them
+     * `shadow-md` keeps Tailwind's own grey default and reassigning
+     * `--shadow-md` on `:root` changes nothing.
+     */
+    --shadow-xs: var(--shadow-xs);
+    --shadow-sm: var(--shadow-sm);
+    --shadow-md: var(--shadow-md);
+    --shadow-lg: var(--shadow-lg);
+
     --ease-out-soft: var(--motion-ease);
 
     --default-transition-duration: var(--motion-fast);

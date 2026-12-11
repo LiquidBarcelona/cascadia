@@ -4,6 +4,7 @@ import { Paperclip, Trash2, Upload } from 'lucide-react';
 import type { Attachment, Card } from '../../types';
 import Button from '../ui/Button';
 import { iconButtonClasses } from '../ui/IconButton';
+import Tooltip from '../ui/Tooltip';
 import { errorClasses } from '../ui/form';
 
 const ACCEPTED_FILES = [
@@ -62,17 +63,19 @@ function AttachmentRow({ attachment, canEdit }: { attachment: Attachment; canEdi
             </a>
             <span className="shrink-0 text-xs text-text-subtle">{formatSize(attachment.size)}</span>
             {canEdit && (
-                <Link
-                    href={`/attachments/${attachment.id}`}
-                    method="delete"
-                    as="button"
-                    preserveScroll
-                    onBefore={() => confirm(`¿Eliminar el adjunto «${attachment.name}»? No se puede deshacer.`)}
-                    aria-label={`Eliminar el adjunto ${attachment.name}`}
-                    className={iconButtonClasses({ variant: 'danger', size: 'sm', className: 'ml-auto' })}
-                >
-                    <Trash2 aria-hidden="true" className="size-3.5" />
-                </Link>
+                <Tooltip label={`Eliminar el adjunto ${attachment.name}`} align="end" className="ml-auto">
+                    <Link
+                        href={`/attachments/${attachment.id}`}
+                        method="delete"
+                        as="button"
+                        preserveScroll
+                        onBefore={() => confirm(`¿Eliminar el adjunto «${attachment.name}»? No se puede deshacer.`)}
+                        aria-label={`Eliminar el adjunto ${attachment.name}`}
+                        className={iconButtonClasses({ variant: 'danger', size: 'sm' })}
+                    >
+                        <Trash2 aria-hidden="true" className="size-3.5" />
+                    </Link>
+                </Tooltip>
             )}
         </li>
     );

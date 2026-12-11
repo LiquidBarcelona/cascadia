@@ -5,6 +5,7 @@ import type { Card, User } from '../../types';
 import Avatar from '../ui/Avatar';
 import Button from '../ui/Button';
 import { iconButtonClasses } from '../ui/IconButton';
+import Tooltip from '../ui/Tooltip';
 import { compactInputClasses, errorClasses } from '../ui/form';
 
 export default function CardAssigneesEditor({
@@ -41,16 +42,18 @@ export default function CardAssigneesEditor({
                             <Avatar user={assignee} size="xs" description="" />
                             {assignee.name}
                             {canEdit && (
-                                <Link
-                                    href={`/cards/${card.id}/assignees/${assignee.id}`}
-                                    method="delete"
-                                    as="button"
-                                    preserveScroll
-                                    aria-label={`Quitar a ${assignee.name}`}
-                                    className={iconButtonClasses({ variant: 'danger', size: 'sm' })}
-                                >
-                                    <X aria-hidden="true" className="size-3.5" />
-                                </Link>
+                                <Tooltip label={`Quitar a ${assignee.name}`}>
+                                    <Link
+                                        href={`/cards/${card.id}/assignees/${assignee.id}`}
+                                        method="delete"
+                                        as="button"
+                                        preserveScroll
+                                        aria-label={`Quitar a ${assignee.name}`}
+                                        className={iconButtonClasses({ variant: 'danger', size: 'sm' })}
+                                    >
+                                        <X aria-hidden="true" className="size-3.5" />
+                                    </Link>
+                                </Tooltip>
                             )}
                         </li>
                     ))}

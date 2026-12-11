@@ -5,6 +5,7 @@ import type { Card, Label } from '../../types';
 import LabelBadge from '../LabelBadge';
 import Button from '../ui/Button';
 import { iconButtonClasses } from '../ui/IconButton';
+import Tooltip from '../ui/Tooltip';
 import { compactInputClasses, errorClasses } from '../ui/form';
 import CardLabels, { labelsOf } from './CardLabels';
 
@@ -30,16 +31,18 @@ export default function CardLabelsEditor({ card, labels, canEdit }: { card: Card
                     {onCard.map((label) => (
                         <li key={label.id} className="flex items-center gap-0.5">
                             <LabelBadge label={label} />
-                            <Link
-                                href={`/cards/${card.id}/labels/${label.id}`}
-                                method="delete"
-                                as="button"
-                                preserveScroll
-                                aria-label={`Quitar la etiqueta ${label.name}`}
-                                className={iconButtonClasses({ variant: 'danger', size: 'sm' })}
-                            >
-                                <X aria-hidden="true" className="size-3.5" />
-                            </Link>
+                            <Tooltip label={`Quitar la etiqueta ${label.name}`}>
+                                <Link
+                                    href={`/cards/${card.id}/labels/${label.id}`}
+                                    method="delete"
+                                    as="button"
+                                    preserveScroll
+                                    aria-label={`Quitar la etiqueta ${label.name}`}
+                                    className={iconButtonClasses({ variant: 'danger', size: 'sm' })}
+                                >
+                                    <X aria-hidden="true" className="size-3.5" />
+                                </Link>
+                            </Tooltip>
                         </li>
                     ))}
                 </ul>

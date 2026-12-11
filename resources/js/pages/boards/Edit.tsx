@@ -4,6 +4,7 @@ import { ArrowLeft, Plus, Trash2, UserMinus } from 'lucide-react';
 import LabelBadge, { labelColours } from '../../components/LabelBadge';
 import Avatar from '../../components/ui/Avatar';
 import Button, { buttonClasses } from '../../components/ui/Button';
+import RadioCard from '../../components/ui/RadioCard';
 import { compactInputClasses, errorClasses, inputClasses, labelClasses } from '../../components/ui/form';
 import AppLayout from '../../layouts/AppLayout';
 import type { Board, BoardMember, BoardRole, Label, SharedProps, User, Workspace } from '../../types';
@@ -47,16 +48,18 @@ export default function Edit({ board, workspace, members, candidates, labels }: 
                 {({ processing, submit }) => (
                     <fieldset disabled={processing} className="flex flex-col gap-2">
                         <legend className="sr-only">Quién puede ver el tablero</legend>
-                        <VisibilityOption
+                        <RadioCard
+                            name="visibility"
                             value="private"
-                            current={board.visibility}
+                            defaultChecked={board.visibility === 'private'}
                             onChange={() => submit()}
                             title="Privado"
                             description="Solo las personas añadidas al tablero."
                         />
-                        <VisibilityOption
+                        <RadioCard
+                            name="visibility"
                             value="workspace"
-                            current={board.visibility}
+                            defaultChecked={board.visibility === 'workspace'}
                             onChange={() => submit()}
                             title="Del espacio"
                             description={`Todo ${workspace.name}. Quien no esté en el tablero puede verlo y comentar como observador.`}
@@ -186,36 +189,6 @@ export default function Edit({ board, workspace, members, candidates, labels }: 
                 )}
             </Form>
         </AppLayout>
-    );
-}
-
-interface VisibilityOptionProps {
-    value: Board['visibility'];
-    current: Board['visibility'];
-    onChange: () => void;
-    title: string;
-    description: string;
-}
-
-function VisibilityOption({ value, current, onChange, title, description }: VisibilityOptionProps) {
-    return (
-        <label
-            className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border bg-surface-raised p-2.5
-                transition-colors hover:border-border-strong has-checked:border-accent has-checked:bg-accent-soft"
-        >
-            <input
-                type="radio"
-                name="visibility"
-                value={value}
-                defaultChecked={value === current}
-                onChange={onChange}
-                className="mt-0.5 size-3.5 accent-accent"
-            />
-            <span>
-                <span className="block text-sm font-medium">{title}</span>
-                <span className="block text-xs text-text-muted">{description}</span>
-            </span>
-        </label>
     );
 }
 

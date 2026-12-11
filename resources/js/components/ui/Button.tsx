@@ -50,7 +50,8 @@ export default function Button({ variant, size, className, loading = false, chil
             aria-busy={loading || undefined}
             className={buttonClasses({ variant, size, className })}
         >
-            {loading && <Spinner label="Enviando…" />}
+            {/* No spinner label: `aria-busy` says it, and the button already has its own name. */}
+            {loading && <Spinner />}
             {children}
         </button>
     );

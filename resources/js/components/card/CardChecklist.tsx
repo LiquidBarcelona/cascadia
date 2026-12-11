@@ -5,6 +5,7 @@ import { useState } from 'react';
 import type { Card, ChecklistItem } from '../../types';
 import Button from '../ui/Button';
 import IconButton, { iconButtonClasses } from '../ui/IconButton';
+import Tooltip from '../ui/Tooltip';
 import { compactInputClasses, errorClasses } from '../ui/form';
 
 export default function CardChecklist({ card, canEdit }: { card: Card; canEdit: boolean }) {
@@ -152,16 +153,18 @@ function ChecklistRow({ item, index, isLast, canEdit }: ChecklistRowProps) {
                     <IconButton label={`Editar: ${item.text}`} size="sm" align="end" onClick={() => setEditing(true)}>
                         <Pencil aria-hidden="true" className="size-3.5" />
                     </IconButton>
-                    <Link
-                        href={`/checklist-items/${item.id}`}
-                        method="delete"
-                        as="button"
-                        preserveScroll
-                        aria-label={`Eliminar: ${item.text}`}
-                        className={iconButtonClasses({ variant: 'danger', size: 'sm' })}
-                    >
-                        <X aria-hidden="true" className="size-3.5" />
-                    </Link>
+                    <Tooltip label={`Eliminar: ${item.text}`} align="end">
+                        <Link
+                            href={`/checklist-items/${item.id}`}
+                            method="delete"
+                            as="button"
+                            preserveScroll
+                            aria-label={`Eliminar: ${item.text}`}
+                            className={iconButtonClasses({ variant: 'danger', size: 'sm' })}
+                        >
+                            <X aria-hidden="true" className="size-3.5" />
+                        </Link>
+                    </Tooltip>
                 </span>
             )}
         </li>
@@ -178,18 +181,20 @@ interface ChecklistMoveButtonProps {
 
 function ChecklistMoveButton({ item, position, disabled, label, children }: ChecklistMoveButtonProps) {
     return (
-        <Link
-            href={`/checklist-items/${item.id}/position`}
-            method="put"
-            data={{ position }}
-            as="button"
-            preserveScroll
-            disabled={disabled}
-            aria-label={`${label}: ${item.text}`}
-            className={iconButtonClasses({ size: 'sm' })}
-        >
-            {children}
-        </Link>
+        <Tooltip label={`${label}: ${item.text}`} align="end">
+            <Link
+                href={`/checklist-items/${item.id}/position`}
+                method="put"
+                data={{ position }}
+                as="button"
+                preserveScroll
+                disabled={disabled}
+                aria-label={`${label}: ${item.text}`}
+                className={iconButtonClasses({ size: 'sm' })}
+            >
+                {children}
+            </Link>
+        </Tooltip>
     );
 }
 
