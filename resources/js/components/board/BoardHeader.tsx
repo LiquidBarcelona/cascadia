@@ -9,12 +9,12 @@ import {
     MoreHorizontal,
     Pencil,
     Settings,
-    Star,
     Users,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 
 import type { Board, User, Workspace } from '../../types';
+import FavouriteButton from '../FavouriteButton';
 import FollowButton from '../FollowButton';
 import { AvatarStack } from '../ui/Avatar';
 import Badge from '../ui/Badge';
@@ -64,7 +64,7 @@ export default function BoardHeader({
 
                 <BoardName board={board} canRename={canConfigure} />
 
-                {!board.archived_at && <FavouriteToggle board={board} favourite={favourite} />}
+                {!board.archived_at && <FavouriteButton board={board} favourite={favourite} />}
 
                 <Badge>
                     {board.visibility === 'private' ? (
@@ -261,30 +261,6 @@ function BoardName({ board, canRename }: { board: Board; canRename: boolean }) {
                 </>
             )}
         </Form>
-    );
-}
-
-function FavouriteToggle({ board, favourite }: { board: Board; favourite: boolean }) {
-    const label = favourite ? 'Quitar de favoritos' : 'Marcar como favorito';
-
-    return (
-        <Tooltip label={label}>
-            <Link
-                href={`/boards/${board.id}/favourite`}
-                method={favourite ? 'delete' : 'post'}
-                as="button"
-                preserveScroll
-                aria-pressed={favourite}
-                aria-label="Favorito"
-                className={iconButtonClasses({ size: 'sm' })}
-            >
-                <Star
-                    aria-hidden="true"
-                    className={`size-4 ${favourite ? 'text-favourite' : ''}`}
-                    fill={favourite ? 'currentColor' : 'none'}
-                />
-            </Link>
-        </Tooltip>
     );
 }
 

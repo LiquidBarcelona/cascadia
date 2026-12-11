@@ -1,9 +1,8 @@
 import { Link } from '@inertiajs/react';
-import { ArchiveRestore, ArrowLeft, ChevronRight, Lock, Plus, Star, Trash2, Users } from 'lucide-react';
+import { ArchiveRestore, ArrowLeft, ChevronRight, Lock, Plus, Trash2, Users } from 'lucide-react';
 
+import FavouriteButton from '../../components/FavouriteButton';
 import { buttonClasses } from '../../components/ui/Button';
-import { iconButtonClasses } from '../../components/ui/IconButton';
-import Tooltip from '../../components/ui/Tooltip';
 import AppLayout from '../../layouts/AppLayout';
 import type { Board, Workspace } from '../../types';
 
@@ -78,23 +77,11 @@ export default function Show({
                                 </p>
                             </Link>
                             <span className="absolute top-2.5 right-2.5">
-                                <Tooltip label={board.favourite ? 'Quitar de favoritos' : 'Marcar como favorito'}>
-                                    <Link
-                                        href={`/boards/${board.id}/favourite`}
-                                        method={board.favourite ? 'delete' : 'post'}
-                                        as="button"
-                                        preserveScroll
-                                        aria-pressed={board.favourite}
-                                        aria-label={`Favorito: ${board.name}`}
-                                        className={iconButtonClasses({ size: 'sm' })}
-                                    >
-                                        <Star
-                                            aria-hidden="true"
-                                            className={`size-4 ${board.favourite ? 'text-favourite' : ''}`}
-                                            fill={board.favourite ? 'currentColor' : 'none'}
-                                        />
-                                    </Link>
-                                </Tooltip>
+                                <FavouriteButton
+                                    board={board}
+                                    favourite={board.favourite}
+                                    label={`Favorito: ${board.name}`}
+                                />
                             </span>
                         </li>
                     ))}
