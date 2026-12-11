@@ -1,6 +1,14 @@
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
+import { useEcho } from '@laravel/echo-react';
 
 import type { AppNotification, NotificationSummary } from '../types';
+
+// Refreshes the bell when a notice arrives on the user's own channel.
+export function NotificationUpdates({ userId }: { userId: number }) {
+    useEcho(`users.${userId}`, 'NotificationReceived', () => router.reload({ only: ['notifications'] }));
+
+    return null;
+}
 
 export default function NotificationBell({ notifications }: { notifications: NotificationSummary }) {
     const { unread_count, recent } = notifications;

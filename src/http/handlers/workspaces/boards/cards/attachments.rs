@@ -6,6 +6,7 @@ use laravel::storage::{self, FileResponse};
 use laravel::validation::{Field, RuleError, ValidationRule};
 use serde_json::json;
 
+use crate::events;
 use crate::http::handlers::workspaces::boards::cards;
 use crate::models::{Activity, ActivityType, Attachment, BoardPolicy, Card, User};
 
@@ -52,6 +53,7 @@ pub async fn store(
         let data = json!({ "attachment": file.client_name() });
         Activity::on_card(&user, board.id, &card, ActivityType::AttachmentAdded, data).await?;
     }
+    events::card_updated(&board, &card).await?;
 
     Ok(redirect!(cards::show, &card))
 }
@@ -75,6 +77,7 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, attachment: Attac
     attachment.clone().delete().await?;
     Attachment::delete_files(&[attachment]).await?;
     Activity::on_card(&user, board.id, &card, ActivityType::AttachmentRemoved, data).await?;
+    events::card_updated(&board, &card).await?;
 
     Ok(redirect!(cards::show, &card))
 }

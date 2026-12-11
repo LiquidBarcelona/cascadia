@@ -608,6 +608,8 @@ function CardPanel({
 
             {canEdit ? (
                 <Form
+                    // Someone else's edit arrives over Reverb; remount so the fields show it.
+                    key={card.updated_at}
                     action={`/cards/${card.id}`}
                     method="put"
                     options={{ preserveScroll: true }}
@@ -1053,6 +1055,7 @@ function CardDueDateEditor({ card, canEdit }: { card: Card; canEdit: boolean }) 
             )}
             {canEdit && (
                 <Form
+                    key={card.updated_at}
                     action={`/cards/${card.id}/due-date`}
                     method="put"
                     options={{ preserveScroll: true }}
@@ -1337,9 +1340,15 @@ function NewChecklistItemForm({ card }: { card: Card }) {
 
 function BoardUpdates({ board, query }: { board: Board; query: string }) {
     const reload = () =>
-        router.reload({ only: ['columns', 'cards', 'archived_cards', 'card', 'activities', 'comments'] });
+        router.reload({
+            only: ['columns', 'archived_columns', 'cards', 'archived_cards', 'card', 'activities', 'comments'],
+        });
 
-    useEcho(`boards.${board.id}`, ['CardCreated', 'CardMoved', 'CardArchived', 'CardRestored'], reload);
+    useEcho(
+        `boards.${board.id}`,
+        ['CardCreated', 'CardMoved', 'CardArchived', 'CardRestored', 'CardUpdated', 'ColumnsChanged'],
+        reload,
+    );
     useEcho<{ card_id: number }>(`boards.${board.id}`, 'CardDeleted', ({ card_id }) => {
         // The open card's own URL is now a 404, so it cannot be reloaded.
         if (window.location.pathname === `/cards/${card_id}`) {

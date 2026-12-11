@@ -5,6 +5,7 @@ use laravel::db;
 use laravel::model::{create, update};
 use laravel::prelude::*;
 
+use crate::events;
 use crate::http::handlers::workspaces::boards::cards;
 use crate::models::{Board, BoardPolicy, Card, ChecklistItem, User};
 
@@ -34,6 +35,7 @@ pub async fn store(
         ..input
     })
     .await?;
+    events::card_updated(&board, &card).await?;
 
     Ok(redirect!(cards::show, &card))
 }
@@ -47,6 +49,7 @@ pub async fn update(
     user.authorize(BoardPolicy::manage_cards, &board).await?;
 
     update!(item { ..input }).await?;
+    events::card_updated(&board, &card).await?;
 
     Ok(redirect!(cards::show, &card))
 }
@@ -60,6 +63,7 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, item: ChecklistIt
         positions::renumber(card.ordered_checklist_items().get().await?).await
     })
     .await?;
+    events::card_updated(&board, &card).await?;
 
     Ok(redirect!(cards::show, &card))
 }

@@ -16,7 +16,7 @@ use laravel::prelude::*;
 use laravel::validation::invalid;
 use serde_json::json;
 
-use crate::events::{CardCreated, CardDeleted};
+use crate::events::{self, CardCreated, CardDeleted};
 use crate::http::handlers::workspaces::boards::{self, CardFilters};
 use crate::models::{Activity, ActivityType, Attachment, Board, BoardPolicy, Card, Column, User};
 
@@ -106,6 +106,7 @@ pub async fn update(
     let old_title = card.title.clone();
     let old_description = card.description.clone();
     update!(card { ..input }).await?;
+    let changed = card.title != old_title || card.description != old_description;
 
     if card.title != old_title {
         let data = json!({ "from": old_title, "to": card.title });
@@ -113,6 +114,9 @@ pub async fn update(
     }
     if card.description != old_description {
         Activity::on_card(&user, board.id, &card, ActivityType::DescriptionEdited, json!({})).await?;
+    }
+    if changed {
+        events::card_updated(&board, &card).await?;
     }
 
     Ok(redirect!(show, &card))

@@ -2,6 +2,7 @@ use laravel::prelude::*;
 use laravel::validation::invalid;
 use serde_json::json;
 
+use crate::events;
 use crate::http::handlers::workspaces::boards::cards;
 use crate::models::{Activity, ActivityType, BoardPolicy, Card, Label, User};
 
@@ -27,6 +28,7 @@ pub async fn store(
         card.labels().attach(&label).await?;
         let data = json!({ "label": label.name, "colour": label.colour });
         Activity::on_card(&user, board.id, &card, ActivityType::LabelAdded, data).await?;
+        events::card_updated(&board, &card).await?;
     }
 
     Ok(redirect!(cards::show, &card))
@@ -40,6 +42,7 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, card: Card, label
         card.labels().detach(&label).await?;
         let data = json!({ "label": label.name, "colour": label.colour });
         Activity::on_card(&user, board.id, &card, ActivityType::LabelRemoved, data).await?;
+        events::card_updated(&board, &card).await?;
     }
 
     Ok(redirect!(cards::show, &card))

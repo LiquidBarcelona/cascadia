@@ -3,6 +3,7 @@ use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde_json::json;
 
+use crate::events;
 use crate::http::handlers::workspaces::boards::{self, columns};
 use crate::models::{Activity, ActivityType, Board, BoardPolicy, Column, User};
 
@@ -17,6 +18,7 @@ pub async fn store(Authenticated(user): Authenticated<User>, mut column: Column)
         .await?;
         let data = json!({ "column": column.name });
         Activity::on_board(&user, board.id, ActivityType::ColumnArchived, data).await?;
+        events::columns_changed(&board).await?;
     }
 
     Ok(redirect!(boards::show, &board).with("status", format!("Has archivado la columna {}.", column.name)))
@@ -35,6 +37,7 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, mut column: Colum
         .await?;
         let data = json!({ "column": column.name });
         Activity::on_board(&user, board.id, ActivityType::ColumnRestored, data).await?;
+        events::columns_changed(&board).await?;
     }
 
     Ok(redirect!(boards::show, &board).with("status", format!("Has restaurado la columna {}.", column.name)))
