@@ -56,12 +56,26 @@ pub async fn store(
 pub async fn show(Authenticated(user): Authenticated<User>, workspace: Workspace) -> laravel::Result<Page> {
     user.authorize(WorkspacePolicy::view, &workspace).await?;
 
-    let boards = workspace
+    let favourite_ids: Vec<u64> = user
+        .favourite_boards()
+        .get()
+        .await?
+        .iter()
+        .map(|board| board.id)
+        .collect();
+    let mut boards: Vec<FavouritableBoard> = workspace
         .boards()
         .filter(Board::is_active() & Board::visible_to(&user))
         .order_by(Board::name)
         .get()
-        .await?;
+        .await?
+        .into_iter()
+        .map(|board| FavouritableBoard {
+            favourite: favourite_ids.contains(&board.id),
+            board,
+        })
+        .collect();
+    boards.sort_by_key(|entry| !entry.favourite);
 
     let mut archived_boards = Vec::new();
     for board in workspace
@@ -85,6 +99,13 @@ pub async fn show(Authenticated(user): Authenticated<User>, workspace: Workspace
         "workspaces/Show",
         props! { workspace, boards, archived_boards },
     ))
+}
+
+#[derive(Serialize)]
+struct FavouritableBoard {
+    #[serde(flatten)]
+    board: Board,
+    favourite: bool,
 }
 
 #[derive(Serialize)]
