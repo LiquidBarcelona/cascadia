@@ -1,6 +1,7 @@
 use laravel::model::create;
 use laravel::notification;
 use laravel::notification::Receives;
+use laravel::time::civil::Date;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -162,6 +163,36 @@ impl CardCommented {
             card_id: self.card_id,
             r#type: NotificationType::CardCommented,
             data: json!({ "actor": self.actor, "card": self.card, "board": self.board }),
+        }
+    }
+}
+
+pub struct CardDueSoon {
+    pub card_id: u64,
+    pub card: String,
+    pub board: String,
+    pub due_on: Date,
+}
+
+impl CardDueSoon {
+    pub fn new(card: &Card, board: &Board, due_on: Date) -> Self {
+        Self {
+            card_id: card.id,
+            card: card.title.clone(),
+            board: board.name.clone(),
+            due_on,
+        }
+    }
+}
+
+#[notification]
+impl CardDueSoon {
+    #[via(Database)]
+    fn database(&self, _user: &User) -> DatabaseMessage {
+        DatabaseMessage {
+            card_id: self.card_id,
+            r#type: NotificationType::CardDueSoon,
+            data: json!({ "card": self.card, "board": self.board, "due_on": self.due_on }),
         }
     }
 }
