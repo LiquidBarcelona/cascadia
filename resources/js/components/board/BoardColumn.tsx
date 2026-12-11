@@ -1,12 +1,14 @@
+import { useSortable } from '@dnd-kit/sortable';
 import { Maximize2, Plus } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import type { Card, Column, Label } from '../../types';
 import Button from '../ui/Button';
 import CardComposer, { type ComposerPlacement } from './CardComposer';
 import CardList from './CardList';
 import ColumnHeader, { CardCount } from './ColumnHeader';
-import type { CardDrag } from './useCardDrag';
+import { columnItemId, type DragData } from './dragItems';
+import useFlip from './useFlip';
 
 interface BoardColumnProps {
     column: Column;
@@ -16,7 +18,10 @@ interface BoardColumnProps {
     labels: Label[];
     query: string;
     filtering: boolean;
-    drag: CardDrag | null;
+    /** Whether cards can be dragged into and inside this column. */
+    movableCards: boolean;
+    /** Whether this member can reorder the columns themselves. */
+    movableColumn: boolean;
     collapsed: boolean;
     onToggleCollapsed: () => void;
     canConfigure: boolean;
@@ -31,7 +36,8 @@ export default function BoardColumn({
     labels,
     query,
     filtering,
-    drag,
+    movableCards,
+    movableColumn,
     collapsed,
     onToggleCollapsed,
     canConfigure,
@@ -41,10 +47,24 @@ export default function BoardColumn({
     const closeComposer = useCallback(() => setComposer(null), []);
     // While filtering the cards prop holds only the matches; the column's own count holds them all.
     const total = column.cards_count ?? cards.length;
+    // A collapsed column still takes other columns, but has no header to be dragged by.
+    const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging, isSorting } = useSortable({
+        id: columnItemId(column.id),
+        data: { type: 'column', columnId: column.id } satisfies DragData,
+        disabled: { draggable: !movableColumn || collapsed, droppable: false },
+        attributes: { roleDescription: 'columna movible' },
+    });
+    const item = useRef<HTMLLIElement | null>(null);
+    useFlip(item, isSorting && !isDragging);
+    const setItem = (node: HTMLLIElement | null) => {
+        item.current = node;
+        setNodeRef(node);
+    };
+    const ghost = isDragging ? 'opacity-40' : '';
 
     if (collapsed) {
         return (
-            <li className="relative flex max-h-full shrink-0 snap-start">
+            <li ref={setItem} className={`relative flex max-h-full shrink-0 snap-start ${ghost}`}>
                 <h2 className="flex">
                     <button
                         type="button"
@@ -67,9 +87,10 @@ export default function BoardColumn({
 
     return (
         <li
+            ref={setItem}
             // `relative` holds the sr-only labels inside the scroller: loose, they widen the page.
-            className="relative flex max-h-full w-72 shrink-0 snap-start flex-col rounded-lg border border-border
-                bg-surface-sunken p-2"
+            className={`relative flex max-h-full w-72 shrink-0 snap-start flex-col rounded-lg border border-border
+                bg-surface-sunken p-2 ${ghost}`}
         >
             <ColumnHeader
                 column={column}
@@ -82,9 +103,10 @@ export default function BoardColumn({
                 canManageCards={canManageCards}
                 onAddCard={() => setComposer('top')}
                 onCollapse={onToggleCollapsed}
+                drag={movableColumn ? { setRef: setActivatorNodeRef, attributes, listeners } : null}
             />
             {composer === 'top' && <CardComposer column={column} placement="top" onClose={closeComposer} />}
-            <CardList column={column} cards={cards} labels={labels} query={query} drag={drag} />
+            <CardList column={column} cards={cards} labels={labels} query={query} movable={movableCards} />
             {composer === 'bottom' && <CardComposer column={column} placement="bottom" onClose={closeComposer} />}
             {canManageCards && composer !== 'bottom' && (
                 <Button variant="ghost" size="sm" onClick={() => setComposer('bottom')} className="mt-1.5 self-start">

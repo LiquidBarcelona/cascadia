@@ -21,7 +21,7 @@ const LIFETIME: Record<ToastTone, number> = { success: 6000, danger: 9000 };
  * they are announced here. `position` and `column_id` come from a card or
  * column move, which has no form at all.
  */
-const ACTION_ERRORS = ['board', 'card', 'member', 'position', 'column_id'] as const;
+export const ACTION_ERRORS = ['board', 'card', 'member', 'position', 'column_id'] as const;
 
 const TOAST_EVENT = 'cascadia:toast';
 

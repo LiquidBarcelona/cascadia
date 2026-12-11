@@ -1,5 +1,5 @@
 import { Link, router } from '@inertiajs/react';
-import { AlignLeft, CalendarDays, Eye, GripVertical, ListChecks, MessageSquare, Paperclip, Pencil } from 'lucide-react';
+import { AlignLeft, CalendarDays, Eye, ListChecks, MessageSquare, Paperclip, Pencil } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import type { Card, Label } from '../../types';
@@ -18,12 +18,13 @@ interface CardTileProps {
     card: Card;
     labels: Label[];
     query: string;
-    draggable: boolean;
+    /** The grip that picks the card up, when this member may move it. */
+    handle?: ReactNode;
 }
 
 const tileClasses = 'rounded-md border border-border bg-surface-raised px-2 py-1.5 text-sm shadow-xs';
 
-export default function CardTile({ card, labels, query, draggable }: CardTileProps) {
+export default function CardTile({ card, labels, query, handle = null }: CardTileProps) {
     if (isPending(card)) {
         // Not stored yet: there is no card page to open until the server answers.
         return (
@@ -51,9 +52,9 @@ export default function CardTile({ card, labels, query, draggable }: CardTilePro
             className={`group/tile relative flex cursor-pointer items-start gap-1.5 transition-[translate,box-shadow,border-color]
                 hover:-translate-y-px hover:border-border-strong hover:shadow-md
                 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-0 has-[a:focus-visible]:outline-accent
-                ${draggable ? 'active:cursor-grabbing' : ''} ${tileClasses}`}
+                ${handle ? 'active:cursor-grabbing' : ''} ${tileClasses}`}
         >
-            {draggable && <GripVertical aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-text-subtle" />}
+            {handle}
             <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <LabelStrip card={card} labels={labels} />
                 <Link
