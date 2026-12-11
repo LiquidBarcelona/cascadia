@@ -6,6 +6,7 @@ pub mod favourites;
 pub mod follows;
 pub mod labels;
 pub mod members;
+pub mod names;
 
 use laravel::db::{self, Condition};
 use laravel::head::{self, Head};
@@ -283,6 +284,8 @@ pub async fn board_page(
         None => (Vec::new(), Vec::new()),
     };
     let following_board = board.followers().find(user.id).await?.is_some();
+    let favourite = board.favourited_by().find(user.id).await?.is_some();
+    let members = board.members().query().order_by(User::name).get().await?;
     let following_card = match &card {
         Some(card) => card.followers().find(user.id).await?.is_some(),
         None => false,
@@ -300,7 +303,7 @@ pub async fn board_page(
 
     Ok(inertia::render(
         "boards/Show",
-        props! { board, workspace, can_configure, can_archive, can_manage_cards, can_delete_cards, columns, archived_columns, cards, archived_cards, card, following_board, following_card, activities, comments, mentionable, labels, assignable, filters },
+        props! { board, workspace, can_configure, can_archive, can_manage_cards, can_delete_cards, columns, archived_columns, cards, archived_cards, card, following_board, following_card, favourite, members, activities, comments, mentionable, labels, assignable, filters },
     ))
 }
 

@@ -30,7 +30,7 @@ export default function BoardColumn({
     return (
         <li
             // `relative` holds the sr-only labels inside the scroller: loose, they widen the page.
-            className="relative flex w-72 shrink-0 snap-start flex-col rounded-lg border border-border
+            className="relative flex max-h-full w-72 shrink-0 snap-start flex-col rounded-lg border border-border
                 bg-surface-sunken p-2"
         >
             {canConfigure ? (
