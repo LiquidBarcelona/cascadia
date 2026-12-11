@@ -113,6 +113,36 @@ async fn admins_move_columns(app: Application) -> laravel::Result<()> {
 }
 
 #[laravel::test]
+async fn moving_a_column_renumbers_the_active_ones_from_zero(app: Application) -> laravel::Result<()> {
+    let (admin, board) = board_with_admin().await?;
+    let todo = column(&board, "Pendiente", 5).await?;
+    column(&board, "En curso", 9).await?;
+    let done = column(&board, "Hecho", 14).await?;
+    let old = create!(Column::factory() {
+        board: &board,
+        name: "Antigua",
+        position: 7,
+        archived_at: laravel::now(),
+    })
+    .await?;
+
+    // The board page counts positions from zero, so dropping a column on the
+    // middle slot has to leave 0, 1, 2 behind, whatever the old numbers were.
+    app.put(format!("/columns/{}/position", done.id))
+        .acting_as(&admin)
+        .form([("position", "1")])
+        .await
+        .assert_redirect_to(format!("/boards/{}", board.id));
+
+    assert_eq!(names(&board).await?, ["Pendiente", "Hecho", "En curso"]);
+    assert_eq!(positions(&board).await?, [0, 1, 2]);
+    assert_eq!(Column::find_or_fail(todo.id).await?.position, 0);
+    assert_eq!(Column::find_or_fail(old.id).await?.position, 7);
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn admins_archive_and_restore_columns(app: Application) -> laravel::Result<()> {
     let (admin, board) = board_with_admin().await?;
     let todo = column(&board, "Pendiente", 0).await?;
@@ -287,6 +317,18 @@ async fn column(board: &Board, name: &str, position: i32) -> laravel::Result<Col
         position,
     })
     .await
+}
+
+async fn positions(board: &Board) -> laravel::Result<Vec<i32>> {
+    let columns = board
+        .columns()
+        .filter(Column::is_active())
+        .order_by(Column::position)
+        .order_by(Column::id)
+        .get()
+        .await?;
+
+    Ok(columns.iter().map(|column| column.position).collect())
 }
 
 async fn names(board: &Board) -> laravel::Result<Vec<String>> {

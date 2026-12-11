@@ -7,6 +7,8 @@ import InlineNameForm from '../InlineNameForm';
 import { iconButtonClasses } from '../ui/IconButton';
 import Menu, { MenuItem, MenuSeparator, menuItemClasses } from '../ui/Menu';
 import Tooltip from '../ui/Tooltip';
+import DragGrip from './DragGrip';
+import { columnItemId, type DragHandle, gripId } from './dragItems';
 
 interface Props {
     column: Column;
@@ -19,6 +21,8 @@ interface Props {
     canManageCards: boolean;
     onAddCard: () => void;
     onCollapse: () => void;
+    /** Board admins drag the header to reorder the columns. */
+    drag: DragHandle | null;
 }
 
 export default function ColumnHeader({
@@ -32,11 +36,21 @@ export default function ColumnHeader({
     canManageCards,
     onAddCard,
     onCollapse,
+    drag,
 }: Props) {
     const [renaming, setRenaming] = useState(false);
+    const { onKeyDown: _ignored, ...pointer } = drag?.listeners ?? {};
 
     return (
-        <div className="flex items-start gap-1.5 pl-1">
+        <div className="flex items-start gap-1.5 pl-1" {...(drag && !renaming ? pointer : {})}>
+            {drag && (
+                <DragGrip
+                    id={gripId(columnItemId(column.id))}
+                    handle={drag}
+                    label={`Mover la columna ${column.name}`}
+                    className="mt-1"
+                />
+            )}
             {renaming ? (
                 <InlineNameForm
                     action={`/columns/${column.id}`}
