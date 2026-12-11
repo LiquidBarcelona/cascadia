@@ -5,6 +5,7 @@ use laravel::time::civil::Date;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+use crate::events;
 use crate::models::{Board, Card, Column, Notification, NotificationType, User};
 
 /// Stores the notice in the `notifications` table, where the header bell reads it.
@@ -29,6 +30,7 @@ impl Database {
             created_at: laravel::now(),
         })
         .await?;
+        events::notification_received(user_id).await?;
 
         Ok(())
     }

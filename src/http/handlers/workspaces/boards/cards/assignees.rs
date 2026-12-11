@@ -3,6 +3,7 @@ use laravel::prelude::*;
 use laravel::validation::invalid;
 use serde_json::json;
 
+use crate::events;
 use crate::http::handlers::workspaces::boards::cards;
 use crate::models::{Activity, ActivityType, BoardPolicy, Card, User};
 use crate::notifications::CardAssigned;
@@ -34,6 +35,7 @@ pub async fn store(
         card.assignees().attach(&assignee).await?;
         let data = json!({ "assignee": assignee.name });
         Activity::on_card(&user, board.id, &card, ActivityType::AssigneeAdded, data).await?;
+        events::card_updated(&board, &card).await?;
 
         if assignee.id != user.id {
             notification::to(&assignee)
@@ -57,6 +59,7 @@ pub async fn destroy(
         card.assignees().detach(&assignee).await?;
         let data = json!({ "assignee": assignee.name });
         Activity::on_card(&user, board.id, &card, ActivityType::AssigneeRemoved, data).await?;
+        events::card_updated(&board, &card).await?;
     }
 
     Ok(redirect!(cards::show, &card))

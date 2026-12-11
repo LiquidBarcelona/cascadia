@@ -194,6 +194,27 @@ async fn comment(app: &Application, actor: &User, task: &Card, body: &str) {
         .assert_redirect();
 }
 
+/// The bell asks for its own prop alone when a notice arrives over Reverb.
+#[laravel::test]
+async fn reloading_only_the_notifications_prop_refreshes_the_bell(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let member = board_user(&board, BoardRole::Member).await?;
+    let assignee = board_user(&board, BoardRole::Member).await?;
+    let task = card(&board).await?;
+
+    let page = app.get("/").acting_as(&assignee).await.assert_inertia();
+    page.equals("notifications.unread_count", 0);
+
+    assign(&app, &member, &task, &assignee).await;
+
+    page.reload_only(&["notifications"])
+        .await
+        .equals("notifications.unread_count", 1)
+        .has_count("notifications.recent", 1);
+
+    Ok(())
+}
+
 async fn assign(app: &Application, actor: &User, task: &Card, assignee: &User) {
     app.post(format!("/cards/{}/assignees", task.id))
         .acting_as(actor)

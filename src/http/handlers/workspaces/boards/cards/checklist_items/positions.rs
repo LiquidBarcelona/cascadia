@@ -2,6 +2,7 @@ use laravel::db;
 use laravel::model::update;
 use laravel::prelude::*;
 
+use crate::events;
 use crate::http::handlers::workspaces::boards::cards;
 use crate::models::{BoardPolicy, ChecklistItem, User};
 
@@ -29,6 +30,7 @@ pub async fn update(
         renumber(items).await
     })
     .await?;
+    events::card_updated(&board, &card).await?;
 
     Ok(redirect!(cards::show, &card))
 }

@@ -5,6 +5,7 @@ use laravel::model::{create, update};
 use laravel::prelude::*;
 use serde_json::json;
 
+use crate::events;
 use crate::http::handlers::workspaces::boards;
 use crate::models::{Activity, ActivityType, Board, BoardPolicy, Column, User};
 
@@ -39,6 +40,7 @@ pub async fn store(
         json!({ "column": column.name }),
     )
     .await?;
+    events::columns_changed(&board).await?;
 
     Ok(redirect!(boards::show, &board))
 }
@@ -57,6 +59,7 @@ pub async fn update(
     if column.name != old_name {
         let data = json!({ "from": old_name, "to": column.name });
         Activity::on_board(&user, board.id, ActivityType::ColumnRenamed, data).await?;
+        events::columns_changed(&board).await?;
     }
 
     Ok(redirect!(boards::show, &board))

@@ -4,6 +4,7 @@ use laravel::notification;
 use laravel::prelude::*;
 use serde_json::json;
 
+use crate::events;
 use crate::http::handlers::workspaces::boards::cards;
 use crate::models::{Activity, ActivityType, Board, BoardPolicy, Card, Comment, CommentPolicy, User};
 use crate::notifications::{CardCommented, CommentMention};
@@ -47,6 +48,7 @@ pub async fn store(
         Ok(())
     })
     .await?;
+    events::card_updated(&board, &card).await?;
 
     Ok(redirect!(cards::show, &card))
 }
@@ -67,6 +69,7 @@ pub async fn update(
         Ok(())
     })
     .await?;
+    events::card_updated(&board, &card).await?;
 
     Ok(redirect!(cards::show, &card))
 }
@@ -77,6 +80,7 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, comment: Comment)
     user.authorize(CommentPolicy::delete, &comment).await?;
 
     comment.delete().await?;
+    events::card_updated(&board, &card).await?;
 
     Ok(redirect!(cards::show, &card))
 }

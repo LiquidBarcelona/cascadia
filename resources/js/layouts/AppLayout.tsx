@@ -1,7 +1,8 @@
 import { Link, usePage } from '@inertiajs/react';
+import { echoIsConfigured } from '@laravel/echo-react';
 import type { ReactNode } from 'react';
 
-import NotificationBell from '../components/NotificationBell';
+import NotificationBell, { NotificationUpdates } from '../components/NotificationBell';
 import type { SharedProps } from '../types';
 
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -31,6 +32,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
                     {auth.user && (
                         <div className="flex items-center gap-2">
+                            {echoIsConfigured() && <NotificationUpdates userId={auth.user.id} />}
                             {notifications && <NotificationBell notifications={notifications} />}
                             <details className="relative">
                                 <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium hover:bg-zinc-100">

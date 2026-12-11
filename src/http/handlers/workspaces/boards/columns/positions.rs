@@ -3,6 +3,7 @@ use laravel::model::update;
 use laravel::prelude::*;
 use laravel::validation::invalid;
 
+use crate::events;
 use crate::http::handlers::workspaces::boards;
 use crate::models::{Board, BoardPolicy, Column, User};
 
@@ -38,6 +39,7 @@ pub async fn update(
         Ok(())
     })
     .await?;
+    events::columns_changed(&board).await?;
 
     Ok(redirect!(boards::show, &board))
 }

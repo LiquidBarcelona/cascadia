@@ -1,9 +1,14 @@
-use app::events::{CardArchived, CardCreated, CardDeleted, CardMoved, CardRestored};
+use app::events::{
+    CardArchived, CardCreated, CardDeleted, CardMoved, CardRestored, CardUpdated, ColumnsChanged, NotificationReceived,
+};
 use app::models::{
-    Board, BoardMembership, BoardRole, BoardVisibility, Card, Column, Membership, User, Workspace, WorkspaceRole,
+    Attachment, Board, BoardMembership, BoardRole, BoardVisibility, Card, Column, Label, Membership, User, Workspace,
+    WorkspaceRole,
 };
 use laravel::broadcast;
+use laravel::http::client::Attachment as Upload;
 use laravel::model::{create, joined};
+use laravel::storage;
 use laravel::testing::TestRequest;
 use laravel::testing::prelude::*;
 
@@ -237,4 +242,322 @@ async fn board_user(board: &Board, role: Option<BoardRole>) -> laravel::Result<U
     }
 
     Ok(user)
+}
+
+#[laravel::test]
+async fn editing_a_cards_title_or_description_broadcasts_it(app: Application) -> laravel::Result<()> {
+    let broadcasts = broadcast::fake();
+    let board = Board::factory().create().await?;
+    let task = card(&board).await?;
+    let member = board_user(&board, Some(BoardRole::Member)).await?;
+
+    app.put(format!("/cards/{}", task.id))
+        .acting_as(&member)
+        .form([("title", "Otro título"), ("description", "Con detalle")])
+        .await
+        .assert_redirect();
+
+    let channel = format!("private-boards.{}", board.id);
+    broadcasts.assert_broadcasted_where::<CardUpdated>(|event| {
+        event.channels == [channel.as_str()] && event.payload["card_id"] == task.id
+    });
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn re_sending_the_same_title_and_description_broadcasts_nothing(app: Application) -> laravel::Result<()> {
+    let broadcasts = broadcast::fake();
+    let board = Board::factory().create().await?;
+    let task = card(&board).await?;
+    let member = board_user(&board, Some(BoardRole::Member)).await?;
+
+    app.put(format!("/cards/{}", task.id))
+        .acting_as(&member)
+        .form([("title", task.title.as_str()), ("description", "")])
+        .await
+        .assert_redirect();
+
+    broadcasts.assert_nothing_broadcasted();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn due_date_label_and_assignee_changes_broadcast_the_card(app: Application) -> laravel::Result<()> {
+    let broadcasts = broadcast::fake();
+    let board = Board::factory().create().await?;
+    let task = card(&board).await?;
+    let member = board_user(&board, Some(BoardRole::Member)).await?;
+    let label = create!(Label::factory() { board: &board }).await?;
+
+    app.put(format!("/cards/{}/due-date", task.id))
+        .acting_as(&member)
+        .form([("due_on", "2030-01-15")])
+        .await
+        .assert_redirect();
+    app.delete(format!("/cards/{}/due-date", task.id))
+        .acting_as(&member)
+        .await
+        .assert_redirect();
+    app.post(format!("/cards/{}/labels", task.id))
+        .acting_as(&member)
+        .form([("label_id", label.id.to_string())])
+        .await
+        .assert_redirect();
+    app.delete(format!("/cards/{}/labels/{}", task.id, label.id))
+        .acting_as(&member)
+        .await
+        .assert_redirect();
+    app.post(format!("/cards/{}/assignees", task.id))
+        .acting_as(&member)
+        .form([("user_id", member.id.to_string())])
+        .await
+        .assert_redirect();
+    app.delete(format!("/cards/{}/assignees/{}", task.id, member.id))
+        .acting_as(&member)
+        .await
+        .assert_redirect();
+
+    broadcasts.assert_broadcasted_times::<CardUpdated>(6);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn re_adding_a_label_the_card_already_has_broadcasts_nothing(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let task = card(&board).await?;
+    let member = board_user(&board, Some(BoardRole::Member)).await?;
+    let label = create!(Label::factory() { board: &board }).await?;
+
+    for _ in 0..2 {
+        app.post(format!("/cards/{}/labels", task.id))
+            .acting_as(&member)
+            .form([("label_id", label.id.to_string())])
+            .await
+            .assert_redirect();
+    }
+
+    let broadcasts = broadcast::fake();
+    app.post(format!("/cards/{}/labels", task.id))
+        .acting_as(&member)
+        .form([("label_id", label.id.to_string())])
+        .await
+        .assert_redirect();
+
+    broadcasts.assert_nothing_broadcasted();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn checklist_changes_broadcast_the_card(app: Application) -> laravel::Result<()> {
+    let broadcasts = broadcast::fake();
+    let board = Board::factory().create().await?;
+    let task = card(&board).await?;
+    let member = board_user(&board, Some(BoardRole::Member)).await?;
+
+    app.post(format!("/cards/{}/checklist-items", task.id))
+        .acting_as(&member)
+        .form([("text", "Diseñar")])
+        .await
+        .assert_redirect();
+    let item = task.checklist_items().first_or_fail().await?;
+
+    app.put(format!("/checklist-items/{}", item.id))
+        .acting_as(&member)
+        .form([("text", "Rediseñar")])
+        .await
+        .assert_redirect();
+    app.post(format!("/checklist-items/{}/completion", item.id))
+        .acting_as(&member)
+        .await
+        .assert_redirect();
+    app.delete(format!("/checklist-items/{}/completion", item.id))
+        .acting_as(&member)
+        .await
+        .assert_redirect();
+    app.put(format!("/checklist-items/{}/position", item.id))
+        .acting_as(&member)
+        .form([("position", "0")])
+        .await
+        .assert_redirect();
+    app.delete(format!("/checklist-items/{}", item.id))
+        .acting_as(&member)
+        .await
+        .assert_redirect();
+
+    let channel = format!("private-boards.{}", board.id);
+    broadcasts.assert_broadcasted_times::<CardUpdated>(6);
+    broadcasts.assert_broadcasted_where::<CardUpdated>(|event| {
+        event.channels == [channel.as_str()] && event.payload["card_id"] == task.id
+    });
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn attachment_changes_broadcast_the_card(app: Application) -> laravel::Result<()> {
+    storage::fake(Attachment::DISK)?;
+    let broadcasts = broadcast::fake();
+    let board = Board::factory().create().await?;
+    let task = card(&board).await?;
+    let member = board_user(&board, Some(BoardRole::Member)).await?;
+
+    app.post(format!("/cards/{}/attachments", task.id))
+        .acting_as(&member)
+        .attach("files[]", Upload::from_data(b"hola\n".to_vec(), "notas.txt"))
+        .await
+        .assert_redirect();
+    let attachment = task.attachments().first_or_fail().await?;
+
+    app.delete(format!("/attachments/{}", attachment.id))
+        .acting_as(&member)
+        .await
+        .assert_redirect();
+
+    broadcasts.assert_broadcasted_times::<CardUpdated>(2);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn comment_changes_broadcast_the_card(app: Application) -> laravel::Result<()> {
+    let broadcasts = broadcast::fake();
+    let board = Board::factory().create().await?;
+    let task = card(&board).await?;
+    let member = board_user(&board, Some(BoardRole::Member)).await?;
+
+    app.post(format!("/cards/{}/comments", task.id))
+        .acting_as(&member)
+        .form([("body", "¿Lo vemos mañana?")])
+        .await
+        .assert_redirect();
+    let comment = task.comments().first_or_fail().await?;
+
+    app.put(format!("/comments/{}", comment.id))
+        .acting_as(&member)
+        .form([("body", "¿Lo vemos el lunes?")])
+        .await
+        .assert_redirect();
+    app.delete(format!("/comments/{}", comment.id))
+        .acting_as(&member)
+        .await
+        .assert_redirect();
+
+    let channel = format!("private-boards.{}", board.id);
+    broadcasts.assert_broadcasted_times::<CardUpdated>(3);
+    broadcasts.assert_broadcasted_where::<CardUpdated>(|event| {
+        event.channels == [channel.as_str()] && event.payload["card_id"] == task.id
+    });
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn column_changes_broadcast_on_the_board_channel(app: Application) -> laravel::Result<()> {
+    let broadcasts = broadcast::fake();
+    let board = Board::factory().create().await?;
+    let admin = board_user(&board, Some(BoardRole::Admin)).await?;
+
+    app.post(format!("/boards/{}/columns", board.id))
+        .acting_as(&admin)
+        .form([("name", "Por hacer")])
+        .await
+        .assert_redirect();
+    let column = board.columns().first_or_fail().await?;
+
+    app.put(format!("/columns/{}", column.id))
+        .acting_as(&admin)
+        .form([("name", "Pendiente")])
+        .await
+        .assert_redirect();
+    app.put(format!("/columns/{}/position", column.id))
+        .acting_as(&admin)
+        .form([("position", "0")])
+        .await
+        .assert_redirect();
+    app.post(format!("/columns/{}/archive", column.id))
+        .acting_as(&admin)
+        .await
+        .assert_redirect();
+    app.delete(format!("/columns/{}/archive", column.id))
+        .acting_as(&admin)
+        .await
+        .assert_redirect();
+
+    let channel = format!("private-boards.{}", board.id);
+    broadcasts.assert_broadcasted_times::<ColumnsChanged>(5);
+    broadcasts.assert_broadcasted_where::<ColumnsChanged>(|event| {
+        event.channels == [channel.as_str()] && event.payload["board_id"] == board.id
+    });
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn renaming_a_column_to_the_same_name_broadcasts_nothing(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let column = create!(Column::factory() { board: &board }).await?;
+    let admin = board_user(&board, Some(BoardRole::Admin)).await?;
+
+    let broadcasts = broadcast::fake();
+    app.put(format!("/columns/{}", column.id))
+        .acting_as(&admin)
+        .form([("name", column.name.as_str())])
+        .await
+        .assert_redirect();
+
+    broadcasts.assert_nothing_broadcasted();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_new_notice_broadcasts_on_its_recipients_own_channel(app: Application) -> laravel::Result<()> {
+    let broadcasts = broadcast::fake();
+    let board = Board::factory().create().await?;
+    let task = card(&board).await?;
+    let member = board_user(&board, Some(BoardRole::Member)).await?;
+    let assignee = board_user(&board, Some(BoardRole::Member)).await?;
+
+    app.post(format!("/cards/{}/assignees", task.id))
+        .acting_as(&member)
+        .form([("user_id", assignee.id.to_string())])
+        .await
+        .assert_redirect();
+
+    let channel = format!("private-users.{}", assignee.id);
+    broadcasts.assert_broadcasted_times::<NotificationReceived>(1);
+    broadcasts.assert_broadcasted_where::<NotificationReceived>(|event| {
+        event.channels == [channel.as_str()] && event.payload["user_id"] == assignee.id
+    });
+
+    Ok(())
+}
+
+#[laravel::test(app = reverb_app)]
+async fn people_can_only_listen_to_their_own_channel(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let other = User::factory().create().await?;
+
+    own_channel(&app, &user).acting_as(&user).await.assert_ok();
+    own_channel(&app, &user).acting_as(&other).await.assert_forbidden();
+    own_channel(&app, &user).await.assert_forbidden();
+
+    Ok(())
+}
+
+fn own_channel(app: &Application, user: &User) -> TestRequest {
+    app.post("/broadcasting/auth").form([
+        ("socket_id", "123.456".to_string()),
+        ("channel_name", format!("private-users.{}", user.id)),
+    ])
+}
+
+async fn card(board: &Board) -> laravel::Result<Card> {
+    let column = create!(Column::factory() { board: board }).await?;
+
+    create!(Card::factory() { column: &column }).await
 }

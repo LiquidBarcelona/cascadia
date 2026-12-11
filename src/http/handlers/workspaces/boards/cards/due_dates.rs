@@ -3,6 +3,7 @@ use laravel::prelude::*;
 use laravel::time::civil::Date;
 use serde_json::json;
 
+use crate::events;
 use crate::http::handlers::workspaces::boards::cards;
 use crate::models::{Activity, ActivityType, BoardPolicy, Card, User};
 
@@ -29,6 +30,7 @@ pub async fn update(
         update!(card { due_at: Some(due_at) }).await?;
         let data = json!({ "due_on": input.due_on });
         Activity::on_card(&user, board.id, &card, ActivityType::DueDateSet, data).await?;
+        events::card_updated(&board, &card).await?;
     }
 
     Ok(redirect!(cards::show, &card))
@@ -41,6 +43,7 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, mut card: Card) -
     if card.due_at.is_some() {
         update!(card { due_at: None }).await?;
         Activity::on_card(&user, board.id, &card, ActivityType::DueDateRemoved, json!({})).await?;
+        events::card_updated(&board, &card).await?;
     }
 
     Ok(redirect!(cards::show, &card))
