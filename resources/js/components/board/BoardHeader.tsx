@@ -1,4 +1,4 @@
-import { Form, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import {
     Archive,
     ArchiveRestore,
@@ -11,18 +11,18 @@ import {
     Settings,
     Users,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 import type { Board, User, Workspace } from '../../types';
 import FavouriteButton from '../FavouriteButton';
 import FollowButton from '../FollowButton';
+import InlineNameForm from '../InlineNameForm';
 import { AvatarStack } from '../ui/Avatar';
 import Badge from '../ui/Badge';
 import { buttonClasses } from '../ui/Button';
 import { iconButtonClasses } from '../ui/IconButton';
 import Menu, { MenuItem, MenuSeparator, menuItemClasses } from '../ui/Menu';
 import Tooltip from '../ui/Tooltip';
-import { compactInputClasses, errorClasses } from '../ui/form';
 
 interface BoardHeaderProps {
     board: Board;
@@ -175,10 +175,9 @@ export default function BoardHeader({
 
 const nameClasses = 'truncate text-lg font-semibold tracking-tight';
 
-/** Board admins rename in place: a click opens the field, Enter saves, Escape (or leaving it untouched) cancels. */
+/** Board admins rename in place: a click on the name opens the field. */
 function BoardName({ board, canRename }: { board: Board; canRename: boolean }) {
     const [editing, setEditing] = useState(false);
-    const settled = useRef(false);
 
     if (!canRename) {
         return <h1 className={`min-w-0 ${nameClasses}`}>{board.name}</h1>;
@@ -190,10 +189,7 @@ function BoardName({ board, canRename }: { board: Board; canRename: boolean }) {
                 <h1 className="flex min-w-0">
                     <button
                         type="button"
-                        onClick={() => {
-                            settled.current = false;
-                            setEditing(true);
-                        }}
+                        onClick={() => setEditing(true)}
                         className="group/name flex min-w-0 cursor-text items-center gap-1.5 rounded-md px-1 text-left
                             transition-colors hover:bg-surface-hover"
                     >
@@ -210,57 +206,15 @@ function BoardName({ board, canRename }: { board: Board; canRename: boolean }) {
     }
 
     return (
-        <Form
+        <InlineNameForm
             action={`/boards/${board.id}/name`}
-            method="put"
             errorBag="board-name"
-            options={{ preserveScroll: true }}
-            onSubmit={() => {
-                settled.current = true;
-            }}
-            onSuccess={() => setEditing(false)}
-            onError={() => {
-                settled.current = false;
-            }}
-            className="flex min-w-0 flex-col"
-        >
-            {({ errors }) => (
-                <>
-                    <input type="hidden" name="_form" value="board-name" />
-                    <label htmlFor="board-name" className="sr-only">
-                        Nombre del tablero
-                    </label>
-                    <input
-                        id="board-name"
-                        name="name"
-                        defaultValue={board.name}
-                        required
-                        maxLength={255}
-                        autoFocus
-                        onFocus={(event) => event.currentTarget.select()}
-                        onKeyDown={(event) => {
-                            if (event.key === 'Escape') {
-                                event.preventDefault();
-                                settled.current = true;
-                                setEditing(false);
-                            }
-                        }}
-                        onBlur={(event) => {
-                            if (settled.current) {
-                                return;
-                            }
-                            if (event.currentTarget.value.trim() === board.name) {
-                                setEditing(false);
-                            } else {
-                                event.currentTarget.form?.requestSubmit();
-                            }
-                        }}
-                        className={`${compactInputClasses} w-64 max-w-full font-semibold`}
-                    />
-                    {errors.name && <p className={errorClasses}>{errors.name}</p>}
-                </>
-            )}
-        </Form>
+            id="board-name"
+            label="Nombre del tablero"
+            name={board.name}
+            inputClassName="w-64 max-w-full font-semibold"
+            onDone={() => setEditing(false)}
+        />
     );
 }
 

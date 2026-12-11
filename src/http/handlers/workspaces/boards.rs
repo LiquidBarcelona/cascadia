@@ -234,7 +234,12 @@ pub async fn board_page(
     let can_delete_cards = user.can(BoardPolicy::delete_cards, board).await?;
     let can_archive = user.can(BoardPolicy::archive, board).await?;
     let workspace = Workspace::find_or_fail(board.workspace_id).await?;
-    let columns = board.ordered_columns().filter(Column::is_active()).get().await?;
+    let columns = board
+        .ordered_columns()
+        .filter(Column::is_active())
+        .with_count(Column::cards.query(|cards| cards.filter(Card::is_active())))
+        .get()
+        .await?;
     let archived_columns = if can_configure {
         board.ordered_columns().filter(Column::is_archived()).get().await?
     } else {

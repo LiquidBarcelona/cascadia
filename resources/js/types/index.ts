@@ -91,6 +91,8 @@ export interface Column {
     created_at: string;
     updated_at: string;
     board?: Board;
+    /** Active cards, filters aside; only on the board page's active columns. */
+    cards_count?: number;
 }
 
 export interface Card {

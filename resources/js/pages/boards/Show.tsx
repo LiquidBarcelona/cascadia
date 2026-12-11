@@ -8,6 +8,7 @@ import BoardHeader from '../../components/board/BoardHeader';
 import BoardUpdates from '../../components/board/BoardUpdates';
 import NewColumnForm from '../../components/board/NewColumnForm';
 import useCardDrag from '../../components/board/useCardDrag';
+import useCollapsedColumns from '../../components/board/useCollapsedColumns';
 import useStripScroll from '../../components/board/useStripScroll';
 import CardPanel from '../../components/card/CardPanel';
 import AppLayout from '../../layouts/AppLayout';
@@ -64,6 +65,7 @@ export default function Show({
     const filtering = isFiltering(filters);
     const query = filterQuery(filters);
     const strip = useStripScroll<HTMLOListElement>();
+    const collapsed = useCollapsedColumns(board.id);
     const [archivedOpen, setArchivedOpen] = useState(false);
     // Archived columns only reach admins; the server already leaves them out for everyone else.
     const archivedCount = archived_cards.length + archived_columns.length;
@@ -115,7 +117,10 @@ export default function Show({
                         cards={cards.filter((card) => card.column_id === column.id)}
                         labels={labels}
                         query={query}
+                        filtering={filtering}
                         drag={can_manage_cards && !filtering ? drag : null}
+                        collapsed={collapsed.isCollapsed(column.id)}
+                        onToggleCollapsed={() => collapsed.toggle(column.id)}
                         canConfigure={can_configure}
                         canManageCards={can_manage_cards}
                     />
