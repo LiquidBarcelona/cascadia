@@ -84,6 +84,10 @@ export default function CardComposer({ column, placement, onClose }: Props) {
                     errorBag: formName,
                     preserveScroll: true,
                     onError: (errors) => {
+                        // The failed cards never took their slots at the top.
+                        if (position !== null) {
+                            addedAtTop.current -= wanted.length;
+                        }
                         const reason = Object.values(errors)[0] ?? 'No se ha podido crear la tarjeta.';
                         toast(`No se ha creado «${wanted[0]}»: ${reason}`);
                     },

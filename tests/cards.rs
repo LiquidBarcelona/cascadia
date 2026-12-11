@@ -114,6 +114,31 @@ async fn a_request_without_titles_creates_nothing(app: Application) -> laravel::
 }
 
 #[laravel::test]
+async fn one_bad_title_or_too_many_titles_create_nothing(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let todo = column(&board, 0).await?;
+    let member = board_user(&board, BoardRole::Member).await?;
+
+    let long = "x".repeat(256);
+    app.post(format!("/columns/{}/cards", todo.id))
+        .acting_as(&member)
+        .form([("titles[]", "Buena"), ("titles[]", long.as_str())])
+        .await
+        .assert_invalid(&["titles.1"]);
+
+    let many: Vec<(&str, String)> = (0..51).map(|n| ("titles[]", format!("Tarjeta {n}"))).collect();
+    app.post(format!("/columns/{}/cards", todo.id))
+        .acting_as(&member)
+        .form(many)
+        .await
+        .assert_invalid(&["titles"]);
+
+    assert_eq!(todo.cards().count().await?, 0);
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn a_card_needs_a_title_and_its_error_stays_on_its_column_form(app: Application) -> laravel::Result<()> {
     let board = Board::factory().create().await?;
     let todo = column(&board, 0).await?;
