@@ -1,4 +1,5 @@
 import type { Card, Column, Label } from '../../types';
+import { isPending } from './CardComposer';
 import CardTile from './CardTile';
 import type { CardDrag } from './useCardDrag';
 
@@ -38,6 +39,7 @@ export default function CardList({ column, cards, labels, query, drag }: CardLis
         >
             {cards.map((card) => {
                 const index = others.indexOf(card);
+                const movable = drag !== null && !isPending(card);
                 const lineAbove = target !== null && index !== -1 && index === target;
                 const lineBelow =
                     target !== null && index !== -1 && index === others.length - 1 && target === others.length;
@@ -45,7 +47,7 @@ export default function CardList({ column, cards, labels, query, drag }: CardLis
                 return (
                     <li
                         key={card.id}
-                        draggable={drag !== null}
+                        draggable={movable}
                         onDragStart={(event) => {
                             event.dataTransfer.effectAllowed = 'move';
                             event.dataTransfer.setData('text/plain', card.title);
@@ -79,7 +81,7 @@ export default function CardList({ column, cards, labels, query, drag }: CardLis
                                 : '',
                         ].join(' ')}
                     >
-                        <CardTile card={card} labels={labels} query={query} draggable={drag !== null} />
+                        <CardTile card={card} labels={labels} query={query} draggable={movable} />
                     </li>
                 );
             })}

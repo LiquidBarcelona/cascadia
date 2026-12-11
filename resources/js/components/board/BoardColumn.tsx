@@ -1,10 +1,11 @@
-import { Maximize2 } from 'lucide-react';
-import { useState } from 'react';
+import { Maximize2, Plus } from 'lucide-react';
+import { useCallback, useState } from 'react';
 
 import type { Card, Column, Label } from '../../types';
+import Button from '../ui/Button';
+import CardComposer, { type ComposerPlacement } from './CardComposer';
 import CardList from './CardList';
 import ColumnHeader, { CardCount } from './ColumnHeader';
-import NewCardForm from './NewCardForm';
 import type { CardDrag } from './useCardDrag';
 
 interface BoardColumnProps {
@@ -36,7 +37,8 @@ export default function BoardColumn({
     canConfigure,
     canManageCards,
 }: BoardColumnProps) {
-    const [composing, setComposing] = useState(false);
+    const [composer, setComposer] = useState<ComposerPlacement | null>(null);
+    const closeComposer = useCallback(() => setComposer(null), []);
     // While filtering the cards prop holds only the matches; the column's own count holds them all.
     const total = column.cards_count ?? cards.length;
 
@@ -78,17 +80,17 @@ export default function BoardColumn({
                 filtering={filtering}
                 canConfigure={canConfigure}
                 canManageCards={canManageCards}
-                onAddCard={() => setComposing(true)}
+                onAddCard={() => setComposer('top')}
                 onCollapse={onToggleCollapsed}
             />
+            {composer === 'top' && <CardComposer column={column} placement="top" onClose={closeComposer} />}
             <CardList column={column} cards={cards} labels={labels} query={query} drag={drag} />
-            {canManageCards && (
-                <NewCardForm
-                    column={column}
-                    open={composing}
-                    onOpen={() => setComposing(true)}
-                    onClose={() => setComposing(false)}
-                />
+            {composer === 'bottom' && <CardComposer column={column} placement="bottom" onClose={closeComposer} />}
+            {canManageCards && composer !== 'bottom' && (
+                <Button variant="ghost" size="sm" onClick={() => setComposer('bottom')} className="mt-1.5 self-start">
+                    <Plus aria-hidden="true" className="size-3.5" />
+                    Añadir tarjeta
+                </Button>
             )}
         </li>
     );

@@ -11,7 +11,7 @@ async fn members_add_cards_at_the_bottom_of_a_column(app: Application) -> larave
     for title in ["Primera", "Segunda"] {
         app.post(format!("/columns/{}/cards", todo.id))
             .acting_as(&member)
-            .form([("title", title)])
+            .form([("titles[]", title)])
             .await
             .assert_redirect_to(format!("/boards/{}", board.id));
     }
@@ -26,6 +26,94 @@ async fn members_add_cards_at_the_bottom_of_a_column(app: Application) -> larave
 }
 
 #[laravel::test]
+async fn several_titles_become_cards_in_their_order(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let todo = column(&board, 0).await?;
+    card(&todo, 0).await?;
+    let member = board_user(&board, BoardRole::Member).await?;
+
+    app.post(format!("/columns/{}/cards", todo.id))
+        .acting_as(&member)
+        .form([("titles[]", "Uno"), ("titles[]", "Dos"), ("titles[]", "Tres")])
+        .await
+        .assert_redirect_to(format!("/boards/{}", board.id));
+
+    let cards = todo.cards().order_by(Card::position).get().await?;
+    let titles: Vec<&str> = cards.iter().skip(1).map(|card| card.title.as_str()).collect();
+    assert_eq!(titles, ["Uno", "Dos", "Tres"]);
+    let positions: Vec<i32> = cards.iter().map(|card| card.position).collect();
+    assert_eq!(positions, [0, 1, 2, 3]);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn cards_are_inserted_at_the_given_position_in_their_order(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let todo = column(&board, 0).await?;
+    let old = card(&todo, 0).await?;
+    let archived = create!(Card::factory() {
+        column: &todo,
+        position: 1,
+        archived_at: laravel::now(),
+    })
+    .await?;
+    let member = board_user(&board, BoardRole::Member).await?;
+
+    app.post(format!("/columns/{}/cards", todo.id))
+        .acting_as(&member)
+        .form([("titles[]", "Uno"), ("titles[]", "Dos"), ("position", "0")])
+        .await
+        .assert_redirect_to(format!("/boards/{}", board.id));
+
+    let cards = todo
+        .cards()
+        .filter(Card::is_active())
+        .order_by(Card::position)
+        .get()
+        .await?;
+    let titles: Vec<&str> = cards.iter().map(|card| card.title.as_str()).collect();
+    assert_eq!(titles, ["Uno", "Dos", old.title.as_str()]);
+    let positions: Vec<i32> = cards.iter().map(|card| card.position).collect();
+    assert_eq!(positions, [0, 1, 2]);
+    assert_eq!(Card::find_or_fail(archived.id).await?.position, 1);
+
+    app.post(format!("/columns/{}/cards", todo.id))
+        .acting_as(&member)
+        .form([("titles[]", "Tres"), ("position", "2")])
+        .await
+        .assert_redirect_to(format!("/boards/{}", board.id));
+
+    let cards = todo
+        .cards()
+        .filter(Card::is_active())
+        .order_by(Card::position)
+        .get()
+        .await?;
+    let titles: Vec<&str> = cards.iter().map(|card| card.title.as_str()).collect();
+    assert_eq!(titles, ["Uno", "Dos", "Tres", old.title.as_str()]);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_request_without_titles_creates_nothing(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let todo = column(&board, 0).await?;
+    let member = board_user(&board, BoardRole::Member).await?;
+
+    app.post(format!("/columns/{}/cards", todo.id))
+        .acting_as(&member)
+        .form([("position", "0")])
+        .await
+        .assert_invalid(&["titles"]);
+
+    assert_eq!(todo.cards().count().await?, 0);
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn a_card_needs_a_title_and_its_error_stays_on_its_column_form(app: Application) -> laravel::Result<()> {
     let board = Board::factory().create().await?;
     let todo = column(&board, 0).await?;
@@ -34,9 +122,9 @@ async fn a_card_needs_a_title_and_its_error_stays_on_its_column_form(app: Applic
     let form = format!("new-card-{}", todo.id);
     app.post(format!("/columns/{}/cards", todo.id))
         .acting_as(&member)
-        .form([("_form", form.as_str()), ("title", "")])
+        .form([("_form", form.as_str()), ("titles[]", "")])
         .await
-        .assert_invalid_in(&form, &["title"]);
+        .assert_invalid_in(&form, &["titles.0"]);
 
     assert_eq!(todo.cards().count().await?, 0);
 
@@ -55,9 +143,9 @@ async fn cards_cannot_be_added_to_archived_columns(app: Application) -> laravel:
 
     app.post(format!("/columns/{}/cards", old.id))
         .acting_as(&member)
-        .form([("title", "Tarde")])
+        .form([("titles[]", "Tarde")])
         .await
-        .assert_invalid(&["title"]);
+        .assert_invalid(&["titles"]);
 
     assert_eq!(old.cards().count().await?, 0);
 
@@ -110,7 +198,7 @@ async fn observers_open_cards_but_cannot_create_or_edit_them(app: Application) -
 
     app.post(format!("/columns/{}/cards", todo.id))
         .acting_as(&observer)
-        .form([("title", "Nueva")])
+        .form([("titles[]", "Nueva")])
         .await
         .assert_forbidden();
     app.put(format!("/cards/{}", task.id))

@@ -2,6 +2,8 @@ import { Link } from '@inertiajs/react';
 import { GripVertical, ListChecks } from 'lucide-react';
 
 import type { Card, ChecklistItem, Label } from '../../types';
+import Spinner from '../ui/Spinner';
+import { isPending } from './CardComposer';
 import CardLabels from '../card/CardLabels';
 import DueDate, { dueOn } from '../DueDate';
 import { AvatarStack } from '../ui/Avatar';
@@ -14,14 +16,28 @@ interface CardTileProps {
     draggable: boolean;
 }
 
+const tileClasses =
+    'flex items-start gap-1.5 rounded-md border border-border bg-surface-raised px-2 py-1.5 text-sm shadow-xs';
+
 export default function CardTile({ card, labels, query, draggable }: CardTileProps) {
+    if (isPending(card)) {
+        // Not stored yet: there is no card page to open until the server answers.
+        return (
+            <div aria-busy="true" className={`${tileClasses} opacity-70`}>
+                <span className="min-w-0 flex-1 text-text">{card.title}</span>
+                <span className="mt-0.5 flex shrink-0 text-text-subtle">
+                    <Spinner label="Guardando" className="size-3.5" />
+                </span>
+            </div>
+        );
+    }
+
     return (
         <Link
             href={`/cards/${card.id}${query}`}
             preserveScroll
             draggable={false}
-            className={`flex items-start gap-1.5 rounded-md border border-border bg-surface-raised px-2 py-1.5
-                text-sm shadow-xs transition-colors hover:border-border-strong hover:bg-surface-hover
+            className={`${tileClasses} transition-colors hover:border-border-strong hover:bg-surface-hover
                 ${draggable ? 'cursor-grab' : ''}`}
         >
             {draggable && <GripVertical aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-text-subtle" />}

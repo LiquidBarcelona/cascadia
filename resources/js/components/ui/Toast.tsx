@@ -23,6 +23,16 @@ const LIFETIME: Record<ToastTone, number> = { success: 6000, danger: 9000 };
  */
 const ACTION_ERRORS = ['board', 'card', 'member', 'position', 'column_id'] as const;
 
+const TOAST_EVENT = 'cascadia:toast';
+
+/**
+ * Announces a message from code that has no page prop to carry it, like a
+ * failed background request whose form is already gone.
+ */
+export function toast(message: string, tone: ToastTone = 'danger') {
+    window.dispatchEvent(new CustomEvent(TOAST_EVENT, { detail: { message, tone } }));
+}
+
 const tones: Record<ToastTone, { icon: typeof CircleCheck; className: string }> = {
     success: { icon: CircleCheck, className: 'text-success' },
     danger: { icon: CircleAlert, className: 'text-danger' },
@@ -83,6 +93,16 @@ export function Toasts() {
         const id = next.current;
         setNotices((current) => [...current, { id, message, tone }]);
     }, []);
+
+    useEffect(() => {
+        const listener = (event: Event) => {
+            const { message, tone } = (event as CustomEvent<{ message: string; tone: ToastTone }>).detail;
+            announce(message, tone);
+        };
+        window.addEventListener(TOAST_EVENT, listener);
+
+        return () => window.removeEventListener(TOAST_EVENT, listener);
+    }, [announce]);
 
     useEffect(() => {
         if (status) {
