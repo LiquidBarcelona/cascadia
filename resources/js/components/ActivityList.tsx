@@ -10,14 +10,14 @@ interface Props {
 
 export default function ActivityList({ activities, showCard = false }: Props) {
     return (
-        <ol className="flex flex-col gap-3">
+        <ol className="flex flex-col gap-2.5">
             {activities.map((activity) => (
                 <li key={activity.id} className="text-sm">
-                    <p className="text-zinc-800">
+                    <p className="text-text">
                         <span className="font-medium">{activity.user.name}</span> {describe(activity)}
                         {showCard && activity.data.card && <CardReference activity={activity} />}
                     </p>
-                    <time dateTime={activity.created_at} className="text-xs text-zinc-600">
+                    <time dateTime={activity.created_at} className="text-xs text-text-subtle">
                         {formatTime(activity.created_at)}
                     </time>
                 </li>
@@ -31,7 +31,7 @@ function CardReference({ activity }: { activity: Activity }) {
         <>
             {' · '}
             {activity.card_id ? (
-                <Link href={`/cards/${activity.card_id}`} className="font-medium underline hover:no-underline">
+                <Link href={`/cards/${activity.card_id}`} className="font-medium text-accent-text hover:underline">
                     {activity.data.card}
                 </Link>
             ) : (

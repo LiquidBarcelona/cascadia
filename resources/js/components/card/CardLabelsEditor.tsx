@@ -1,7 +1,12 @@
 import { Form, Link } from '@inertiajs/react';
+import { X } from 'lucide-react';
 
 import type { Card, Label } from '../../types';
 import LabelBadge from '../LabelBadge';
+import Button from '../ui/Button';
+import { iconButtonClasses } from '../ui/IconButton';
+import Tooltip from '../ui/Tooltip';
+import { compactInputClasses, errorClasses } from '../ui/form';
 import CardLabels, { labelsOf } from './CardLabels';
 
 export default function CardLabelsEditor({ card, labels, canEdit }: { card: Card; labels: Label[]; canEdit: boolean }) {
@@ -10,45 +15,47 @@ export default function CardLabelsEditor({ card, labels, canEdit }: { card: Card
 
     if (!canEdit) {
         return onCard.length > 0 ? (
-            <div className="mt-2">
+            <div className="mb-3">
                 <CardLabels card={card} labels={labels} />
             </div>
         ) : null;
     }
 
     return (
-        <section aria-labelledby="card-labels-title" className="mt-2">
-            <h3 id="card-labels-title" className="text-sm font-medium">
+        <section aria-labelledby="card-labels-title">
+            <h3 id="card-labels-title" className="text-sm font-medium text-text">
                 Etiquetas
             </h3>
             {onCard.length > 0 && (
-                <ul className="mt-1 flex flex-wrap gap-2">
+                <ul className="mt-1.5 flex flex-wrap gap-1.5">
                     {onCard.map((label) => (
-                        <li key={label.id} className="flex items-center gap-1">
+                        <li key={label.id} className="flex items-center gap-0.5">
                             <LabelBadge label={label} />
-                            <Link
-                                href={`/cards/${card.id}/labels/${label.id}`}
-                                method="delete"
-                                as="button"
-                                preserveScroll
-                                aria-label={`Quitar la etiqueta ${label.name}`}
-                                className="rounded px-1 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
-                            >
-                                ✕
-                            </Link>
+                            <Tooltip label={`Quitar la etiqueta ${label.name}`}>
+                                <Link
+                                    href={`/cards/${card.id}/labels/${label.id}`}
+                                    method="delete"
+                                    as="button"
+                                    preserveScroll
+                                    aria-label={`Quitar la etiqueta ${label.name}`}
+                                    className={iconButtonClasses({ variant: 'danger', size: 'sm' })}
+                                >
+                                    <X aria-hidden="true" className="size-3.5" />
+                                </Link>
+                            </Tooltip>
                         </li>
                     ))}
                 </ul>
             )}
             {labels.length === 0 ? (
-                <p className="mt-1 text-sm text-zinc-600">Este tablero todavía no tiene etiquetas.</p>
+                <p className="mt-1 text-sm text-text-muted">Este tablero todavía no tiene etiquetas.</p>
             ) : (
                 available.length > 0 && (
                     <Form
                         action={`/cards/${card.id}/labels`}
                         method="post"
                         options={{ preserveScroll: true }}
-                        className="mt-2 flex items-center gap-2"
+                        className="mt-2 flex items-center gap-1.5"
                     >
                         {({ errors, processing }) => (
                             <>
@@ -58,7 +65,7 @@ export default function CardLabelsEditor({ card, labels, canEdit }: { card: Card
                                 <select
                                     id="card-label-id"
                                     name="label_id"
-                                    className="rounded-md border border-zinc-300 px-2 py-1 text-sm"
+                                    className={`${compactInputClasses} cursor-pointer`}
                                 >
                                     {available.map((label) => (
                                         <option key={label.id} value={label.id}>
@@ -66,14 +73,10 @@ export default function CardLabelsEditor({ card, labels, canEdit }: { card: Card
                                         </option>
                                     ))}
                                 </select>
-                                <button
-                                    type="submit"
-                                    disabled={processing}
-                                    className="rounded-md border border-zinc-300 px-3 py-1 text-sm font-medium hover:bg-zinc-50 disabled:opacity-50"
-                                >
+                                <Button type="submit" size="sm" loading={processing}>
                                     Añadir etiqueta
-                                </button>
-                                {errors.label_id && <p className="text-sm text-red-600">{errors.label_id}</p>}
+                                </Button>
+                                {errors.label_id && <p className={errorClasses}>{errors.label_id}</p>}
                             </>
                         )}
                     </Form>

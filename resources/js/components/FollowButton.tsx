@@ -1,4 +1,8 @@
 import { Link } from '@inertiajs/react';
+import { Bell, BellOff } from 'lucide-react';
+
+import { buttonClasses } from './ui/Button';
+import Tooltip from './ui/Tooltip';
 
 interface FollowButtonProps {
     href: string;
@@ -8,22 +12,25 @@ interface FollowButtonProps {
 }
 
 export default function FollowButton({ href, following, noun, subject }: FollowButtonProps) {
+    const Icon = following ? BellOff : Bell;
+
     return (
-        <Link
-            href={href}
-            method={following ? 'delete' : 'post'}
-            as="button"
-            preserveScroll
-            title={
+        <Tooltip
+            align="start"
+            label={
                 following ? `Dejarás de recibir avisos de ${subject}` : `Recibirás avisos de los cambios de ${subject}`
             }
-            className={`rounded-md border px-3 py-1.5 text-sm font-medium ${
-                following
-                    ? 'border-blue-300 bg-blue-50 text-blue-800 hover:bg-blue-100'
-                    : 'border-zinc-300 hover:bg-zinc-100'
-            }`}
         >
-            {following ? `Dejar de seguir ${noun}` : `Seguir ${noun}`}
-        </Link>
+            <Link
+                href={href}
+                method={following ? 'delete' : 'post'}
+                as="button"
+                preserveScroll
+                className={buttonClasses({ variant: following ? 'accent' : 'secondary', size: 'sm' })}
+            >
+                <Icon aria-hidden="true" className="size-3.5" />
+                {following ? `Dejar de seguir ${noun}` : `Seguir ${noun}`}
+            </Link>
+        </Tooltip>
     );
 }

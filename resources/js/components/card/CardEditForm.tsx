@@ -1,6 +1,9 @@
 import { Form } from '@inertiajs/react';
+import { Check } from 'lucide-react';
 import { useState } from 'react';
 
+import Button from '../ui/Button';
+import { errorClasses, inputClasses, labelClasses } from '../ui/form';
 import type { Card } from '../../types';
 
 export default function CardEditForm({ card }: { card: Card }) {
@@ -19,11 +22,11 @@ export default function CardEditForm({ card }: { card: Card }) {
             action={`/cards/${card.id}`}
             method="put"
             options={{ preserveScroll: true }}
-            className="mt-4 flex flex-col gap-3"
+            className="mt-5 flex flex-col gap-1.5 border-t border-border pt-4"
         >
             {({ errors, processing, recentlySuccessful }) => (
                 <>
-                    <label htmlFor="card-title-input" className="text-sm font-medium">
+                    <label htmlFor="card-title-input" className={labelClasses}>
                         Título
                     </label>
                     <input
@@ -33,10 +36,10 @@ export default function CardEditForm({ card }: { card: Card }) {
                         onChange={(event) => setDraft({ ...draft, title: event.target.value })}
                         required
                         maxLength={255}
-                        className="rounded-md border border-zinc-300 px-2 py-1"
+                        className={`${inputClasses} w-full`}
                     />
-                    {errors.title && <p className="text-sm text-red-600">{errors.title}</p>}
-                    <label htmlFor="card-description" className="text-sm font-medium">
+                    {errors.title && <p className={errorClasses}>{errors.title}</p>}
+                    <label htmlFor="card-description" className={`${labelClasses} mt-2`}>
                         Descripción
                     </label>
                     <textarea
@@ -46,18 +49,19 @@ export default function CardEditForm({ card }: { card: Card }) {
                         onChange={(event) => setDraft({ ...draft, description: event.target.value })}
                         rows={6}
                         maxLength={10000}
-                        className="rounded-md border border-zinc-300 px-2 py-1"
+                        className={`${inputClasses} w-full`}
                     />
-                    {errors.description && <p className="text-sm text-red-600">{errors.description}</p>}
-                    <div className="flex items-center gap-3">
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="rounded-md bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50"
-                        >
+                    {errors.description && <p className={errorClasses}>{errors.description}</p>}
+                    <div className="mt-2 flex items-center gap-3">
+                        <Button type="submit" variant="primary" size="sm" loading={processing}>
                             Guardar
-                        </button>
-                        {recentlySuccessful && <p className="text-sm text-zinc-600">Guardado.</p>}
+                        </Button>
+                        {recentlySuccessful && (
+                            <p className="flex items-center gap-1 text-sm text-success-text">
+                                <Check aria-hidden="true" className="size-3.5" />
+                                Guardado.
+                            </p>
+                        )}
                     </div>
                 </>
             )}

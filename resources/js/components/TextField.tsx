@@ -1,5 +1,7 @@
 import type { InputHTMLAttributes } from 'react';
 
+import { errorClasses, inputClasses, labelClasses } from './ui/form';
+
 interface Props extends InputHTMLAttributes<HTMLInputElement> {
     name: string;
     label: string;
@@ -8,17 +10,12 @@ interface Props extends InputHTMLAttributes<HTMLInputElement> {
 
 export default function TextField({ name, label, error, ...input }: Props) {
     return (
-        <div className="flex flex-col gap-1">
-            <label htmlFor={name} className="text-sm font-medium">
+        <div className="flex flex-col gap-1.5">
+            <label htmlFor={name} className={labelClasses}>
                 {label}
             </label>
-            <input
-                id={name}
-                name={name}
-                className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 focus:outline-none"
-                {...input}
-            />
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            <input id={name} name={name} className={`${inputClasses} w-full`} {...input} />
+            {error && <p className={errorClasses}>{error}</p>}
         </div>
     );
 }

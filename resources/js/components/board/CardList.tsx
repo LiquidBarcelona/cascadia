@@ -20,7 +20,7 @@ export default function CardList({ column, cards, labels, query, drag }: CardLis
 
     return (
         <ol
-            className={`mt-3 flex min-h-8 flex-col gap-2 rounded-md ${target !== null && others.length === 0 ? 'bg-sky-100' : ''}`}
+            className={`mt-2 flex min-h-8 flex-col gap-1.5 rounded-md transition-colors ${target !== null && others.length === 0 ? 'bg-accent-soft' : ''}`}
             aria-label="Tarjetas"
             onDragOver={(event) => {
                 if (!drag?.dragged) {
@@ -72,10 +72,10 @@ export default function CardList({ column, cards, labels, query, drag }: CardLis
                             'relative',
                             drag?.dragged?.id === card.id ? 'opacity-40' : '',
                             lineAbove
-                                ? 'before:absolute before:inset-x-0 before:-top-1.5 before:h-0.5 before:bg-sky-500'
+                                ? 'before:absolute before:inset-x-0 before:-top-1 before:h-0.5 before:rounded-full before:bg-accent'
                                 : '',
                             lineBelow
-                                ? 'after:absolute after:inset-x-0 after:-bottom-1.5 after:h-0.5 after:bg-sky-500'
+                                ? 'after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:rounded-full after:bg-accent'
                                 : '',
                         ].join(' ')}
                     >

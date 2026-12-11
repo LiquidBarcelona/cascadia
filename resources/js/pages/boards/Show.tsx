@@ -71,7 +71,7 @@ export default function Show({
             />
 
             {columns.length === 0 && !can_configure && (
-                <p className="mt-6 text-zinc-600">Este tablero todavía no tiene columnas.</p>
+                <p className="mt-6 text-sm text-text-muted">Este tablero todavía no tiene columnas.</p>
             )}
 
             {columns.length > 0 && (
@@ -79,15 +79,15 @@ export default function Show({
             )}
 
             {filtering && cards.length === 0 && (
-                <p role="status" className="mt-4 text-zinc-600">
+                <p role="status" className="mt-4 text-sm text-text-muted">
                     Ninguna tarjeta coincide con la búsqueda y los filtros.
                 </p>
             )}
             {filtering && can_manage_cards && cards.length > 0 && (
-                <p className="mt-2 text-sm text-zinc-600">Quita los filtros para mover tarjetas arrastrándolas.</p>
+                <p className="mt-2 text-xs text-text-subtle">Quita los filtros para mover tarjetas arrastrándolas.</p>
             )}
 
-            <ol className="mt-6 flex snap-x gap-4 overflow-x-auto pb-4" aria-label="Columnas">
+            <ol className="mt-4 flex snap-x items-start gap-3 overflow-x-auto pb-4" aria-label="Columnas">
                 {columns.map((column, index) => (
                     <BoardColumn
                         key={column.id}

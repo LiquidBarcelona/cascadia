@@ -1,6 +1,12 @@
 import { Form, Link } from '@inertiajs/react';
+import { X } from 'lucide-react';
 
 import type { Card, User } from '../../types';
+import Avatar from '../ui/Avatar';
+import Button from '../ui/Button';
+import { iconButtonClasses } from '../ui/IconButton';
+import Tooltip from '../ui/Tooltip';
+import { compactInputClasses, errorClasses } from '../ui/form';
 
 export default function CardAssigneesEditor({
     card,
@@ -20,30 +26,34 @@ export default function CardAssigneesEditor({
 
     return (
         <section aria-labelledby="card-assignees-title" className="mt-4">
-            <h3 id="card-assignees-title" className="text-sm font-medium">
+            <h3 id="card-assignees-title" className="text-sm font-medium text-text">
                 Responsables
             </h3>
             {assignees.length === 0 ? (
-                <p className="mt-1 text-sm text-zinc-600">Nadie tiene asignada esta tarjeta.</p>
+                <p className="mt-1 text-sm text-text-muted">Nadie tiene asignada esta tarjeta.</p>
             ) : (
-                <ul className="mt-1 flex flex-wrap gap-2">
+                <ul className="mt-1.5 flex flex-wrap gap-1.5">
                     {assignees.map((assignee) => (
                         <li
                             key={assignee.id}
-                            className="flex items-center gap-1 rounded-full bg-zinc-100 py-0.5 pr-1 pl-2 text-sm"
+                            className="flex items-center gap-1.5 rounded-full border border-border
+                                bg-surface-raised py-0.5 pr-1 pl-1 text-sm"
                         >
+                            <Avatar user={assignee} size="xs" description="" />
                             {assignee.name}
                             {canEdit && (
-                                <Link
-                                    href={`/cards/${card.id}/assignees/${assignee.id}`}
-                                    method="delete"
-                                    as="button"
-                                    preserveScroll
-                                    aria-label={`Quitar a ${assignee.name}`}
-                                    className="rounded-full px-1 text-zinc-500 hover:bg-zinc-200 hover:text-zinc-900"
-                                >
-                                    ✕
-                                </Link>
+                                <Tooltip label={`Quitar a ${assignee.name}`}>
+                                    <Link
+                                        href={`/cards/${card.id}/assignees/${assignee.id}`}
+                                        method="delete"
+                                        as="button"
+                                        preserveScroll
+                                        aria-label={`Quitar a ${assignee.name}`}
+                                        className={iconButtonClasses({ variant: 'danger', size: 'sm' })}
+                                    >
+                                        <X aria-hidden="true" className="size-3.5" />
+                                    </Link>
+                                </Tooltip>
                             )}
                         </li>
                     ))}
@@ -54,7 +64,7 @@ export default function CardAssigneesEditor({
                     action={`/cards/${card.id}/assignees`}
                     method="post"
                     options={{ preserveScroll: true }}
-                    className="mt-2 flex flex-wrap items-center gap-2"
+                    className="mt-2 flex flex-wrap items-center gap-1.5"
                 >
                     {({ errors, processing }) => (
                         <>
@@ -64,7 +74,7 @@ export default function CardAssigneesEditor({
                             <select
                                 id="card-assignee-id"
                                 name="user_id"
-                                className="rounded-md border border-zinc-300 px-2 py-1 text-sm"
+                                className={`${compactInputClasses} cursor-pointer`}
                             >
                                 {available.map((user) => (
                                     <option key={user.id} value={user.id}>
@@ -72,14 +82,10 @@ export default function CardAssigneesEditor({
                                     </option>
                                 ))}
                             </select>
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="rounded-md border border-zinc-300 px-3 py-1 text-sm font-medium hover:bg-zinc-50 disabled:opacity-50"
-                            >
+                            <Button type="submit" size="sm" loading={processing}>
                                 Asignar
-                            </button>
-                            {errors.user_id && <p className="text-sm text-red-600">{errors.user_id}</p>}
+                            </Button>
+                            {errors.user_id && <p className={errorClasses}>{errors.user_id}</p>}
                         </>
                     )}
                 </Form>

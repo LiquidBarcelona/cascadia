@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
+import Logo from '../components/Logo';
 import type { SharedProps } from '../types';
 
 interface Props {
@@ -12,11 +13,14 @@ export default function AuthLayout({ title, children }: Props) {
     const { name } = usePage<SharedProps>().props;
 
     return (
-        <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-zinc-50 px-4 py-12 text-zinc-900">
-            <p className="text-2xl font-semibold">{name}</p>
+        <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-surface px-4 py-12 text-text">
+            <p className="flex items-center gap-2 text-base font-semibold">
+                <Logo className="size-5 text-accent" />
+                {name}
+            </p>
 
-            <main className="w-full max-w-sm rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
-                <h1 className="mb-6 text-xl font-semibold">{title}</h1>
+            <main className="w-full max-w-sm rounded-xl border border-border bg-surface-raised p-6 shadow-sm">
+                <h1 className="mb-5 text-lg font-semibold">{title}</h1>
                 {children}
             </main>
         </div>

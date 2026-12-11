@@ -8,21 +8,22 @@ import type { Card } from '../types';
 export default function MyTasks({ cards }: { cards: Card[] }) {
     return (
         <AppLayout>
-            <h1 className="text-2xl font-semibold">Mis tareas</h1>
+            <h1 className="text-xl font-semibold tracking-tight">Mis tareas</h1>
 
             {cards.length === 0 ? (
-                <p className="mt-6 text-zinc-600">No tienes tarjetas asignadas.</p>
+                <p className="mt-10 text-sm text-text-muted">No tienes tarjetas asignadas.</p>
             ) : (
-                <ul className="mt-6 divide-y divide-zinc-200 rounded-lg border border-zinc-200 bg-white">
+                <ul className="mt-5 divide-y divide-border rounded-lg border border-border bg-surface-raised">
                     {cards.map((card) => (
                         <li key={card.id}>
                             <Link
                                 href={`/cards/${card.id}`}
-                                className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 hover:bg-zinc-50"
+                                className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3 py-2.5
+                                    transition-colors hover:bg-surface-hover"
                             >
                                 <div className="min-w-0 flex-1">
-                                    <p className="font-medium">{card.title}</p>
-                                    <p className="mt-0.5 text-sm text-zinc-600">
+                                    <p className="text-sm font-medium">{card.title}</p>
+                                    <p className="mt-0.5 text-xs text-text-subtle">
                                         {card.column?.board?.name} · {card.column?.name}
                                     </p>
                                 </div>

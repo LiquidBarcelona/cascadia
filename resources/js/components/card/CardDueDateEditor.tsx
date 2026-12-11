@@ -2,6 +2,8 @@ import { Form, Link } from '@inertiajs/react';
 
 import type { Card } from '../../types';
 import DueDate, { dueOn } from '../DueDate';
+import Button from '../ui/Button';
+import { compactInputClasses, errorClasses } from '../ui/form';
 
 export default function CardDueDateEditor({ card, canEdit }: { card: Card; canEdit: boolean }) {
     const date = dueOn(card);
@@ -12,11 +14,11 @@ export default function CardDueDateEditor({ card, canEdit }: { card: Card; canEd
 
     return (
         <section aria-labelledby="card-due-title" className="mt-4">
-            <h3 id="card-due-title" className="text-sm font-medium">
+            <h3 id="card-due-title" className="text-sm font-medium text-text">
                 Vencimiento
             </h3>
             {date && (
-                <div className="mt-1">
+                <div className="mt-1.5">
                     <DueDate card={card} />
                 </div>
             )}
@@ -27,7 +29,7 @@ export default function CardDueDateEditor({ card, canEdit }: { card: Card; canEd
                     action={`/cards/${card.id}/due-date`}
                     method="put"
                     options={{ preserveScroll: true }}
-                    className="mt-2 flex flex-wrap items-center gap-2"
+                    className="mt-2 flex flex-wrap items-center gap-1.5"
                 >
                     {({ errors, processing }) => (
                         <>
@@ -40,27 +42,24 @@ export default function CardDueDateEditor({ card, canEdit }: { card: Card; canEd
                                 name="due_on"
                                 defaultValue={date ?? ''}
                                 required
-                                className="rounded-md border border-zinc-300 px-2 py-1 text-sm"
+                                className={compactInputClasses}
                             />
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="rounded-md border border-zinc-300 px-3 py-1 text-sm font-medium hover:bg-zinc-50 disabled:opacity-50"
-                            >
+                            <Button type="submit" size="sm" loading={processing}>
                                 Guardar fecha
-                            </button>
+                            </Button>
                             {date && (
                                 <Link
                                     href={`/cards/${card.id}/due-date`}
                                     method="delete"
                                     as="button"
                                     preserveScroll
-                                    className="px-2 py-1 text-sm text-zinc-600 hover:text-zinc-900"
+                                    className="rounded-md px-2 py-1 text-sm font-medium text-text-muted
+                                        transition-colors hover:bg-surface-hover hover:text-text"
                                 >
                                     Quitar fecha
                                 </Link>
                             )}
-                            {errors.due_on && <p className="w-full text-sm text-red-600">{errors.due_on}</p>}
+                            {errors.due_on && <p className={`w-full ${errorClasses}`}>{errors.due_on}</p>}
                         </>
                     )}
                 </Form>
