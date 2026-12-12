@@ -21,6 +21,8 @@ interface Notice {
     message: string;
     tone: ToastTone;
     action?: ToastAction;
+    /** When it goes away on its own, so a newer toast does not restart its clock. */
+    expiresAt: number;
 }
 
 const LIFETIME: Record<ToastTone, number> = { success: 6000, danger: 9000 };
@@ -80,7 +82,7 @@ export function toast(message: string, tone: ToastTone = 'danger', action?: Toas
     shown.set(tone, message);
     next += 1;
     const id = next;
-    publish([...notices, { id, message, tone, action }]);
+    publish([...notices, { id, message, tone, action, expiresAt: Date.now() + LIFETIME[tone] }]);
 
     return () => dismiss(id);
 }
@@ -171,7 +173,11 @@ function useModalHost(): HTMLDialogElement | null {
             setModal([...document.querySelectorAll('dialog')].findLast((d) => d.matches(':modal')) ?? null);
         const observer = new MutationObserver(find);
         // childList too: a page change can take an open dialog away without closing it.
-        observer.observe(document.body, { subtree: true, childList: true, attributeFilter: ['open'] });
+        observer.observe(document.body, {
+            subtree: true,
+            childList: true,
+            attributeFilter: ['open'],
+        });
         find();
 
         return () => observer.disconnect();
@@ -238,7 +244,9 @@ export function Toasts() {
         // and are raised again so they sit above a dialog opened after them.
         host.current?.hidePopover();
         host.current?.showPopover();
-        const timers = current.map((notice) => setTimeout(() => dismiss(notice.id), LIFETIME[notice.tone]));
+        const timers = current.map((notice) =>
+            setTimeout(() => dismiss(notice.id), Math.max(0, notice.expiresAt - Date.now())),
+        );
 
         return () => timers.forEach(clearTimeout);
     }, [current, modal]);
