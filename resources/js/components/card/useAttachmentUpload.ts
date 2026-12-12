@@ -27,7 +27,7 @@ export default function useAttachmentUpload(cardId: number): AttachmentUpload {
             setProgress({ files: files.length, percentage: 0 });
             router.post(
                 `/cards/${cardId}/attachments`,
-                { _form: 'new-attachments', files },
+                { files },
                 {
                     forceFormData: true,
                     preserveScroll: true,

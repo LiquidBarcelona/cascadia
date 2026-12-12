@@ -17,7 +17,6 @@ import {
     useSortable,
     verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { router } from '@inertiajs/react';
 import { ArrowDown, ArrowUp, Eye, EyeOff, MoreHorizontal, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -27,9 +26,9 @@ import useStoredFlag from '../useStoredFlag';
 import Button from '../ui/Button';
 import { iconButtonClasses } from '../ui/IconButton';
 import Menu, { MenuItem, MenuSeparator } from '../ui/Menu';
-import { toast } from '../ui/Toast';
 import Tooltip from '../ui/Tooltip';
 import { compactInputClasses, progressClasses } from '../ui/form';
+import { changeCard } from './changeCard';
 
 type Items = ChecklistItem[];
 
@@ -232,9 +231,16 @@ function ItemEditor({ card, item, onClose }: { card: Card; item: ChecklistItem; 
         if (wanted === '' || wanted === item.text) {
             return;
         }
-        changeItems(card, (items) =>
-            items.map((other) => (other.id === item.id ? { ...other, text: wanted } : other)),
-        ).put(`/checklist-items/${item.id}`, { text: wanted }, failing(`No se ha cambiado «${item.text}»`));
+        changeItems(
+            card,
+            (items) => items.map((other) => (other.id === item.id ? { ...other, text: wanted } : other)),
+            {
+                method: 'put',
+                url: `/checklist-items/${item.id}`,
+                data: { text: wanted },
+                failure: `No se ha cambiado «${item.text}»`,
+            },
+        );
     };
 
     return (
@@ -326,10 +332,11 @@ function ItemMenu({ card, item, index, count, onEdit }: ItemMenuProps) {
                     <MenuItem
                         onClick={() => {
                             close();
-                            changeItems(card, (items) => items.filter((other) => other.id !== item.id)).delete(
-                                `/checklist-items/${item.id}`,
-                                failing(`No se ha eliminado «${item.text}»`),
-                            );
+                            changeItems(card, (items) => items.filter((other) => other.id !== item.id), {
+                                method: 'delete',
+                                url: `/checklist-items/${item.id}`,
+                                failure: `No se ha eliminado «${item.text}»`,
+                            });
                         }}
                     >
                         <Trash2 aria-hidden="true" className="size-4 text-danger-text" />
@@ -356,11 +363,12 @@ function ChecklistComposer({ card, onClose }: { card: Card; onClose: () => void 
             return;
         }
 
-        changeItems(card, (items) => [...items, pendingItem(card, wanted, items.length)]).post(
-            `/cards/${card.id}/checklist-items`,
-            { _form: 'new-checklist-item', text: wanted },
-            { errorBag: 'new-checklist-item', ...failing(`No se ha añadido «${wanted}»`) },
-        );
+        changeItems(card, (items) => [...items, pendingItem(card, wanted, items.length)], {
+            method: 'post',
+            url: `/cards/${card.id}/checklist-items`,
+            data: { text: wanted },
+            failure: `No se ha añadido «${wanted}»`,
+        });
     };
 
     return (
@@ -401,55 +409,47 @@ function ChecklistComposer({ card, onClose }: { card: Card; onClose: () => void 
 }
 
 /** Shows a change to the card's checklist on the open card and on its tile before the server answers. */
-function changeItems(card: Card, change: (items: Items) => Items) {
-    const apply = (other: Card) => ({ ...other, checklist_items: change(other.checklist_items ?? []) });
-
-    return router.optimistic<{ card: Card | null; cards: Card[] }>((props) => ({
-        card: props.card?.id === card.id ? apply(props.card) : props.card,
-        cards: props.cards.map((tile) => (tile.id === card.id ? apply(tile) : tile)),
-    }));
+function changeItems(
+    card: Card,
+    change: (items: Items) => Items,
+    request: {
+        method: 'post' | 'put' | 'delete';
+        url: string;
+        data?: Record<string, string | number>;
+        failure: string;
+    },
+) {
+    changeCard(card, {
+        ...request,
+        apply: (other) => ({ ...other, checklist_items: change(other.checklist_items ?? []) }),
+    });
 }
 
 function toggle(card: Card, item: ChecklistItem) {
     const done = !item.done;
-    const request = changeItems(card, (items) =>
-        items.map((other) => (other.id === item.id ? { ...other, done } : other)),
-    );
-    const url = `/checklist-items/${item.id}/completion`;
-    const options = failing(`No se ha ${done ? 'marcado' : 'desmarcado'} «${item.text}»`);
 
-    if (done) {
-        request.post(url, {}, options);
-    } else {
-        request.delete(url, options);
-    }
+    changeItems(card, (items) => items.map((other) => (other.id === item.id ? { ...other, done } : other)), {
+        method: done ? 'post' : 'delete',
+        url: `/checklist-items/${item.id}/completion`,
+        failure: `No se ha ${done ? 'marcado' : 'desmarcado'} «${item.text}»`,
+    });
 }
 
 function move(card: Card, item: ChecklistItem, position: number) {
-    changeItems(card, (items) => {
-        const from = items.findIndex((other) => other.id === item.id);
+    changeItems(
+        card,
+        (items) => {
+            const from = items.findIndex((other) => other.id === item.id);
 
-        return from === -1 ? items : arrayMove(items, from, position);
-    }).put(`/checklist-items/${item.id}/position`, { position }, failing(`No se ha movido «${item.text}»`));
-}
-
-function failing(failure: string) {
-    const fail = (reason?: string) => toast(reason ? `${failure}: ${reason}` : `${failure}.`);
-
-    return {
-        preserveScroll: true,
-        onError: (errors: Record<string, string>) => fail(Object.values(errors)[0]),
-        onHttpException: () => {
-            fail();
-
-            return false;
+            return from === -1 ? items : arrayMove(items, from, position);
         },
-        onNetworkError: () => {
-            fail('no hay conexión');
-
-            return false;
+        {
+            method: 'put',
+            url: `/checklist-items/${item.id}/position`,
+            data: { position },
+            failure: `No se ha movido «${item.text}»`,
         },
-    };
+    );
 }
 
 let nextPendingId = -1;
