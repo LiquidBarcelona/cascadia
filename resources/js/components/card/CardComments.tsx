@@ -2,65 +2,47 @@ import { Form, Link, usePage } from '@inertiajs/react';
 import { useId, useRef, useState } from 'react';
 
 import type { Card, Comment, SharedProps, User } from '../../types';
+import RelativeTime from '../RelativeTime';
 import Avatar from '../ui/Avatar';
 import Button from '../ui/Button';
 import { compactInputClasses, errorClasses } from '../ui/form';
 
-interface Props {
-    card: Card;
-    comments: Comment[];
-    mentionable: User[];
-}
-
-export default function CardComments({ card, comments, mentionable }: Props) {
+/** The new-comment form: it sits on top of the card's timeline. */
+export function CommentComposer({ card, mentionable }: { card: Card; mentionable: User[] }) {
     const [formKey, setFormKey] = useState(0);
 
     return (
-        <section aria-labelledby="card-comments-title">
-            <h3 id="card-comments-title" className="mb-3 text-sm font-medium text-text">
-                Comentarios
-            </h3>
-            {comments.length === 0 ? (
-                <p className="text-sm text-text-muted">Todavía no hay comentarios.</p>
-            ) : (
-                <ol className="flex flex-col gap-3.5">
-                    {comments.map((comment) => (
-                        <CommentItem key={comment.id} comment={comment} mentionable={mentionable} />
-                    ))}
-                </ol>
+        <Form
+            key={formKey}
+            action={`/cards/${card.id}/comments`}
+            method="post"
+            errorBag="new-comment"
+            options={{ preserveScroll: true }}
+            onSuccess={() => setFormKey((key) => key + 1)}
+            className="flex flex-col gap-2"
+        >
+            {({ errors, processing }) => (
+                <>
+                    <input type="hidden" name="_form" value="new-comment" />
+                    <label htmlFor="new-comment-body" className="sr-only">
+                        Nuevo comentario
+                    </label>
+                    <MentionTextarea
+                        id="new-comment-body"
+                        mentionable={mentionable}
+                        placeholder="Escribe un comentario. Usa @ para mencionar a alguien."
+                    />
+                    {errors.body && <p className={errorClasses}>{errors.body}</p>}
+                    <Button type="submit" variant="primary" size="sm" loading={processing} className="self-start">
+                        Comentar
+                    </Button>
+                </>
             )}
-            <Form
-                key={formKey}
-                action={`/cards/${card.id}/comments`}
-                method="post"
-                errorBag="new-comment"
-                options={{ preserveScroll: true }}
-                onSuccess={() => setFormKey((key) => key + 1)}
-                className="mt-3 flex flex-col gap-2"
-            >
-                {({ errors, processing }) => (
-                    <>
-                        <input type="hidden" name="_form" value="new-comment" />
-                        <label htmlFor="new-comment-body" className="sr-only">
-                            Nuevo comentario
-                        </label>
-                        <MentionTextarea
-                            id="new-comment-body"
-                            mentionable={mentionable}
-                            placeholder="Escribe un comentario. Usa @ para mencionar a alguien."
-                        />
-                        {errors.body && <p className={errorClasses}>{errors.body}</p>}
-                        <Button type="submit" variant="primary" size="sm" loading={processing} className="self-start">
-                            Comentar
-                        </Button>
-                    </>
-                )}
-            </Form>
-        </section>
+        </Form>
     );
 }
 
-function CommentItem({ comment, mentionable }: { comment: Comment; mentionable: User[] }) {
+export function CommentItem({ comment, mentionable }: { comment: Comment; mentionable: User[] }) {
     const { auth } = usePage<SharedProps>().props;
     const [editing, setEditing] = useState(false);
     const isAuthor = auth.user?.id === comment.user_id;
@@ -72,9 +54,7 @@ function CommentItem({ comment, mentionable }: { comment: Comment; mentionable: 
             <div className="min-w-0 flex-1">
                 <p className="text-text">
                     <span className="font-medium">{comment.user.name}</span>{' '}
-                    <time dateTime={comment.created_at} className="text-xs text-text-subtle">
-                        {formatTime(comment.created_at)}
-                    </time>
+                    <RelativeTime timestamp={comment.created_at} className="text-xs text-text-subtle" />
                 </p>
                 {editing ? (
                     <Form
@@ -111,7 +91,10 @@ function CommentItem({ comment, mentionable }: { comment: Comment; mentionable: 
                     </Form>
                 ) : (
                     <>
-                        <p className="mt-0.5 whitespace-pre-line text-text">
+                        <p
+                            className="mt-1 rounded-lg border border-border bg-surface-raised px-3 py-2 whitespace-pre-line
+                                text-text"
+                        >
                             <CommentBody comment={comment} />
                         </p>
                         {isAuthor && (
@@ -283,8 +266,4 @@ function MentionTextarea({ id, mentionable, defaultValue = '', placeholder, auto
 
 function escapeRegExp(text: string): string {
     return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function formatTime(timestamp: string): string {
-    return new Date(timestamp).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
 }

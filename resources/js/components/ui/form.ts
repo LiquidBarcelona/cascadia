@@ -22,3 +22,17 @@ export const headingInputClasses =
 export const labelClasses = 'text-sm font-medium text-text';
 
 export const errorClasses = 'text-sm text-danger-text';
+
+/** A native `<progress>` drawn as a slim bar. */
+export function progressClasses(tone: 'accent' | 'success'): string {
+    const fill =
+        tone === 'success'
+            ? '[&::-webkit-progress-value]:bg-success [&::-moz-progress-bar]:bg-success'
+            : '[&::-webkit-progress-value]:bg-accent [&::-moz-progress-bar]:bg-accent';
+
+    return (
+        'h-1.5 w-full appearance-none overflow-hidden rounded-full border-0 bg-border ' +
+        '[&::-webkit-progress-bar]:bg-border [&::-webkit-progress-value]:rounded-full ' +
+        `[&::-webkit-progress-value]:transition-[width] ${fill}`
+    );
+}
