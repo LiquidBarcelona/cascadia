@@ -1,13 +1,16 @@
-import { Form, Link, usePage } from '@inertiajs/react';
+import { Form, Link, router, usePage } from '@inertiajs/react';
 import { ArrowLeft, Plus, Trash2, UserMinus } from 'lucide-react';
+import { useState } from 'react';
 
 import LabelBadge, { labelColours } from '../../components/LabelBadge';
+import BackgroundPicker from '../../components/board/BackgroundPicker';
+import { backgroundOf } from '../../components/board/backgrounds';
 import Avatar from '../../components/ui/Avatar';
 import Button, { buttonClasses } from '../../components/ui/Button';
 import RadioCard from '../../components/ui/RadioCard';
 import { compactInputClasses, errorClasses, inputClasses, labelClasses } from '../../components/ui/form';
 import AppLayout from '../../layouts/AppLayout';
-import type { Board, BoardMember, BoardRole, Label, SharedProps, User, Workspace } from '../../types';
+import type { Board, BoardBackground, BoardMember, BoardRole, Label, SharedProps, User, Workspace } from '../../types';
 
 const roleOptions: { value: BoardRole; label: string }[] = [
     { value: 'admin', label: 'Administrador' },
@@ -67,6 +70,9 @@ export default function Edit({ board, workspace, members, candidates, labels }: 
                     </fieldset>
                 )}
             </Form>
+
+            <h2 className="mt-8 text-sm font-semibold text-text-muted">Fondo</h2>
+            <BackgroundSettings board={board} />
 
             <h2 className="mt-8 text-sm font-semibold text-text-muted">Miembros</h2>
             <ul className="mt-3 max-w-3xl divide-y divide-border rounded-lg border border-border bg-surface-raised">
@@ -318,6 +324,53 @@ function LabelFields({ formName, label, errors }: LabelFieldsProps) {
                 </div>
                 {errors.colour && <p className={`mt-1 ${errorClasses}`}>{errors.colour}</p>}
             </fieldset>
+        </div>
+    );
+}
+
+/** Each swatch saves at once, like the visibility choice above, and the miniature board previews it. */
+function BackgroundSettings({ board }: { board: Board }) {
+    const [selected, setSelected] = useState(board.background);
+    const [stored, setStored] = useState(board.background);
+    // Someone else's change, or the page reloading, moves the choice with the stored value.
+    if (stored !== board.background) {
+        setStored(board.background);
+        setSelected(board.background);
+    }
+
+    const change = (background: BoardBackground) => {
+        setSelected(background);
+        router.put(
+            `/boards/${board.id}/background`,
+            { background },
+            {
+                preserveScroll: true,
+                onError: () => setSelected(board.background),
+            },
+        );
+    };
+
+    return (
+        <div className="mt-3 flex max-w-xl flex-col gap-4 sm:flex-row sm:items-start">
+            <div
+                aria-hidden="true"
+                style={{ background: backgroundOf(selected) }}
+                className="flex h-28 w-full shrink-0 gap-1.5 rounded-lg border border-border p-2 sm:w-44"
+            >
+                {[3, 2, 1].map((cards, column) => (
+                    <span
+                        key={column}
+                        className="flex w-1/3 flex-col gap-1 self-start rounded-md bg-surface-sunken p-1"
+                    >
+                        {Array.from({ length: cards }, (_, card) => (
+                            <span key={card} className="h-3 rounded-sm bg-surface-raised shadow-xs" />
+                        ))}
+                    </span>
+                ))}
+            </div>
+            <div className="flex-1">
+                <BackgroundPicker value={selected} onChange={change} />
+            </div>
         </div>
     );
 }

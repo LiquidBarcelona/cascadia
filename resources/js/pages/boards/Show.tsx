@@ -4,6 +4,8 @@ import { echoIsConfigured } from '@laravel/echo-react';
 import { useState } from 'react';
 
 import ArchivedDialog from '../../components/board/ArchivedDialog';
+import BackgroundDialog from '../../components/board/BackgroundDialog';
+import { backgroundOf } from '../../components/board/backgrounds';
 import BoardColumn from '../../components/board/BoardColumn';
 import { ActiveFilters, BoardSearch, FilterMenu, filterQuery, isFiltering } from '../../components/board/BoardFilters';
 import BoardHeader from '../../components/board/BoardHeader';
@@ -21,7 +23,18 @@ import useCollapsedColumns from '../../components/board/useCollapsedColumns';
 import useStripScroll from '../../components/board/useStripScroll';
 import CardPanel from '../../components/card/CardPanel';
 import AppLayout from '../../layouts/AppLayout';
-import type { Activity, Board, Card, CardFilters, Column, Comment, Label, User, Workspace } from '../../types';
+import type {
+    Activity,
+    Board,
+    BoardBackground,
+    Card,
+    CardFilters,
+    Column,
+    Comment,
+    Label,
+    User,
+    Workspace,
+} from '../../types';
 
 interface Props {
     board: Board;
@@ -86,51 +99,68 @@ export default function Show({
     const ghosts = useCardMotion(drag.cards, !dragging);
     const [archivedOpen, setArchivedOpen] = useState(false);
     const [shortcutsOpen, setShortcutsOpen] = useState(false);
+    const [backgroundPreview, setBackgroundPreview] = useState<BoardBackground | null>(null);
+    const background = backgroundPreview ?? board.background;
     // Archived columns only reach admins; the server already leaves them out for everyone else.
     const archivedCount = archived_cards.length + archived_columns.length;
 
     return (
-        <AppLayout variant="full">
+        <AppLayout variant="full" background={backgroundOf(background)}>
             {echoIsConfigured() && <BoardUpdates board={board} cardId={card?.id ?? null} query={query} />}
             <BoardPresence board={board} cardId={card?.id ?? null}>
-                <BoardHeader
-                    board={board}
-                    workspace={workspace}
-                    members={members}
-                    favourite={favourite}
-                    following={following_board}
-                    canArchive={can_archive}
-                    canConfigure={can_configure}
-                    archivedCount={archivedCount}
-                    onOpenArchived={() => setArchivedOpen(true)}
-                    onOpenShortcuts={() => setShortcutsOpen(true)}
-                    tools={
-                        columns.length > 0 && (
-                            <>
-                                <BoardSearch board={board} filters={filters} />
-                                <FilterMenu board={board} filters={filters} labels={labels} assignable={assignable} />
-                            </>
-                        )
+                {/* On a coloured board the header and its notes sit on a raised panel, so their text keeps the contrast it has on the neutral page. */}
+                <div
+                    className={
+                        background === 'neutral'
+                            ? 'shrink-0'
+                            : 'shrink-0 rounded-lg bg-surface-raised/95 px-2.5 py-2 shadow-sm backdrop-blur-sm'
                     }
-                    viewers={<BoardViewers />}
-                />
+                >
+                    <BoardHeader
+                        board={board}
+                        workspace={workspace}
+                        members={members}
+                        favourite={favourite}
+                        following={following_board}
+                        canArchive={can_archive}
+                        canConfigure={can_configure}
+                        archivedCount={archivedCount}
+                        onOpenArchived={() => setArchivedOpen(true)}
+                        onOpenShortcuts={() => setShortcutsOpen(true)}
+                        onChangeBackground={() => setBackgroundPreview(board.background)}
+                        tools={
+                            columns.length > 0 && (
+                                <>
+                                    <BoardSearch board={board} filters={filters} />
+                                    <FilterMenu
+                                        board={board}
+                                        filters={filters}
+                                        labels={labels}
+                                        assignable={assignable}
+                                    />
+                                </>
+                            )
+                        }
+                        viewers={<BoardViewers />}
+                    />
 
-                {columns.length === 0 && !can_configure && (
-                    <p className="mt-6 text-sm text-text-muted">Este tablero todavía no tiene columnas.</p>
-                )}
+                    {columns.length === 0 && !can_configure && (
+                        <p className="mt-6 text-sm text-text-muted">Este tablero todavía no tiene columnas.</p>
+                    )}
 
-                <ActiveFilters board={board} filters={filters} labels={labels} assignable={assignable} />
+                    <ActiveFilters board={board} filters={filters} labels={labels} assignable={assignable} />
 
-                {filtering && cards.length === 0 && (
-                    <p role="status" className="mt-4 text-sm text-text-muted">
-                        Ninguna tarjeta coincide con la búsqueda y los filtros.
-                    </p>
-                )}
-                {filtering && can_manage_cards && cards.length > 0 && (
-                    <p className="mt-2 text-xs text-text-subtle">
-                        Quita los filtros para mover tarjetas arrastrándolas.
-                    </p>
-                )}
+                    {filtering && cards.length === 0 && (
+                        <p role="status" className="mt-4 text-sm text-text-muted">
+                            Ninguna tarjeta coincide con la búsqueda y los filtros.
+                        </p>
+                    )}
+                    {filtering && can_manage_cards && cards.length > 0 && (
+                        <p className="mt-2 text-xs text-text-subtle">
+                            Quita los filtros para mover tarjetas arrastrándolas.
+                        </p>
+                    )}
+                </div>
 
                 <BoardKeyboard
                     board={board}
@@ -193,6 +223,8 @@ export default function Show({
                         </DragOverlay>
                     </DndContext>
                 </BoardKeyboard>
+
+                <BackgroundDialog board={board} preview={backgroundPreview} onPreview={setBackgroundPreview} />
 
                 <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
 

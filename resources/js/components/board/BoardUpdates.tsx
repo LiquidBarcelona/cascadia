@@ -6,7 +6,15 @@ import type { Board } from '../../types';
 import { forgetLiveUpdate, whenLiveUpdatesResume } from '../liveUpdates';
 
 /** The props a board event can change; a reload asks for these and nothing else. */
-type BoardProp = 'columns' | 'archived_columns' | 'cards' | 'archived_cards' | 'card' | 'activities' | 'comments';
+type BoardProp =
+    | 'board'
+    | 'columns'
+    | 'archived_columns'
+    | 'cards'
+    | 'archived_cards'
+    | 'card'
+    | 'activities'
+    | 'comments';
 
 /** A burst of events — a column archived, a list of cards pasted — becomes one request. */
 const COALESCE = 120;
@@ -92,6 +100,8 @@ export default function BoardUpdates({ board, cardId, query }: Props) {
         ask('cards');
         askForOpenCard(card_id, 'card', 'activities', 'comments');
     });
+
+    useEcho(channel, 'BoardUpdated', () => ask('board'));
 
     // A column archived hides its cards, and a restored one brings them back.
     useEcho(channel, 'ColumnsChanged', () => ask('columns', 'archived_columns', 'cards'));

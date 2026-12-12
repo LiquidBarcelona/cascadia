@@ -24,7 +24,7 @@ export default function NewColumnForm({ board }: { board: Board }) {
                 type="button"
                 onClick={() => setOpen(true)}
                 className="flex w-full cursor-pointer items-center gap-1.5 rounded-lg border border-dashed
-                    border-border-strong px-3 py-2 text-sm font-medium text-text-muted transition-colors
+                    border-border-strong bg-surface-raised/85 px-3 py-2 text-sm font-medium text-text-muted transition-colors
                     hover:bg-surface-hover hover:text-text"
             >
                 <Plus aria-hidden="true" className="size-4" />

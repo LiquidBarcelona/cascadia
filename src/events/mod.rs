@@ -61,6 +61,13 @@ pub struct ColumnsChanged {
     pub board_id: u64,
 }
 
+/// The board's own settings changed (for now, its background).
+#[derive(Event)]
+#[event(broadcast(private = "boards.{board_id}"))]
+pub struct BoardUpdated {
+    pub board_id: u64,
+}
+
 /// A notice written for one user, so their header bell counts it without a refresh.
 #[derive(Event)]
 #[event(broadcast(private = "users.{user_id}"))]
@@ -81,6 +88,10 @@ pub async fn columns_changed(board: &Board) -> laravel::Result<()> {
     broadcast::event(ColumnsChanged { board_id: board.id })
         .to_others()
         .await
+}
+
+pub async fn board_updated(board: &Board) -> laravel::Result<()> {
+    broadcast::event(BoardUpdated { board_id: board.id }).to_others().await
 }
 
 pub async fn notification_received(user_id: u64) -> laravel::Result<()> {

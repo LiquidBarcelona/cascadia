@@ -47,11 +47,31 @@ export interface WorkspaceMembership extends Workspace {
 
 export type BoardVisibility = 'private' | 'workspace';
 
+export type BoardBackground =
+    | 'neutral'
+    | 'blue'
+    | 'sky'
+    | 'teal'
+    | 'green'
+    | 'lime'
+    | 'yellow'
+    | 'orange'
+    | 'red'
+    | 'pink'
+    | 'purple'
+    | 'dawn'
+    | 'ocean'
+    | 'meadow'
+    | 'dusk'
+    | 'peach'
+    | 'lagoon';
+
 export interface Board {
     id: number;
     workspace_id: number;
     name: string;
     visibility: BoardVisibility;
+    background: BoardBackground;
     archived_at: string | null;
     created_at: string;
     updated_at: string;

@@ -63,6 +63,30 @@
     --success-border: oklch(0.85 0.08 155);
     --success-text: oklch(0.44 0.11 155);
 
+    /*
+     * Board backgrounds: the curated set an admin picks from (`BoardBackground` on the
+     * server). Used through `var()` by `components/board/backgrounds.ts`, never as
+     * utilities. The board header and the strip's loose controls sit on a raised
+     * surface over them, so these never carry text directly.
+     */
+    --board-neutral: var(--surface);
+    --board-blue: oklch(0.6 0.13 255);
+    --board-sky: oklch(0.7 0.11 225);
+    --board-teal: oklch(0.65 0.1 190);
+    --board-green: oklch(0.64 0.12 150);
+    --board-lime: oklch(0.75 0.14 125);
+    --board-yellow: oklch(0.83 0.13 90);
+    --board-orange: oklch(0.72 0.15 55);
+    --board-red: oklch(0.62 0.17 25);
+    --board-pink: oklch(0.7 0.14 350);
+    --board-purple: oklch(0.58 0.14 300);
+    --board-dawn: linear-gradient(135deg, oklch(0.88 0.07 60), oklch(0.8 0.1 350));
+    --board-ocean: linear-gradient(135deg, oklch(0.85 0.06 220), oklch(0.68 0.1 250));
+    --board-meadow: linear-gradient(135deg, oklch(0.9 0.08 120), oklch(0.74 0.1 165));
+    --board-dusk: linear-gradient(135deg, oklch(0.78 0.08 290), oklch(0.66 0.11 265));
+    --board-peach: linear-gradient(135deg, oklch(0.92 0.05 80), oklch(0.82 0.09 35));
+    --board-lagoon: linear-gradient(135deg, oklch(0.88 0.06 185), oklch(0.72 0.09 215));
+
     /* Radii. */
     --radius-xs: 0.1875rem;
     --radius-sm: 0.25rem;
