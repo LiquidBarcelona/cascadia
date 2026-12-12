@@ -128,6 +128,7 @@ pub async fn show(
     let board = board_of(&card).await?;
     user.authorize(BoardPolicy::view, &board).await?;
 
+    board.record_visit(&user).await?;
     head::merge(Head::new().title(format!("{} · {}", card.title, board.name)));
 
     boards::board_page(&user, &board, Some(card), filters).await

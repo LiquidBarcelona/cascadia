@@ -3,6 +3,7 @@ import { useEcho } from '@laravel/echo-react';
 import { Bell } from 'lucide-react';
 
 import type { AppNotification, NotificationSummary } from '../types';
+import { isoDate, localToday, toDate } from './DueDate';
 import { iconButtonClasses } from './ui/IconButton';
 import Popover from './ui/Popover';
 import Tooltip from './ui/Tooltip';
@@ -69,13 +70,26 @@ export default function NotificationBell({ notifications }: { notifications: Not
                     {recent.length === 0 ? (
                         <p className="px-3 py-8 text-center text-sm text-text-muted">No tienes avisos.</p>
                     ) : (
-                        <ul className="divide-y divide-border">
-                            {recent.map((notification) => (
-                                <li key={notification.id}>
-                                    <NotificationItem notification={notification} onOpen={close} />
-                                </li>
+                        <div className="max-h-[min(32rem,70dvh)] overflow-y-auto">
+                            {byDay(recent).map(({ day, notifications: ofDay }) => (
+                                <section key={day} aria-label={dayLabel(day)}>
+                                    <h3
+                                        aria-hidden="true"
+                                        className="sticky top-0 border-b border-border bg-surface-raised px-3 py-1.5
+                                            text-xs font-semibold text-text-subtle"
+                                    >
+                                        {dayLabel(day)}
+                                    </h3>
+                                    <ul className="divide-y divide-border">
+                                        {ofDay.map((notification) => (
+                                            <li key={notification.id}>
+                                                <NotificationItem notification={notification} onOpen={close} />
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </section>
                             ))}
-                        </ul>
+                        </div>
                     )}
                 </>
             )}
@@ -127,6 +141,41 @@ function describe({ type, data }: AppNotification): string {
     }
 }
 
+/** Newest day first, as the notices already come; each day is a local calendar day. */
+function byDay(notifications: AppNotification[]): { day: string; notifications: AppNotification[] }[] {
+    const days: { day: string; notifications: AppNotification[] }[] = [];
+    for (const notification of notifications) {
+        const day = isoDate(new Date(notification.created_at));
+        const last = days.at(-1);
+        if (last?.day === day) {
+            last.notifications.push(notification);
+        } else {
+            days.push({ day, notifications: [notification] });
+        }
+    }
+
+    return days;
+}
+
+function dayLabel(day: string): string {
+    if (day === localToday()) {
+        return 'Hoy';
+    }
+    if (day === localToday(-1)) {
+        return 'Ayer';
+    }
+    const date = toDate(day);
+    const thisYear = date.getFullYear() === new Date().getFullYear();
+    const label = date.toLocaleDateString('es-ES', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: thisYear ? undefined : 'numeric',
+    });
+
+    return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
 function formatTime(timestamp: string): string {
-    return new Date(timestamp).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
+    return new Date(timestamp).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
 }

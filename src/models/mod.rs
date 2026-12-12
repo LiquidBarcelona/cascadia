@@ -13,7 +13,9 @@ mod workspace;
 
 pub use activity::{Activity, ActivityFactory, ActivityType};
 pub use attachment::{Attachment, AttachmentFactory};
-pub use board::{Board, BoardBackground, BoardFactory, BoardMembership, BoardPolicy, BoardRole, BoardVisibility};
+pub use board::{
+    Board, BoardBackground, BoardFactory, BoardMembership, BoardPolicy, BoardRole, BoardVisibility, BoardVisit,
+};
 pub use card::{Card, CardFactory};
 pub use checklist_item::{ChecklistItem, ChecklistItemFactory};
 pub use column::{Column, ColumnFactory};

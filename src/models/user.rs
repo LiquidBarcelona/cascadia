@@ -3,7 +3,7 @@ use laravel::hash::PasswordHash;
 use laravel::model::{BelongsToMany, Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
-use crate::models::{Board, Membership, Workspace};
+use crate::models::{Board, BoardVisit, Membership, Workspace};
 
 #[model]
 #[derive(Authenticatable)]
@@ -23,6 +23,8 @@ pub struct User {
     pub workspaces: BelongsToMany<Workspace, Membership>,
     #[belongs_to_many(table = "board_favourites")]
     pub favourite_boards: BelongsToMany<Board>,
+    #[belongs_to_many]
+    pub visited_boards: BelongsToMany<Board, BoardVisit>,
 }
 
 #[factory(User)]
