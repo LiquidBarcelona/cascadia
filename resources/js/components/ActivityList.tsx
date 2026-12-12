@@ -86,7 +86,7 @@ export function describe({ type, data }: Activity): string {
         case 'cover_set':
             return data.attachment
                 ? `puso «${data.attachment}» como portada`
-                : `puso una portada ${colourName(data.colour).toLowerCase()}`;
+                : `puso una portada de color ${colourName(data.colour).toLowerCase()}`;
         case 'cover_removed':
             return 'quitó la portada';
         case 'column_added':
