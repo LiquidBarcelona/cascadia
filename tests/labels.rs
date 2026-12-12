@@ -1,5 +1,6 @@
 use app::models::{
-    Board, BoardMembership, BoardRole, Card, Column, Label, LabelColour, Membership, User, Workspace, WorkspaceRole,
+    Activity, ActivityType, Board, BoardMembership, BoardRole, Card, Column, Label, LabelColour, Membership, User,
+    Workspace, WorkspaceRole,
 };
 use laravel::model::{create, joined};
 use laravel::testing::prelude::*;
@@ -27,6 +28,78 @@ async fn board_admins_create_labels_in_board_settings(app: Application) -> larav
         .component("boards/Edit")
         .has_count("labels", 1)
         .equals("labels.0.id", labels[0].id);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn board_admins_create_a_label_on_a_card_from_its_picker(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let admin = board_user(&board, BoardRole::Admin).await?;
+    let task = card(&board).await?;
+
+    app.post(format!("/boards/{}/labels", board.id))
+        .acting_as(&admin)
+        .form([
+            ("name", "Bloqueado"),
+            ("colour", "purple"),
+            ("card_id", &task.id.to_string()),
+        ])
+        .await
+        .assert_redirect_to(format!("/cards/{}", task.id));
+
+    let labels = board.labels().get().await?;
+    assert_eq!(labels.len(), 1);
+    assert_eq!(labels[0].name, "Bloqueado");
+    assert_eq!(labels[0].colour, LabelColour::Purple);
+    assert!(task.labels().find(labels[0].id).await?.is_some());
+    assert_eq!(
+        task.activities().pluck(Activity::r#type).await?,
+        vec![ActivityType::LabelAdded]
+    );
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_label_created_from_a_picker_needs_a_card_of_the_same_board(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let admin = board_user(&board, BoardRole::Admin).await?;
+    let foreign = card(&Board::factory().create().await?).await?;
+
+    app.post(format!("/boards/{}/labels", board.id))
+        .acting_as(&admin)
+        .form([
+            ("name", "Bloqueado"),
+            ("colour", "purple"),
+            ("card_id", &foreign.id.to_string()),
+        ])
+        .await
+        .assert_invalid(&["card_id"]);
+
+    assert_eq!(board.labels().count().await?, 0);
+    assert_eq!(foreign.labels().count().await?, 0);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn members_cannot_create_labels_from_a_card_picker(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let member = board_user(&board, BoardRole::Member).await?;
+    let task = card(&board).await?;
+
+    app.post(format!("/boards/{}/labels", board.id))
+        .acting_as(&member)
+        .form([
+            ("name", "Bloqueado"),
+            ("colour", "purple"),
+            ("card_id", &task.id.to_string()),
+        ])
+        .await
+        .assert_forbidden();
+
+    assert_eq!(board.labels().count().await?, 0);
 
     Ok(())
 }
