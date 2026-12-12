@@ -11,6 +11,7 @@ import Tooltip from '../ui/Tooltip';
 import CardAssigneesEditor from './CardAssigneesEditor';
 import CardAttachments, { DropOverlay } from './CardAttachments';
 import CardChecklist from './CardChecklist';
+import CardCoverEditor from './CardCoverEditor';
 import CardDescription from './CardDescription';
 import CardDueDateEditor from './CardDueDateEditor';
 import CardFollowers from './CardFollowers';
@@ -181,6 +182,7 @@ export default function CardPanel({
                             canCreate={canConfigure}
                         />
                         <CardDueDateEditor card={card} canEdit={canEdit} />
+                        <CardCoverEditor card={card} canEdit={canEdit} />
                         <CardFollowers card={card} following={following} />
                     </aside>
                 </div>

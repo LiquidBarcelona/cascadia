@@ -45,6 +45,8 @@ pub enum ActivityType {
     ChecklistItemRemoved,
     AttachmentAdded,
     AttachmentRemoved,
+    CoverSet,
+    CoverRemoved,
     ColumnAdded,
     ColumnRenamed,
     ColumnArchived,

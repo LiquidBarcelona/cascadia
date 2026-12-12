@@ -3,6 +3,7 @@ pub mod assignees;
 pub mod attachments;
 pub mod checklist_items;
 pub mod comments;
+pub mod covers;
 pub mod descriptions;
 pub mod due_dates;
 pub mod follows;

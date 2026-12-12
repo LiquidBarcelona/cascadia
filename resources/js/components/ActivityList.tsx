@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 
 import type { Activity } from '../types';
 import { formatDueDate } from './DueDate';
+import { colourName } from './LabelBadge';
 import RelativeTime from './RelativeTime';
 
 interface Props {
@@ -82,6 +83,12 @@ export function describe({ type, data }: Activity): string {
             return `adjuntó «${data.attachment}»`;
         case 'attachment_removed':
             return `eliminó el adjunto «${data.attachment}»`;
+        case 'cover_set':
+            return data.attachment
+                ? `puso «${data.attachment}» como portada`
+                : `puso una portada ${colourName(data.colour).toLowerCase()}`;
+        case 'cover_removed':
+            return 'quitó la portada';
         case 'column_added':
             return `añadió la columna «${data.column}»`;
         case 'column_renamed':
