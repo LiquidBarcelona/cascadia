@@ -3,7 +3,7 @@ import { useEcho } from '@laravel/echo-react';
 import { useCallback, useEffect, useRef } from 'react';
 
 import type { Board } from '../../types';
-import { whenLiveUpdatesResume } from '../liveUpdates';
+import { forgetLiveUpdate, whenLiveUpdatesResume } from '../liveUpdates';
 
 /** The props a board event can change; a reload asks for these and nothing else. */
 type BoardProp = 'columns' | 'archived_columns' | 'cards' | 'archived_cards' | 'card' | 'activities' | 'comments';
@@ -55,7 +55,16 @@ export default function BoardUpdates({ board, cardId, query }: Props) {
         [flush],
     );
 
-    useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
+    // On the way out, a reload queued behind an open panel is no longer this page's business.
+    useEffect(
+        () => () => {
+            if (timer.current) {
+                clearTimeout(timer.current);
+            }
+            forgetLiveUpdate(flush);
+        },
+        [flush],
+    );
 
     /** The open card's own props, when the event is about that card. */
     const askForOpenCard = useCallback(

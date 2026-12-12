@@ -45,3 +45,8 @@ export function whenLiveUpdatesResume(run: () => void) {
     }
     waiting.add(run);
 }
+
+/** Drops a queued run: the page that asked for it is gone and no longer wants it. */
+export function forgetLiveUpdate(run: () => void) {
+    waiting.delete(run);
+}
