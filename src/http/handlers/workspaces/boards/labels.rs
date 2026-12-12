@@ -2,12 +2,11 @@ use laravel::db;
 use laravel::model::{create, update};
 use laravel::prelude::*;
 use laravel::validation::invalid;
-use serde_json::json;
 
 use crate::events;
 use crate::http::handlers::workspaces::boards;
 use crate::http::handlers::workspaces::boards::cards;
-use crate::models::{Activity, ActivityType, Board, BoardPolicy, Card, Label, LabelColour, User};
+use crate::models::{Board, BoardPolicy, Card, Label, LabelColour, User};
 
 #[laravel::input(fills = Label)]
 #[validate(authenticated)]
@@ -63,9 +62,7 @@ pub async fn store(
             ..&input
         })
         .await?;
-        card.labels().attach(&label).await?;
-        let data = json!({ "label": label.name, "colour": label.colour });
-        Activity::on_card(&user, board.id, &card, ActivityType::LabelAdded, data).await
+        cards::labels::attach(&user, &board, &card, &label).await
     })
     .await?;
     events::card_updated(&board, &card).await?;
