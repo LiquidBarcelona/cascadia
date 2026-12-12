@@ -22,14 +22,14 @@ const sizes: Record<AvatarSize, string> = {
 
 /** One tint per person, picked from the name so it never changes under them. */
 const tints = [
-    'bg-rose-100 text-rose-900',
-    'bg-amber-100 text-amber-900',
-    'bg-lime-100 text-lime-900',
-    'bg-emerald-100 text-emerald-900',
-    'bg-teal-100 text-teal-900',
-    'bg-sky-100 text-sky-900',
-    'bg-indigo-100 text-indigo-900',
-    'bg-fuchsia-100 text-fuchsia-900',
+    'bg-tint-rose text-tint-rose-text',
+    'bg-tint-amber text-tint-amber-text',
+    'bg-tint-lime text-tint-lime-text',
+    'bg-tint-emerald text-tint-emerald-text',
+    'bg-tint-teal text-tint-teal-text',
+    'bg-tint-sky text-tint-sky-text',
+    'bg-tint-indigo text-tint-indigo-text',
+    'bg-tint-fuchsia text-tint-fuchsia-text',
 ];
 
 export function initials(name: string): string {

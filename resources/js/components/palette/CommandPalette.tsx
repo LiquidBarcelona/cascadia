@@ -4,6 +4,7 @@ import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState 
 
 import type { Board, Card, SharedProps, User, Workspace } from '../../types';
 import ShortcutsDialog from '../board/ShortcutsDialog';
+import { nextChoice, useTheme } from '../theme';
 import Kbd from '../ui/Kbd';
 import { fold, matches } from '../ui/SearchPicker';
 import Spinner from '../ui/Spinner';
@@ -38,6 +39,8 @@ interface Section {
 export default function CommandPalette({ user }: { user: User }) {
     const [open, setOpen] = useState(false);
     const [shortcuts, setShortcuts] = useState(false);
+    const theme = useTheme();
+    const followingTheme = nextChoice(theme.choice);
     const dialog = useRef<HTMLDialogElement>(null);
     const { component, props } = usePage<SharedProps & { board?: Board; card?: Card | null; workspace?: Workspace }>();
     const { workspace } = props;
@@ -95,7 +98,13 @@ export default function CommandPalette({ user }: { user: User }) {
             run: () => router.visit(workspace ? `/workspaces/${workspace.id}/boards/create` : '/'),
         },
         { key: 'new-workspace', icon: Plus, text: 'Crear espacio', run: () => router.visit('/workspaces/create') },
-        // «Cambiar tema» joins this list once the app has a dark theme.
+        {
+            key: 'theme',
+            icon: followingTheme.icon,
+            text: 'Cambiar tema',
+            hint: `a ${followingTheme.label}`,
+            run: () => theme.choose(followingTheme.value),
+        },
         { key: 'shortcuts', icon: Keyboard, text: 'Atajos de teclado', run: () => setShortcuts(true) },
     ];
 

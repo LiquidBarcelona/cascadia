@@ -12,10 +12,13 @@
  * The raw values live on `:root` so a theme can redefine them in one place; the
  * `@theme inline` block below only points Tailwind's namespaces at them, so
  * every utility resolves the variable at use time instead of copying its value.
- * A dark theme is then a second block (`.theme-dark`, or a media query) that
- * assigns new values to the same names.
+ * The dark theme is the `[data-theme='dark']` block after this one: it assigns
+ * new values to the same names. The inline script in `views/app.html` sets
+ * `data-theme` before the first paint (`components/theme.ts` afterwards).
  */
 :root {
+    color-scheme: light;
+
     /* Surfaces, from the page backdrop up to what floats over it. */
     --surface-sunken: oklch(0.967 0.002 265);
     --surface: oklch(0.985 0.001 265);
@@ -32,7 +35,7 @@
     /* Text. */
     --text: oklch(0.255 0.006 265);
     --text-muted: oklch(0.47 0.007 265);
-    --text-subtle: oklch(0.54 0.007 265);
+    --text-subtle: oklch(0.51 0.007 265);
     --text-on-accent: oklch(1 0 0);
 
     /* One accent, a cool Pacific teal-blue. Used for focus, links and primaries. */
@@ -62,6 +65,53 @@
     --success-soft: oklch(0.96 0.04 155);
     --success-border: oklch(0.85 0.08 155);
     --success-text: oklch(0.44 0.11 155);
+
+    /*
+     * Label colours (`LabelColour` on the server): a soft fill with dark text for
+     * badges, and a saturated tone for the bars on tiles, filter dots and covers.
+     */
+    --label-green: oklch(0.723 0.219 149.579);
+    --label-green-soft: oklch(0.962 0.044 156.743);
+    --label-green-text: oklch(0.393 0.095 152.535);
+    --label-yellow: oklch(0.852 0.199 91.936);
+    --label-yellow-soft: oklch(0.973 0.071 103.193);
+    --label-yellow-text: oklch(0.421 0.095 57.708);
+    --label-orange: oklch(0.705 0.213 47.604);
+    --label-orange-soft: oklch(0.954 0.038 75.164);
+    --label-orange-text: oklch(0.408 0.123 38.172);
+    --label-red: oklch(0.637 0.237 25.331);
+    --label-red-soft: oklch(0.936 0.032 17.717);
+    --label-red-text: oklch(0.396 0.141 25.723);
+    --label-purple: oklch(0.627 0.265 303.9);
+    --label-purple-soft: oklch(0.946 0.033 307.174);
+    --label-purple-text: oklch(0.381 0.176 304.987);
+    --label-blue: oklch(0.623 0.214 259.815);
+    --label-blue-soft: oklch(0.932 0.032 255.585);
+    --label-blue-text: oklch(0.379 0.146 265.522);
+    --label-sky: oklch(0.746 0.16 232.661);
+    --label-sky-soft: oklch(0.951 0.026 236.824);
+    --label-sky-text: oklch(0.391 0.09 240.876);
+    --label-grey: oklch(0.705 0.015 286.067);
+    --label-grey-soft: oklch(0.92 0.004 286.32);
+    --label-grey-text: oklch(0.274 0.006 286.033);
+
+    /* Avatar tints, one per person (`tintOf` in `ui/Avatar.tsx`). */
+    --tint-rose: oklch(0.941 0.03 12.58);
+    --tint-rose-text: oklch(0.41 0.159 10.272);
+    --tint-amber: oklch(0.962 0.059 95.617);
+    --tint-amber-text: oklch(0.414 0.112 45.904);
+    --tint-lime: oklch(0.967 0.067 122.328);
+    --tint-lime-text: oklch(0.405 0.101 131.063);
+    --tint-emerald: oklch(0.95 0.052 163.051);
+    --tint-emerald-text: oklch(0.378 0.077 168.94);
+    --tint-teal: oklch(0.953 0.051 180.801);
+    --tint-teal-text: oklch(0.386 0.063 188.416);
+    --tint-sky: oklch(0.951 0.026 236.824);
+    --tint-sky-text: oklch(0.391 0.09 240.876);
+    --tint-indigo: oklch(0.93 0.034 272.788);
+    --tint-indigo-text: oklch(0.359 0.144 278.697);
+    --tint-fuchsia: oklch(0.952 0.037 318.852);
+    --tint-fuchsia-text: oklch(0.401 0.17 325.612);
 
     /*
      * Board backgrounds: the curated set an admin picks from (`BoardBackground` on the
@@ -105,6 +155,113 @@
     --motion-base: 160ms;
     --motion-slow: 180ms;
     --motion-ease: cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+/*
+ * The dark theme. Surfaces step up in lightness as they rise, borders carry the
+ * separation shadows cannot, and every soft fill turns into a dim tint under
+ * light text. The label bars keep their light-theme tones (they read on dark
+ * tiles too); only the grey one drops so it does not glow.
+ */
+:root[data-theme='dark'] {
+    color-scheme: dark;
+
+    --surface-sunken: oklch(0.175 0.004 265);
+    --surface: oklch(0.195 0.004 265);
+    --surface-raised: oklch(0.232 0.005 265);
+    --surface-overlay: oklch(0.255 0.006 265);
+    --surface-hover: oklch(0.285 0.006 265);
+    --surface-active: oklch(0.32 0.007 265);
+    --surface-backdrop: oklch(0.1 0.004 265 / 0.6);
+
+    --border: oklch(0.31 0.006 265);
+    --border-strong: oklch(0.4 0.008 265);
+
+    --text: oklch(0.935 0.004 265);
+    --text-muted: oklch(0.77 0.006 265);
+    --text-subtle: oklch(0.7 0.007 265);
+    --text-on-accent: oklch(0.18 0.02 232);
+
+    --accent: oklch(0.74 0.11 232);
+    --accent-hover: oklch(0.8 0.1 232);
+    --accent-soft: oklch(0.31 0.05 232);
+    --accent-border: oklch(0.47 0.08 232);
+    --accent-text: oklch(0.82 0.1 232);
+
+    --danger: oklch(0.7 0.17 25);
+    --danger-hover: oklch(0.76 0.15 25);
+    --danger-soft: oklch(0.3 0.07 25);
+    --danger-border: oklch(0.47 0.12 25);
+    --danger-text: oklch(0.8 0.12 25);
+
+    --warning: oklch(0.78 0.14 75);
+    --warning-soft: oklch(0.31 0.06 75);
+    --warning-border: oklch(0.5 0.09 75);
+    --warning-text: oklch(0.86 0.11 85);
+
+    --success: oklch(0.7 0.13 155);
+    --success-soft: oklch(0.3 0.05 155);
+    --success-border: oklch(0.47 0.08 155);
+    --success-text: oklch(0.82 0.11 155);
+
+    --label-green-soft: oklch(0.34 0.07 152);
+    --label-green-text: oklch(0.92 0.08 152);
+    --label-yellow-soft: oklch(0.34 0.07 90);
+    --label-yellow-text: oklch(0.92 0.08 90);
+    --label-orange-soft: oklch(0.34 0.07 50);
+    --label-orange-text: oklch(0.92 0.08 50);
+    --label-red-soft: oklch(0.34 0.07 22);
+    --label-red-text: oklch(0.92 0.08 22);
+    --label-purple-soft: oklch(0.34 0.07 305);
+    --label-purple-text: oklch(0.92 0.08 305);
+    --label-blue-soft: oklch(0.34 0.07 262);
+    --label-blue-text: oklch(0.92 0.08 262);
+    --label-sky-soft: oklch(0.34 0.07 235);
+    --label-sky-text: oklch(0.92 0.08 235);
+    --label-grey-soft: oklch(0.34 0.012 286);
+    --label-grey-text: oklch(0.92 0.006 286);
+    --label-grey: oklch(0.6 0.015 286);
+
+    --tint-rose: oklch(0.38 0.07 12);
+    --tint-rose-text: oklch(0.93 0.05 12);
+    --tint-amber: oklch(0.38 0.07 70);
+    --tint-amber-text: oklch(0.93 0.05 70);
+    --tint-lime: oklch(0.38 0.07 128);
+    --tint-lime-text: oklch(0.93 0.05 128);
+    --tint-emerald: oklch(0.38 0.07 165);
+    --tint-emerald-text: oklch(0.93 0.05 165);
+    --tint-teal: oklch(0.38 0.07 185);
+    --tint-teal-text: oklch(0.93 0.05 185);
+    --tint-sky: oklch(0.38 0.07 236);
+    --tint-sky-text: oklch(0.93 0.05 236);
+    --tint-indigo: oklch(0.38 0.07 275);
+    --tint-indigo-text: oklch(0.93 0.05 275);
+    --tint-fuchsia: oklch(0.38 0.07 322);
+    --tint-fuchsia-text: oklch(0.93 0.05 322);
+
+    /* Deeper and less saturated, so a board stays calm in a dark room. */
+    --board-blue: oklch(0.38 0.09 255);
+    --board-sky: oklch(0.42 0.08 225);
+    --board-teal: oklch(0.4 0.07 190);
+    --board-green: oklch(0.4 0.08 150);
+    --board-lime: oklch(0.44 0.09 125);
+    --board-yellow: oklch(0.47 0.09 90);
+    --board-orange: oklch(0.45 0.1 55);
+    --board-red: oklch(0.4 0.12 25);
+    --board-pink: oklch(0.42 0.1 350);
+    --board-purple: oklch(0.38 0.1 300);
+    --board-dawn: linear-gradient(135deg, oklch(0.45 0.07 60), oklch(0.38 0.09 350));
+    --board-ocean: linear-gradient(135deg, oklch(0.44 0.06 220), oklch(0.32 0.08 250));
+    --board-meadow: linear-gradient(135deg, oklch(0.46 0.07 120), oklch(0.35 0.07 165));
+    --board-dusk: linear-gradient(135deg, oklch(0.42 0.07 290), oklch(0.3 0.08 265));
+    --board-peach: linear-gradient(135deg, oklch(0.48 0.05 80), oklch(0.4 0.08 35));
+    --board-lagoon: linear-gradient(135deg, oklch(0.45 0.06 185), oklch(0.34 0.07 215));
+
+    /* On a dark page a shadow only shows as a deeper black. */
+    --shadow-xs: 0 1px 2px oklch(0 0 0 / 0.3);
+    --shadow-sm: 0 1px 3px oklch(0 0 0 / 0.35);
+    --shadow-md: 0 4px 14px oklch(0 0 0 / 0.4);
+    --shadow-lg: 0 10px 32px oklch(0 0 0 / 0.5);
 }
 
 @theme inline {
@@ -153,6 +310,48 @@
     --color-success-soft: var(--success-soft);
     --color-success-border: var(--success-border);
     --color-success-text: var(--success-text);
+
+    --color-label-green: var(--label-green);
+    --color-label-green-soft: var(--label-green-soft);
+    --color-label-green-text: var(--label-green-text);
+    --color-label-yellow: var(--label-yellow);
+    --color-label-yellow-soft: var(--label-yellow-soft);
+    --color-label-yellow-text: var(--label-yellow-text);
+    --color-label-orange: var(--label-orange);
+    --color-label-orange-soft: var(--label-orange-soft);
+    --color-label-orange-text: var(--label-orange-text);
+    --color-label-red: var(--label-red);
+    --color-label-red-soft: var(--label-red-soft);
+    --color-label-red-text: var(--label-red-text);
+    --color-label-purple: var(--label-purple);
+    --color-label-purple-soft: var(--label-purple-soft);
+    --color-label-purple-text: var(--label-purple-text);
+    --color-label-blue: var(--label-blue);
+    --color-label-blue-soft: var(--label-blue-soft);
+    --color-label-blue-text: var(--label-blue-text);
+    --color-label-sky: var(--label-sky);
+    --color-label-sky-soft: var(--label-sky-soft);
+    --color-label-sky-text: var(--label-sky-text);
+    --color-label-grey: var(--label-grey);
+    --color-label-grey-soft: var(--label-grey-soft);
+    --color-label-grey-text: var(--label-grey-text);
+
+    --color-tint-rose: var(--tint-rose);
+    --color-tint-rose-text: var(--tint-rose-text);
+    --color-tint-amber: var(--tint-amber);
+    --color-tint-amber-text: var(--tint-amber-text);
+    --color-tint-lime: var(--tint-lime);
+    --color-tint-lime-text: var(--tint-lime-text);
+    --color-tint-emerald: var(--tint-emerald);
+    --color-tint-emerald-text: var(--tint-emerald-text);
+    --color-tint-teal: var(--tint-teal);
+    --color-tint-teal-text: var(--tint-teal-text);
+    --color-tint-sky: var(--tint-sky);
+    --color-tint-sky-text: var(--tint-sky-text);
+    --color-tint-indigo: var(--tint-indigo);
+    --color-tint-indigo-text: var(--tint-indigo-text);
+    --color-tint-fuchsia: var(--tint-fuchsia);
+    --color-tint-fuchsia-text: var(--tint-fuchsia-text);
 
     /*
      * Tailwind bakes a shadow's value into the utility instead of referencing

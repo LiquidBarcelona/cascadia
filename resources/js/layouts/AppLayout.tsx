@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import Logo from '../components/Logo';
 import NotificationBell, { NotificationUpdates } from '../components/NotificationBell';
 import CommandPalette from '../components/palette/CommandPalette';
+import { themeChoices, useTheme } from '../components/theme';
 import Menu, { menuItemClasses } from '../components/ui/Menu';
 import { Toasts } from '../components/ui/Toast';
 import Avatar from '../components/ui/Avatar';
@@ -117,6 +118,8 @@ function UserMenu({ user }: { user: User }) {
                 <>
                     <p className="truncate px-3 py-2 text-sm text-text-muted">{user.email}</p>
                     <hr className="border-border" />
+                    <ThemePicker />
+                    <hr className="border-border" />
                     <Link href="/logout" method="post" as="button" className={`${menuItemClasses} mt-1`}>
                         <LogOut aria-hidden="true" className="size-4 text-text-subtle" />
                         Cerrar sesión
@@ -124,5 +127,35 @@ function UserMenu({ user }: { user: User }) {
                 </>
             )}
         </Menu>
+    );
+}
+
+/** Three toggle buttons, so the menu's arrow keys reach each one and the menu stays open to compare. */
+function ThemePicker() {
+    const { choice, choose } = useTheme();
+
+    return (
+        <div role="group" aria-labelledby="theme-picker-label" className="px-3 py-2">
+            <p id="theme-picker-label" className="mb-1.5 text-xs font-medium text-text-muted">
+                Tema
+            </p>
+            <div className="grid grid-cols-3 gap-1 rounded-md bg-surface-sunken p-0.5">
+                {themeChoices.map(({ value, label, icon: Icon }) => (
+                    <button
+                        key={value}
+                        type="button"
+                        aria-pressed={choice === value}
+                        onClick={() => choose(value)}
+                        className="flex cursor-pointer flex-col items-center gap-0.5 rounded-sm px-1 py-1 text-xs
+                                text-text-muted transition-colors max-sm:min-h-11 hover:text-text
+                                aria-pressed:bg-surface-raised aria-pressed:text-text aria-pressed:shadow-xs
+                                aria-pressed:ring-1 aria-pressed:ring-border-strong"
+                    >
+                        <Icon aria-hidden="true" className="size-4" />
+                        {label}
+                    </button>
+                ))}
+            </div>
+        </div>
     );
 }
