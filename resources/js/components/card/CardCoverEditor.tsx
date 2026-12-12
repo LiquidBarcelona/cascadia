@@ -57,11 +57,15 @@ export default function CardCoverEditor({ card, canEdit }: { card: Card; canEdit
                                                     setColourCover(card, colour.value);
                                                 }}
                                                 className={`flex h-8 cursor-pointer items-center justify-center rounded-md
-                                                    text-white transition-opacity hover:opacity-80
+                                                    transition-opacity hover:opacity-80
                                                     focus-visible:outline-2 focus-visible:outline-offset-2
                                                     focus-visible:outline-accent ${colour.bar}`}
                                             >
-                                                {chosen && <Check aria-hidden="true" className="size-4" />}
+                                                {chosen && (
+                                                    <span className="rounded-full bg-surface-raised p-0.5 text-text shadow-xs">
+                                                        <Check aria-hidden="true" className="size-3.5" />
+                                                    </span>
+                                                )}
                                             </button>
                                         );
                                     })}

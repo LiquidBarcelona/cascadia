@@ -13,7 +13,7 @@ if (import.meta.env.VITE_REVERB_APP_KEY) {
 void createInertiaApp({
     serverHead: true,
     progress: {
-        color: '#F53003',
+        color: 'var(--accent)',
     },
 });
 
