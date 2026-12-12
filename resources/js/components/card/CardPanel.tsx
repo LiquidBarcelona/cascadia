@@ -1,23 +1,29 @@
 import { Link, router } from '@inertiajs/react';
-import { Archive, X } from 'lucide-react';
+import { Archive, Link2, MoreHorizontal, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
-import type { Activity, Board, Card, Comment, Label, User } from '../../types';
+import type { Activity, Board, Card, Column, Comment, Label, User } from '../../types';
 import ActivityList from '../ActivityList';
 import FollowButton from '../FollowButton';
-import { buttonClasses } from '../ui/Button';
-import IconButton from '../ui/IconButton';
+import IconButton, { iconButtonClasses } from '../ui/IconButton';
+import Menu, { MenuItem, menuItemClasses } from '../ui/Menu';
+import { toast } from '../ui/Toast';
+import Tooltip from '../ui/Tooltip';
 import CardAssigneesEditor from './CardAssigneesEditor';
 import CardAttachments from './CardAttachments';
 import CardChecklist from './CardChecklist';
 import CardComments from './CardComments';
+import CardDescription from './CardDescription';
 import CardDueDateEditor from './CardDueDateEditor';
-import CardEditForm from './CardEditForm';
+import CardFollowers from './CardFollowers';
 import CardLabelsEditor from './CardLabelsEditor';
+import CardMoveMenu from './CardMoveMenu';
+import CardTitle from './CardTitle';
 
 interface CardPanelProps {
     board: Board;
     card: Card;
+    columns: Column[];
     following: boolean;
     activities: Activity[];
     comments: Comment[];
@@ -31,6 +37,7 @@ interface CardPanelProps {
 export default function CardPanel({
     board,
     card,
+    columns,
     following,
     activities,
     comments,
@@ -44,6 +51,10 @@ export default function CardPanel({
 
     useEffect(() => {
         dialog.current?.showModal();
+        // React never renders the `autofocus` attribute, so `showModal` would land on the first
+        // control — the title, which then reads as a field, or a button, which pops its tooltip.
+        // The panel itself takes the focus instead, and Tab walks into the header from there.
+        dialog.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
     }, []);
 
     const close = () => router.visit(`/boards/${board.id}${query}`, { preserveScroll: true });
@@ -56,93 +67,142 @@ export default function CardPanel({
                 event.preventDefault();
                 close();
             }}
-            className="m-auto max-h-[88vh] w-[calc(100%-2rem)] max-w-2xl overflow-hidden rounded-xl border
-                border-border bg-surface-overlay p-0 text-text shadow-lg backdrop:bg-surface-backdrop"
+            // A click that lands on the dialog itself landed on the backdrop: the panel fills it.
+            onClick={(event) => {
+                if (event.target === dialog.current) {
+                    close();
+                }
+            }}
+            // `h-fit`, not `h-auto`: the browser lays a modal out with `inset: 0`, so an auto height
+            // stretches the box to the whole `max-h` and leaves dead panel below the content.
+            className="m-auto h-dvh max-h-dvh w-full max-w-full overflow-hidden rounded-none border-0 border-border
+                bg-surface-overlay p-0 text-text shadow-lg backdrop:bg-surface-backdrop sm:h-fit sm:max-h-[88vh]
+                sm:w-[calc(100%-2rem)] sm:max-w-[860px] sm:rounded-xl sm:border"
         >
             {/* The flex layout lives here: a display utility on the dialog would keep it visible when closed. */}
-            <div className="flex max-h-[88vh] flex-col">
-                <header className="border-b border-border px-4 py-2.5">
+            <div data-autofocus tabIndex={-1} className="flex h-dvh flex-col outline-none sm:h-auto sm:max-h-[88vh]">
+                <header className="flex shrink-0 flex-col gap-2 border-b border-border px-4 py-3">
                     <div className="flex items-start gap-2">
-                        <h2
-                            id="card-title"
-                            className={canEdit ? 'sr-only' : 'min-w-0 flex-1 font-semibold break-words'}
-                        >
-                            {card.title}
-                        </h2>
-                        {canEdit && (
-                            // The `h2` above already carries the title: this one only repeats it on screen.
-                            <span
-                                aria-hidden="true"
-                                className="min-w-0 flex-1 text-sm font-medium break-words text-text-muted"
-                            >
-                                {card.title}
-                            </span>
-                        )}
+                        <CardTitle card={card} canEdit={canEdit} />
                         <IconButton label="Cerrar tarjeta" size="sm" align="end" onClick={close}>
                             <X aria-hidden="true" className="size-4" />
                         </IconButton>
                     </div>
-                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                        <FollowButton
-                            href={`/cards/${card.id}/follow`}
-                            following={following}
-                            noun="tarjeta"
-                            subject="esta tarjeta"
-                        />
-                        {!card.archived_at && canEdit && (
-                            <Link
-                                href={`/cards/${card.id}/archive`}
-                                method="post"
-                                as="button"
-                                preserveScroll
-                                className={buttonClasses({ size: 'sm' })}
-                            >
-                                <Archive aria-hidden="true" className="size-3.5" />
-                                Archivar
-                            </Link>
-                        )}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        <CardMoveMenu card={card} columns={columns} canEdit={canEdit} />
+                        <div className="ml-auto flex items-center gap-1.5">
+                            <FollowButton
+                                href={`/cards/${card.id}/follow`}
+                                following={following}
+                                noun="tarjeta"
+                                subject="esta tarjeta"
+                                iconOnly
+                                align="end"
+                            />
+                            <CardActions card={card} canEdit={canEdit} />
+                        </div>
                     </div>
                 </header>
 
-                <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-                    {card.archived_at && (
-                        <p
-                            className="mb-4 flex items-center gap-2 rounded-lg border border-warning-border
-                                bg-warning-soft px-3 py-2 text-sm text-warning-text"
-                        >
-                            <Archive aria-hidden="true" className="size-4 shrink-0" />
-                            Esta tarjeta está archivada y no aparece en el tablero.
-                        </p>
-                    )}
-
-                    <CardLabelsEditor card={card} labels={labels} canEdit={canEdit} />
-                    <CardAssigneesEditor card={card} assignable={assignable} canEdit={canEdit} />
-                    <CardDueDateEditor card={card} canEdit={canEdit} />
-                    <CardChecklist card={card} canEdit={canEdit} />
-                    <CardAttachments card={card} canEdit={canEdit} />
-
-                    {canEdit ? (
-                        <CardEditForm card={card} />
-                    ) : (
-                        <p className="mt-4 text-sm whitespace-pre-line text-text-muted">
-                            {card.description ?? 'Esta tarjeta no tiene descripción.'}
-                        </p>
-                    )}
-
-                    <CardComments card={card} comments={comments} mentionable={mentionable} />
-
-                    <section aria-labelledby="card-activity" className="mt-6 border-t border-border pt-4">
-                        <h3 id="card-activity" className="mb-3 text-sm font-medium">
-                            Actividad
-                        </h3>
-                        {activities.length === 0 ? (
-                            <p className="text-sm text-text-muted">Todavía no hay actividad en esta tarjeta.</p>
-                        ) : (
-                            <ActivityList activities={activities} />
+                <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row">
+                    <div className="flex min-w-0 flex-1 flex-col gap-5 px-4 py-4">
+                        {card.archived_at && (
+                            <p
+                                className="flex items-center gap-2 rounded-lg border border-warning-border
+                                    bg-warning-soft px-3 py-2 text-sm text-warning-text"
+                            >
+                                <Archive aria-hidden="true" className="size-4 shrink-0" />
+                                Esta tarjeta está archivada y no aparece en el tablero.
+                            </p>
                         )}
-                    </section>
+
+                        <CardDescription card={card} canEdit={canEdit} />
+                        <CardChecklist card={card} canEdit={canEdit} />
+                        <CardAttachments card={card} canEdit={canEdit} />
+                        <CardComments card={card} comments={comments} mentionable={mentionable} />
+
+                        <section aria-labelledby="card-activity">
+                            <h3 id="card-activity" className="mb-3 text-sm font-medium">
+                                Actividad
+                            </h3>
+                            {activities.length === 0 ? (
+                                <p className="text-sm text-text-muted">Todavía no hay actividad en esta tarjeta.</p>
+                            ) : (
+                                <ActivityList activities={activities} />
+                            )}
+                        </section>
+                    </div>
+
+                    <aside
+                        aria-label="Propiedades de la tarjeta"
+                        className="flex shrink-0 flex-col gap-4 border-t border-border bg-surface-sunken px-4 py-4
+                            md:w-64 md:border-t-0 md:border-l"
+                    >
+                        <CardAssigneesEditor card={card} assignable={assignable} canEdit={canEdit} />
+                        <CardLabelsEditor card={card} labels={labels} canEdit={canEdit} />
+                        <CardDueDateEditor card={card} canEdit={canEdit} />
+                        <CardFollowers card={card} following={following} />
+                    </aside>
                 </div>
             </div>
         </dialog>
+    );
+}
+
+function CardActions({ card, canEdit }: { card: Card; canEdit: boolean }) {
+    const copyLink = async () => {
+        try {
+            await navigator.clipboard.writeText(new URL(`/cards/${card.id}`, window.location.origin).href);
+            toast('Enlace copiado al portapapeles.', 'success');
+        } catch {
+            toast('No se ha podido copiar el enlace.');
+        }
+    };
+
+    return (
+        <Menu
+            label={`Acciones de «${card.title}»`}
+            trigger={({ ref, open, toggle }) => (
+                <Tooltip label="Más acciones" align="end">
+                    <button
+                        ref={ref}
+                        type="button"
+                        onClick={toggle}
+                        aria-expanded={open}
+                        aria-haspopup="true"
+                        aria-label="Más acciones de la tarjeta"
+                        className={iconButtonClasses({ variant: 'secondary' })}
+                    >
+                        <MoreHorizontal aria-hidden="true" className="size-4" />
+                    </button>
+                </Tooltip>
+            )}
+        >
+            {({ close }) => (
+                <>
+                    <MenuItem
+                        onClick={() => {
+                            close();
+                            void copyLink();
+                        }}
+                    >
+                        <Link2 aria-hidden="true" className="size-4 text-text-subtle" />
+                        Copiar enlace
+                    </MenuItem>
+                    {canEdit && !card.archived_at && (
+                        <Link
+                            href={`/cards/${card.id}/archive`}
+                            method="post"
+                            as="button"
+                            preserveScroll
+                            className={menuItemClasses}
+                        >
+                            <Archive aria-hidden="true" className="size-4 text-text-subtle" />
+                            Archivar
+                        </Link>
+                    )}
+                </>
+            )}
+        </Menu>
     );
 }

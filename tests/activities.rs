@@ -41,11 +41,13 @@ async fn card_changes_are_recorded_and_shown_newest_first(app: Application) -> l
         ("DELETE", format!("{url}/assignees/{}", member.id), vec![]),
         (
             "PUT",
-            url.clone(),
-            vec![
-                ("title", "Preparar la demo".into()),
-                ("description", "Con datos".into()),
-            ],
+            format!("{url}/title"),
+            vec![("title", "Preparar la demo".into())],
+        ),
+        (
+            "PUT",
+            format!("{url}/description"),
+            vec![("description", "Con datos".into())],
         ),
         ("PUT", format!("{url}/due-date"), vec![("due_on", "2026-12-24".into())]),
         ("DELETE", format!("{url}/due-date"), vec![]),
@@ -120,9 +122,14 @@ async fn changes_that_change_nothing_are_not_recorded(app: Application) -> larav
         .form([("column_id", todo.id.to_string()), ("position", "1".into())])
         .await
         .assert_redirect();
-    app.put(&url)
+    app.put(format!("{url}/title"))
         .acting_as(&member)
-        .form([("title", "Igual"), ("description", "")])
+        .form([("title", "Igual")])
+        .await
+        .assert_redirect();
+    app.put(format!("{url}/description"))
+        .acting_as(&member)
+        .form([("description", "")])
         .await
         .assert_redirect();
     app.delete(format!("{url}/assignees/{}", member.id))

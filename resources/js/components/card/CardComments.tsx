@@ -16,7 +16,7 @@ export default function CardComments({ card, comments, mentionable }: Props) {
     const [formKey, setFormKey] = useState(0);
 
     return (
-        <section aria-labelledby="card-comments-title" className="mt-6 border-t border-border pt-4">
+        <section aria-labelledby="card-comments-title">
             <h3 id="card-comments-title" className="mb-3 text-sm font-medium text-text">
                 Comentarios
             </h3>

@@ -62,7 +62,11 @@ pub fn routes(route: &mut Router) {
 
         route.post("/columns/{column}/cards", workspaces::boards::cards::store);
         route.get("/cards/{card}", workspaces::boards::cards::show);
-        route.put("/cards/{card}", workspaces::boards::cards::update);
+        route.put("/cards/{card}/title", workspaces::boards::cards::titles::update);
+        route.put(
+            "/cards/{card}/description",
+            workspaces::boards::cards::descriptions::update,
+        );
         route.delete("/cards/{card}", workspaces::boards::cards::destroy);
         route.post("/cards/{card}/archive", workspaces::boards::cards::archives::store);
         route.delete("/cards/{card}/archive", workspaces::boards::cards::archives::destroy);

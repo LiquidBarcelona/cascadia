@@ -3,21 +3,23 @@ pub mod assignees;
 pub mod attachments;
 pub mod checklist_items;
 pub mod comments;
+pub mod descriptions;
 pub mod due_dates;
 pub mod follows;
 pub mod labels;
 pub mod positions;
+pub mod titles;
 
 use laravel::broadcast;
 use laravel::db;
 use laravel::head::{self, Head};
 use laravel::inertia::Page;
-use laravel::model::{create, update};
+use laravel::model::create;
 use laravel::prelude::*;
 use laravel::validation::invalid;
 use serde_json::json;
 
-use crate::events::{self, CardCreated, CardDeleted};
+use crate::events::{CardCreated, CardDeleted};
 use crate::http::handlers::workspaces::boards::{self, CardFilters};
 use crate::models::{Activity, ActivityType, Attachment, Board, BoardPolicy, Card, Column, User};
 
@@ -37,18 +39,6 @@ pub struct NewCards {
     titles: Vec<String>,
     /// Index among the column's active cards to insert at; the bottom when left out.
     position: Option<usize>,
-}
-
-#[laravel::input(fills = Card)]
-#[validate(authenticated)]
-pub struct EditCard {
-    #[validate(
-        required.message("Introduce un título para la tarjeta."),
-        max_length(255).message("El título no puede tener más de :max caracteres."),
-    )]
-    title: String,
-    #[validate(max_length(10000).message("La descripción no puede tener más de :max caracteres."))]
-    description: Option<String>,
 }
 
 pub async fn store(
@@ -140,34 +130,6 @@ pub async fn show(
     head::merge(Head::new().title(format!("{} · {}", card.title, board.name)));
 
     boards::board_page(&user, &board, Some(card), filters).await
-}
-
-pub async fn update(
-    Authenticated(user): Authenticated<User>,
-    mut card: Card,
-    Valid(input): Valid<EditCard>,
-) -> laravel::Result<Redirect> {
-    let board = board_of(&card).await?;
-    user.authorize(BoardPolicy::manage_cards, &board).await?;
-
-    let old_title = card.title.clone();
-    let old_description = card.description.clone();
-    update!(card { ..input }).await?;
-    let title_changed = card.title != old_title;
-    let description_changed = card.description != old_description;
-
-    if title_changed {
-        let data = json!({ "from": old_title, "to": card.title });
-        Activity::on_card(&user, board.id, &card, ActivityType::TitleEdited, data).await?;
-    }
-    if description_changed {
-        Activity::on_card(&user, board.id, &card, ActivityType::DescriptionEdited, json!({})).await?;
-    }
-    if title_changed || description_changed {
-        events::card_updated(&board, &card).await?;
-    }
-
-    Ok(redirect!(show, &card))
 }
 
 pub async fn destroy(Authenticated(user): Authenticated<User>, card: Card) -> laravel::Result<Redirect> {

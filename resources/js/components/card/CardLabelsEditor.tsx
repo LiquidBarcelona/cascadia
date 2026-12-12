@@ -15,9 +15,14 @@ export default function CardLabelsEditor({ card, labels, canEdit }: { card: Card
 
     if (!canEdit) {
         return onCard.length > 0 ? (
-            <div className="mb-3">
-                <CardLabels card={card} labels={labels} />
-            </div>
+            <section aria-labelledby="card-labels-title">
+                <h3 id="card-labels-title" className="text-sm font-medium text-text">
+                    Etiquetas
+                </h3>
+                <div className="mt-1.5">
+                    <CardLabels card={card} labels={labels} />
+                </div>
+            </section>
         ) : null;
     }
 
@@ -55,7 +60,7 @@ export default function CardLabelsEditor({ card, labels, canEdit }: { card: Card
                         action={`/cards/${card.id}/labels`}
                         method="post"
                         options={{ preserveScroll: true }}
-                        className="mt-2 flex items-center gap-1.5"
+                        className="mt-2 flex flex-col items-start gap-1.5"
                     >
                         {({ errors, processing }) => (
                             <>
@@ -65,7 +70,7 @@ export default function CardLabelsEditor({ card, labels, canEdit }: { card: Card
                                 <select
                                     id="card-label-id"
                                     name="label_id"
-                                    className={`${compactInputClasses} cursor-pointer`}
+                                    className={`${compactInputClasses} w-full cursor-pointer`}
                                 >
                                     {available.map((label) => (
                                         <option key={label.id} value={label.id}>

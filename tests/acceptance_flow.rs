@@ -198,9 +198,9 @@ async fn a_team_walks_the_whole_mvp_flow(app: Application) -> laravel::Result<()
         ])
         .await
         .assert_forbidden();
-    app.put(format!("/cards/{}", portada.id))
+    app.put(format!("/cards/{}/title", portada.id))
         .acting_as(&carla)
-        .form([("title", "Otro título"), ("description", "")])
+        .form([("title", "Otro título")])
         .await
         .assert_forbidden();
     app.post(format!("/columns/{}/cards", web_columns[0].id))

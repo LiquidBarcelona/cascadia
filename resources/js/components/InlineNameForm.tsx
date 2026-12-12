@@ -1,17 +1,21 @@
 import { Form } from '@inertiajs/react';
 import { useRef } from 'react';
 
-import { compactInputClasses, errorClasses } from './ui/form';
+import { compactInputClasses, errorClasses, headingInputClasses } from './ui/form';
 
 interface Props {
-    /** The `PUT` endpoint that takes `name`. */
+    /** The `PUT` endpoint that takes the field below. */
     action: string;
+    /** The field the endpoint reads; also the key its validation error comes back on. */
+    field?: string;
     /** The error bag, also sent as `_form` so the server scopes its errors to this field. */
     errorBag: string;
     id: string;
     label: string;
     name: string;
-    /** Extra classes for the field; they must not repeat a property `compactInputClasses` sets. */
+    /** `heading` is the taller control a title is edited in. */
+    size?: 'compact' | 'heading';
+    /** Extra classes for the field; they must not repeat a property the control's base sets. */
     inputClassName?: string;
     className?: string;
     onDone: () => void;
@@ -24,10 +28,12 @@ interface Props {
  */
 export default function InlineNameForm({
     action,
+    field = 'name',
     errorBag,
     id,
     label,
     name,
+    size = 'compact',
     inputClassName = '',
     className = '',
     onDone,
@@ -57,7 +63,7 @@ export default function InlineNameForm({
                     </label>
                     <input
                         id={id}
-                        name="name"
+                        name={field}
                         defaultValue={name}
                         required
                         maxLength={255}
@@ -81,9 +87,10 @@ export default function InlineNameForm({
                                 event.currentTarget.form?.requestSubmit();
                             }
                         }}
-                        className={`${compactInputClasses} ${inputClassName}`}
+                        className={`${size === 'heading' ? headingInputClasses : compactInputClasses}
+                            ${inputClassName}`}
                     />
-                    {errors.name && <p className={errorClasses}>{errors.name}</p>}
+                    {errors[field] && <p className={errorClasses}>{errors[field]}</p>}
                 </>
             )}
         </Form>

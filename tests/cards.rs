@@ -226,9 +226,14 @@ async fn observers_open_cards_but_cannot_create_or_edit_them(app: Application) -
         .form([("titles[]", "Nueva")])
         .await
         .assert_forbidden();
-    app.put(format!("/cards/{}", task.id))
+    app.put(format!("/cards/{}/title", task.id))
         .acting_as(&observer)
-        .form([("title", "Cambiada"), ("description", "Algo")])
+        .form([("title", "Cambiada")])
+        .await
+        .assert_forbidden();
+    app.put(format!("/cards/{}/description", task.id))
+        .acting_as(&observer)
+        .form([("description", "Algo")])
         .await
         .assert_forbidden();
 
@@ -253,7 +258,7 @@ async fn people_who_cannot_see_the_board_cannot_open_its_cards(app: Application)
 }
 
 #[laravel::test]
-async fn members_edit_the_title_and_description_of_a_card(app: Application) -> laravel::Result<()> {
+async fn members_rename_a_card_in_place(app: Application) -> laravel::Result<()> {
     let board = Board::factory().create().await?;
     let task = card(&column(&board, 0).await?, 0).await?;
     let member = board_user(&board, BoardRole::Member).await?;
@@ -263,31 +268,51 @@ async fn members_edit_the_title_and_description_of_a_card(app: Application) -> l
         .await
         .assert_inertia()
         .equals("card.id", task.id)
+        .equals("card.column.name", Column::find_or_fail(task.column_id).await?.name)
         .equals("can_manage_cards", true);
 
-    app.put(format!("/cards/{}", task.id))
+    app.put(format!("/cards/{}/title", task.id))
         .acting_as(&member)
-        .form([("title", "Preparar la demo"), ("description", "Con datos de ejemplo.")])
+        .form([("title", "Preparar la demo")])
         .await
         .assert_redirect_to(format!("/cards/{}", task.id));
 
     let edited = Card::find_or_fail(task.id).await?;
     assert_eq!(edited.title, "Preparar la demo");
-    assert_eq!(edited.description.as_deref(), Some("Con datos de ejemplo."));
+    assert_eq!(edited.description, task.description);
 
-    app.put(format!("/cards/{}", task.id))
+    app.put(format!("/cards/{}/title", task.id))
         .acting_as(&member)
-        .form([("title", "Preparar la demo"), ("description", "")])
+        .form([("_form", "card-title"), ("title", "")])
+        .await
+        .assert_invalid_in("card-title", &["title"]);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn members_edit_the_description_of_a_card(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let task = card(&column(&board, 0).await?, 0).await?;
+    let member = board_user(&board, BoardRole::Member).await?;
+
+    app.put(format!("/cards/{}/description", task.id))
+        .acting_as(&member)
+        .form([("description", "## Con datos\n\n- de ejemplo")])
+        .await
+        .assert_redirect_to(format!("/cards/{}", task.id));
+
+    let edited = Card::find_or_fail(task.id).await?;
+    assert_eq!(edited.description.as_deref(), Some("## Con datos\n\n- de ejemplo"));
+    assert_eq!(edited.title, task.title);
+
+    app.put(format!("/cards/{}/description", task.id))
+        .acting_as(&member)
+        .form([("description", "")])
         .await
         .assert_redirect_to(format!("/cards/{}", task.id));
 
     assert!(Card::find_or_fail(task.id).await?.description.is_none());
-
-    app.put(format!("/cards/{}", task.id))
-        .acting_as(&member)
-        .form([("title", ""), ("description", "")])
-        .await
-        .assert_invalid(&["title"]);
 
     Ok(())
 }
@@ -306,6 +331,7 @@ async fn members_move_cards_to_another_column(app: Application) -> laravel::Resu
 
     app.put(format!("/cards/{}/position", b.id))
         .acting_as(&member)
+        .header("Referer", format!("/boards/{}", board.id))
         .form([("column_id", done.id.to_string()), ("position", "1".to_string())])
         .await
         .assert_redirect_to(format!("/boards/{}", board.id));
@@ -315,9 +341,10 @@ async fn members_move_cards_to_another_column(app: Application) -> laravel::Resu
 
     app.put(format!("/cards/{}/position", a.id))
         .acting_as(&member)
+        .header("Referer", format!("/cards/{}", a.id))
         .form([("column_id", done.id.to_string()), ("position", "99".to_string())])
         .await
-        .assert_redirect_to(format!("/boards/{}", board.id));
+        .assert_redirect_to(format!("/cards/{}", a.id));
 
     assert_eq!(order(&todo).await?, [(c.id, 0)]);
     assert_eq!(order(&done).await?, [(x.id, 0), (b.id, 1), (y.id, 2), (a.id, 3)]);
@@ -336,6 +363,7 @@ async fn members_reorder_cards_inside_a_column(app: Application) -> laravel::Res
 
     app.put(format!("/cards/{}/position", c.id))
         .acting_as(&member)
+        .header("Referer", format!("/boards/{}", board.id))
         .form([("column_id", todo.id.to_string()), ("position", "0".to_string())])
         .await
         .assert_redirect_to(format!("/boards/{}", board.id));
@@ -343,6 +371,7 @@ async fn members_reorder_cards_inside_a_column(app: Application) -> laravel::Res
 
     app.put(format!("/cards/{}/position", c.id))
         .acting_as(&member)
+        .header("Referer", format!("/boards/{}", board.id))
         .form([("column_id", todo.id.to_string()), ("position", "2".to_string())])
         .await
         .assert_redirect_to(format!("/boards/{}", board.id));

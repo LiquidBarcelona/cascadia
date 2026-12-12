@@ -14,6 +14,11 @@ export const compactInputClasses =
     'rounded-md border border-border bg-surface-raised px-2 py-1 text-sm text-text ' +
     'transition-colors placeholder:text-text-subtle hover:border-border-strong disabled:opacity-50';
 
+/** The same control, sized for a heading edited in place: a card title. */
+export const headingInputClasses =
+    'rounded-md border border-border bg-surface-raised px-2 py-1 text-lg font-semibold tracking-tight text-text ' +
+    'transition-colors placeholder:text-text-subtle hover:border-border-strong disabled:opacity-50';
+
 export const labelClasses = 'text-sm font-medium text-text';
 
 export const errorClasses = 'text-sm text-danger-text';

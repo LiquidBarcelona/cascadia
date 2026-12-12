@@ -109,6 +109,8 @@ export interface Card {
     column?: Column;
     labels?: Label[];
     assignees?: User[];
+    /** Only on the open card. */
+    followers?: User[];
     checklist_items?: ChecklistItem[];
     attachments?: Attachment[];
     /** Board page tiles only. */
