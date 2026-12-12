@@ -42,7 +42,8 @@ export default function CardDescription({ card, canEdit }: { card: Card; canEdit
 }
 
 function Reader({ text, canEdit, onEdit }: { text: string; canEdit: boolean; onEdit: () => void }) {
-    const body = text.trim() === '' ? <p className="text-sm text-text-subtle">{EMPTY}</p> : <Markdown text={text} />;
+    const empty = canEdit ? EMPTY : 'Esta tarjeta no tiene descripción.';
+    const body = text.trim() === '' ? <p className="text-sm text-text-subtle">{empty}</p> : <Markdown text={text} />;
 
     if (!canEdit) {
         return <div className="mt-2">{body}</div>;
@@ -54,7 +55,9 @@ function Reader({ text, canEdit, onEdit }: { text: string; canEdit: boolean; onE
         // The heading's "Editar" button is the keyboard way in.
         <div
             onClick={(event) => {
-                if (!(event.target as Element).closest('a')) {
+                // Not on a link, and not on the click that ends a selection: copying out of the
+                // description must not swap the text for a textarea.
+                if (!(event.target as Element).closest('a') && (window.getSelection()?.isCollapsed ?? true)) {
                     onEdit();
                 }
             }}
