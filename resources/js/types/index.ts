@@ -124,6 +124,10 @@ export interface Card {
     position: number;
     due_at: string | null;
     archived_at: string | null;
+    /** A colour cover; a card has this or an image cover, never both. */
+    cover_colour: LabelColour | null;
+    /** The image attachment shown as the cover. */
+    cover_attachment_id: number | null;
     created_at: string;
     updated_at: string;
     column?: Column;
@@ -204,6 +208,8 @@ export type ActivityType =
     | 'checklist_item_removed'
     | 'attachment_added'
     | 'attachment_removed'
+    | 'cover_set'
+    | 'cover_removed'
     | 'column_added'
     | 'column_renamed'
     | 'column_archived'

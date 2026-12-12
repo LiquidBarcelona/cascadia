@@ -86,6 +86,8 @@ pub fn routes(route: &mut Router) {
         );
         route.put("/cards/{card}/due-date", workspaces::boards::cards::due_dates::update);
         route.delete("/cards/{card}/due-date", workspaces::boards::cards::due_dates::destroy);
+        route.put("/cards/{card}/cover", workspaces::boards::cards::covers::update);
+        route.delete("/cards/{card}/cover", workspaces::boards::cards::covers::destroy);
         route.put("/cards/{card}/position", workspaces::boards::cards::positions::update);
         route.post(
             "/cards/{card}/checklist-items",

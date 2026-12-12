@@ -15,6 +15,10 @@ export function colourClass(colour: LabelColour): string {
     return labelColours.find((option) => option.value === colour)?.className ?? '';
 }
 
+export function colourName(colour: LabelColour | undefined): string {
+    return labelColours.find((option) => option.value === colour)?.name ?? '';
+}
+
 /** The shape of a thin label bar on a card tile, whatever draws it. */
 export const labelBarClasses = 'h-2 w-10 rounded-full';
 

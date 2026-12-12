@@ -57,26 +57,29 @@ export default function CardTile({ card, labels, query, handle = null }: CardTil
                     open();
                 }
             }}
-            className={`group/tile relative flex cursor-pointer items-start gap-1.5 transition-[translate,box-shadow,border-color]
+            className={`group/tile relative flex cursor-pointer flex-col transition-[translate,box-shadow,border-color]
                 hover:-translate-y-px hover:border-border-strong hover:shadow-md
                 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-0 has-[a:focus-visible]:outline-accent
                 ${handle ? 'active:cursor-grabbing' : ''} ${tileClasses}`}
         >
-            {handle}
-            <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <LabelStrip card={card} labels={labels} />
-                <Link
-                    href={href}
-                    preserveScroll
-                    draggable={false}
-                    data-card-link
-                    tabIndex={keys ? (keys.isTabStop(card.id) ? 0 : -1) : undefined}
-                    onFocus={() => keys?.focused(card.id)}
-                    className="line-clamp-4 break-words text-text focus-visible:outline-none"
-                >
-                    {card.title}
-                </Link>
-                <CardFooter card={card} />
+            <Cover card={card} />
+            <span className="flex items-start gap-1.5">
+                {handle}
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                    <LabelStrip card={card} labels={labels} />
+                    <Link
+                        href={href}
+                        preserveScroll
+                        draggable={false}
+                        data-card-link
+                        tabIndex={keys ? (keys.isTabStop(card.id) ? 0 : -1) : undefined}
+                        onFocus={() => keys?.focused(card.id)}
+                        className="line-clamp-4 break-words text-text focus-visible:outline-none"
+                    >
+                        {card.title}
+                    </Link>
+                    <CardFooter card={card} />
+                </span>
             </span>
             <span
                 className="absolute top-1 right-1 opacity-0 transition-opacity group-hover/tile:opacity-100
@@ -94,6 +97,29 @@ export default function CardTile({ card, labels, query, handle = null }: CardTil
             </span>
         </div>
     );
+}
+
+/** Bleeds over the tile's padding to its border, so the tile reads as topped by it. */
+function Cover({ card }: { card: Card }) {
+    const edge = '-mx-2 -mt-1.5 mb-1.5 rounded-t-[calc(var(--radius-md)-1px)]';
+
+    if (card.cover_colour) {
+        return <span aria-hidden="true" className={`block h-8 ${edge} ${barClass(card.cover_colour)}`} />;
+    }
+    if (card.cover_attachment_id) {
+        return (
+            <img
+                src={`/attachments/${card.cover_attachment_id}`}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+                className={`block h-32 max-w-none bg-surface-sunken object-cover ${edge} w-[calc(100%+1rem)]`}
+            />
+        );
+    }
+
+    return null;
 }
 
 function LabelStrip({ card, labels }: { card: Card; labels: Label[] }) {

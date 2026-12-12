@@ -16,10 +16,12 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { Attachment, Card } from '../../types';
 import RelativeTime from '../RelativeTime';
+import Badge from '../ui/Badge';
 import Button from '../ui/Button';
 import IconButton, { iconButtonClasses } from '../ui/IconButton';
 import Tooltip from '../ui/Tooltip';
 import { progressClasses } from '../ui/form';
+import { setImageCover } from './cover';
 import type { AttachmentUpload } from './useAttachmentUpload';
 
 const ACCEPTED_FILES = [
@@ -93,6 +95,7 @@ export default function CardAttachments({ card, canEdit, upload }: Props) {
                     {attachments.map((attachment) => (
                         <AttachmentRow
                             key={attachment.id}
+                            card={card}
                             attachment={attachment}
                             canEdit={canEdit}
                             onView={() => setViewing(attachment)}
@@ -151,12 +154,13 @@ function UploadProgress({ progress }: { progress: NonNullable<AttachmentUpload['
 }
 
 interface RowProps {
+    card: Card;
     attachment: Attachment;
     canEdit: boolean;
     onView: () => void;
 }
 
-function AttachmentRow({ attachment, canEdit, onView }: RowProps) {
+function AttachmentRow({ card, attachment, canEdit, onView }: RowProps) {
     const href = `/attachments/${attachment.id}`;
     const Icon = ICONS[extensionOf(attachment.name)] ?? File;
 
@@ -189,6 +193,16 @@ function AttachmentRow({ attachment, canEdit, onView }: RowProps) {
                     {formatSize(attachment.size)} · <RelativeTime timestamp={attachment.created_at} />
                 </span>
             </span>
+            {isImage(attachment) &&
+                (card.cover_attachment_id === attachment.id ? (
+                    <Badge tone="accent">Portada</Badge>
+                ) : (
+                    canEdit && (
+                        <Button variant="ghost" size="sm" onClick={() => setImageCover(card, attachment)}>
+                            Usar como portada
+                        </Button>
+                    )
+                ))}
             {canEdit && (
                 <Tooltip label={`Eliminar el adjunto ${attachment.name}`} align="end">
                     <Link
@@ -260,7 +274,7 @@ function extensionOf(name: string): string {
     return name.split('.').pop()?.toLowerCase() ?? '';
 }
 
-function isImage(attachment: Attachment): boolean {
+export function isImage(attachment: Attachment): boolean {
     return IMAGE_EXTENSIONS.includes(extensionOf(attachment.name));
 }
 

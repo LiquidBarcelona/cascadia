@@ -214,6 +214,8 @@ function withPendingCards(cards: Card[], column: Column, titles: string[], posit
             position: 0,
             due_at: null,
             archived_at: null,
+            cover_colour: null,
+            cover_attachment_id: null,
             created_at: now,
             updated_at: now,
         };

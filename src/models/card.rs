@@ -2,7 +2,7 @@ use laravel::db::{Builder, Condition};
 use laravel::model::{BelongsTo, BelongsToMany, Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
-use crate::models::{Activity, Attachment, Board, ChecklistItem, Column, Comment, Label, User};
+use crate::models::{Activity, Attachment, Board, ChecklistItem, Column, Comment, Label, LabelColour, User};
 
 #[model]
 pub struct Card {
@@ -14,6 +14,9 @@ pub struct Card {
     pub position: i32,
     pub due_at: Option<Timestamp>,
     pub archived_at: Option<Timestamp>,
+    pub cover_colour: Option<LabelColour>,
+    /// An image attachment of this card; the database clears it when the attachment is deleted.
+    pub cover_attachment_id: Option<u64>,
     /// The due date whose "due soon" notice was already sent, so each due date is announced once.
     #[serde(skip)]
     pub due_soon_notified_for: Option<Timestamp>,
