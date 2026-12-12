@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 import type { BoardBackground } from '../../types';
 
 interface BackgroundOption {
@@ -33,4 +35,21 @@ export const neutralBackground: BackgroundOption = { value: 'neutral', label: 'N
 /** A CSS `background` value; the colours themselves are tokens in `app.css`. */
 export function backgroundOf(background: BoardBackground): string {
     return `var(--board-${background})`;
+}
+
+/**
+ * How a board's colour is painted where a small shape stands for the board: the
+ * band of a tile, the dot of a task row. A board with no colour of its own takes
+ * the sunken surface rather than its `--board-neutral`, which is the page's own:
+ * a deliberate blank, never a hole where a colour failed to load.
+ */
+export function swatchOf(background: BoardBackground | undefined): {
+    className: string;
+    style: CSSProperties | undefined;
+} {
+    if (background === undefined || background === 'neutral') {
+        return { className: 'bg-surface-sunken', style: undefined };
+    }
+
+    return { className: '', style: { background: backgroundOf(background) } };
 }

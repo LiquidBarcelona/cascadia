@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { CalendarDays } from 'lucide-react';
 
-import { backgroundOf } from '../components/board/backgrounds';
+import { swatchOf } from '../components/board/backgrounds';
 import { dueOn, formatShortDueDate, localToday } from '../components/DueDate';
 import LabelBadge from '../components/LabelBadge';
 import Badge from '../components/ui/Badge';
@@ -77,6 +77,8 @@ export default function MyTasks({ cards }: { cards: Card[] }) {
 function TaskRow({ card, overdue }: { card: Card; overdue: boolean }) {
     const board = card.column?.board;
     const date = dueOn(card);
+    // Round, not square: a bordered square at the start of a row reads as a checkbox.
+    const dot = swatchOf(board?.background);
 
     return (
         <Link
@@ -85,8 +87,8 @@ function TaskRow({ card, overdue }: { card: Card; overdue: boolean }) {
         >
             <span
                 aria-hidden="true"
-                style={board ? { background: backgroundOf(board.background) } : undefined}
-                className="mt-0.5 size-4 shrink-0 rounded-sm border border-border"
+                style={dot.style}
+                className={`mt-1.5 size-2.5 shrink-0 rounded-full border border-border ${dot.className}`}
             />
             <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1.5">
                 <span className="min-w-0 flex-1 basis-56">
@@ -95,18 +97,19 @@ function TaskRow({ card, overdue }: { card: Card; overdue: boolean }) {
                         {board?.name} · {card.column?.name}
                     </span>
                 </span>
-                {card.labels && card.labels.length > 0 && (
-                    <span className="flex flex-wrap gap-1">
-                        {card.labels.map((label) => (
+                {/* Labels and date travel together, so a narrow screen never strands the date on a line of its own. */}
+                {((card.labels && card.labels.length > 0) || date) && (
+                    <span className="flex flex-wrap items-center gap-1.5">
+                        {card.labels?.map((label) => (
                             <LabelBadge key={label.id} label={label} />
                         ))}
+                        {date && (
+                            <Badge tone={overdue ? 'danger' : 'neutral'}>
+                                <CalendarDays aria-hidden="true" className="size-3" />
+                                <time dateTime={date}>{formatShortDueDate(date)}</time>
+                            </Badge>
+                        )}
                     </span>
-                )}
-                {date && (
-                    <Badge tone={overdue ? 'danger' : 'neutral'}>
-                        <CalendarDays aria-hidden="true" className="size-3" />
-                        <time dateTime={date}>{formatShortDueDate(date)}</time>
-                    </Badge>
                 )}
             </span>
         </Link>

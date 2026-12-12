@@ -222,18 +222,18 @@ export function FilterMenu({ board, filters, labels, assignable }: FilterProps) 
                     type="button"
                     onClick={toggleOpen}
                     aria-expanded={open}
-                    aria-label={count > 0 ? `Filtrar (${count} activos)` : 'Filtrar'}
                     className={buttonClasses({ variant: count > 0 ? 'accent' : 'secondary', size: 'sm' })}
                 >
                     <ListFilter aria-hidden="true" className="size-3.5" />
+                    {/* Named by its own text, not an `aria-label`: the badge is part of what the button says. */}
                     Filtrar
                     {count > 0 && (
-                        <span
-                            aria-hidden="true"
-                            className="rounded-full bg-accent px-1.5 text-xs leading-4 text-text-on-accent"
-                        >
-                            {count}
-                        </span>
+                        <>
+                            <span className="rounded-full bg-accent px-1.5 text-xs leading-4 text-text-on-accent">
+                                {count}
+                            </span>
+                            <span className="sr-only">{count === 1 ? 'filtro activo' : 'filtros activos'}</span>
+                        </>
                     )}
                 </button>
             )}

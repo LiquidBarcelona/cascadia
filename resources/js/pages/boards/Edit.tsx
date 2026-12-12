@@ -78,7 +78,7 @@ export default function Edit({ board, workspace, members, candidates, labels }: 
             <BackgroundSettings board={board} />
 
             <h2 className="mt-8 text-sm font-semibold text-text-muted">Miembros</h2>
-            <ul className="mt-3 max-w-3xl divide-y divide-border rounded-lg border border-border bg-surface-raised">
+            <ul className="mt-3 max-w-xl divide-y divide-border rounded-lg border border-border bg-surface-raised">
                 {members.map((member) => (
                     <li key={member.id} className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5">
                         <div className="flex min-w-0 items-center gap-2.5">

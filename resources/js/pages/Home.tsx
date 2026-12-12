@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Clock, Plus, Star } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import BoardTile, { BoardGrid, NewBoardTile, type TileBoard } from '../components/BoardTile';
@@ -25,7 +25,7 @@ export default function Home({ favourites, recent, workspaces }: Props) {
             <h1 className="sr-only">Inicio</h1>
             <div className="space-y-8">
                 {favourites.length > 0 && (
-                    <Section icon={<Star aria-hidden="true" className="size-4" />} title="Favoritos">
+                    <Section title="Favoritos">
                         <BoardGrid>
                             {favourites.map((board) => (
                                 <BoardTile key={board.id} board={board} showWorkspace />
@@ -35,7 +35,7 @@ export default function Home({ favourites, recent, workspaces }: Props) {
                 )}
 
                 {recent.length > 0 && (
-                    <Section icon={<Clock aria-hidden="true" className="size-4" />} title="Vistos recientemente">
+                    <Section title="Vistos recientemente">
                         <BoardGrid>
                             {recent.map((board) => (
                                 <BoardTile key={board.id} board={board} showWorkspace />
@@ -86,13 +86,11 @@ export default function Home({ favourites, recent, workspaces }: Props) {
     );
 }
 
-function Section({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+/** The same heading as the 'Espacios de trabajo' one below, so the three sections read as one list. */
+function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
         <section>
-            <h2 className="mb-3 flex items-center gap-1.5 text-base font-semibold tracking-tight">
-                <span className="text-text-subtle">{icon}</span>
-                {title}
-            </h2>
+            <h2 className="mb-3 text-base font-semibold tracking-tight">{title}</h2>
             {children}
         </section>
     );

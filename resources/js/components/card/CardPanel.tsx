@@ -177,7 +177,8 @@ export default function CardPanel({
                             max-sm:border-b max-sm:py-1 md:w-64 md:border-t-0 md:border-l
                             max-sm:[&>section]:grid max-sm:[&>section]:grid-cols-[7rem_minmax(0,1fr)]
                             max-sm:[&>section]:items-center max-sm:[&>section]:gap-x-2 max-sm:[&>section]:py-1
-                            max-sm:[&>section>*:not(h3)]:col-start-2"
+                            max-sm:[&>section>*:not(h3)]:col-start-2
+                            max-sm:[&>section>*:not(h3)]:justify-self-start"
                     >
                         <CardAssigneesEditor card={card} assignable={assignable} canEdit={canEdit} />
                         <CardLabelsEditor

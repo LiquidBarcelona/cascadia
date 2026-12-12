@@ -88,7 +88,7 @@ export default function CardAttachments({ card, canEdit, upload }: Props) {
             {upload.progress && <UploadProgress progress={upload.progress} />}
             {attachments.length === 0 ? (
                 <p className="mt-1 text-sm text-text-muted">
-                    Esta tarjeta no tiene archivos adjuntos. Arrastra archivos a la tarjeta o pega una imagen.
+                    Esta tarjeta todavía no tiene archivos adjuntos. Arrastra archivos a la tarjeta o pega una imagen.
                 </p>
             ) : (
                 <ul className="mt-1.5 flex flex-col gap-1">

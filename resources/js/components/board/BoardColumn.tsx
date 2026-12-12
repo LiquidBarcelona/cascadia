@@ -76,16 +76,17 @@ export default function BoardColumn({
                     <button
                         type="button"
                         onClick={onToggleCollapsed}
-                        aria-label={`Expandir la columna ${column.name}`}
                         title="Expandir columna"
                         className="flex w-10 cursor-pointer flex-col items-center gap-2 rounded-lg border border-border
                             bg-surface-sunken py-2 text-text transition-colors hover:bg-surface-hover"
                     >
                         <Maximize2 aria-hidden="true" className="size-3.5 shrink-0 text-text-subtle" />
-                        <CardCount visible={cards.length} total={total} filtering={filtering} />
+                        {/* Named by its own text, not an `aria-label`: the name and the count are written on it. */}
+                        <span className="sr-only">Expandir la columna</span>
                         <span className="min-h-0 truncate text-sm font-semibold [writing-mode:vertical-rl]">
                             {column.name}
                         </span>
+                        <CardCount visible={cards.length} total={total} filtering={filtering} />
                     </button>
                 </h2>
             </li>

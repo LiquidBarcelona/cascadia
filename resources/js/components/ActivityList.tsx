@@ -4,25 +4,43 @@ import type { Activity } from '../types';
 import { formatDueDate } from './DueDate';
 import { colourName } from './LabelBadge';
 import RelativeTime from './RelativeTime';
+import Avatar from './ui/Avatar';
 
 interface Props {
     activities: Activity[];
     showCard?: boolean;
 }
 
+/** The board's history, as the rows of a list; the card's own timeline draws the same rows. */
 export default function ActivityList({ activities, showCard = false }: Props) {
     return (
-        <ol className="flex flex-col gap-2.5">
+        <ol className="divide-y divide-border rounded-lg border border-border bg-surface-raised">
             {activities.map((activity) => (
-                <li key={activity.id} className="text-sm">
-                    <p className="text-text">
-                        <span className="font-medium">{activity.user.name}</span> {describe(activity)}
-                        {showCard && activity.data.card && <CardReference activity={activity} />}
-                    </p>
-                    <RelativeTime timestamp={activity.created_at} className="text-xs text-text-subtle" />
-                </li>
+                <ActivityItem key={activity.id} activity={activity} showCard={showCard} className="px-3 py-2.5" />
             ))}
         </ol>
+    );
+}
+
+/** One thing somebody did: who, what, and how long ago. */
+export function ActivityItem({
+    activity,
+    showCard = false,
+    className = '',
+}: {
+    activity: Activity;
+    showCard?: boolean;
+    className?: string;
+}) {
+    return (
+        <li className={`flex items-start gap-2 text-sm ${className}`}>
+            <Avatar user={activity.user} size="sm" description="" className="mt-0.5 shrink-0" />
+            <p className="min-w-0 flex-1 pt-0.5 text-text-muted">
+                <span className="font-medium text-text">{activity.user.name}</span> {describe(activity)}
+                {showCard && activity.data.card && <CardReference activity={activity} />}{' '}
+                <RelativeTime timestamp={activity.created_at} className="text-xs text-text-subtle" />
+            </p>
+        </li>
     );
 }
 

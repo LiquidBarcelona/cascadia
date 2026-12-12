@@ -54,9 +54,21 @@ export default function useCardMotion(cards: Card[], enabled: boolean): Ghost[] 
         const bulk = gone.length + fresh.length > BULK;
         const animate = enabled && !bulk && before !== null && !stillness();
 
+        // A drag redraws the board every time the card under the pointer changes, and measuring
+        // every tile forces a layout each time. Nothing here animates during a drag anyway, so
+        // the board is only read when there is something to animate from it.
+        if (!enabled) {
+            slots.current = now;
+            rects.current = new Map();
+            was.current = cards;
+
+            return;
+        }
+
+        const tiles = tilesOnBoard();
         const measured = new Map<number, DOMRect>();
         for (const card of stored) {
-            const node = tileOf(card.id);
+            const node = tiles.get(card.id);
             if (!node) {
                 continue;
             }
@@ -133,9 +145,17 @@ function slotsOf(cards: Card[]): Map<number, Slot> {
     return slots;
 }
 
-/** The tile on the board; a drag preview holds a copy of it, and the board's own comes first. */
-function tileOf(id: number): HTMLElement | null {
-    return document.querySelector<HTMLElement>(`[data-card-id="${id}"]`);
+/** Every tile on the board by card, in one sweep; a drag preview holds a copy, and the board's own comes first. */
+function tilesOnBoard(): Map<number, HTMLElement> {
+    const tiles = new Map<number, HTMLElement>();
+    for (const node of document.querySelectorAll<HTMLElement>('[data-card-id]')) {
+        const id = Number(node.dataset.cardId);
+        if (!tiles.has(id)) {
+            tiles.set(id, node);
+        }
+    }
+
+    return tiles;
 }
 
 function stillness() {
