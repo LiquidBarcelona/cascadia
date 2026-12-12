@@ -1,19 +1,13 @@
 import { Link } from '@inertiajs/react';
-import { ArchiveRestore, ArrowLeft, ChevronRight, Lock, Plus, Trash2, Users } from 'lucide-react';
+import { ArchiveRestore, ArrowLeft, ChevronRight, Trash2, Users } from 'lucide-react';
 
-import FavouriteButton from '../../components/FavouriteButton';
-import { backgroundOf } from '../../components/board/backgrounds';
-import Button, { buttonClasses } from '../../components/ui/Button';
+import BoardTile, { BoardGrid, NewBoardTile, type TileBoard } from '../../components/BoardTile';
+import { AvatarStack } from '../../components/ui/Avatar';
+import Button from '../../components/ui/Button';
 import ActionButton from '../../components/ui/ActionButton';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import AppLayout from '../../layouts/AppLayout';
-import type { Board, Workspace } from '../../types';
-
-const visibilityLabels = { private: 'Privado', workspace: 'Del espacio' };
-
-interface FavouritableBoard extends Board {
-    favourite: boolean;
-}
+import type { Board, User, Workspace } from '../../types';
 
 interface ArchivedBoard extends Board {
     can_restore: boolean;
@@ -24,11 +18,15 @@ export default function Show({
     workspace,
     boards,
     archived_boards,
+    members,
 }: {
     workspace: Workspace;
-    boards: FavouritableBoard[];
+    boards: TileBoard[];
     archived_boards: ArchivedBoard[];
+    members: User[];
 }) {
+    const membersLabel = members.length === 1 ? '1 miembro' : `${members.length} miembros`;
+
     return (
         <AppLayout>
             <Link
@@ -37,67 +35,36 @@ export default function Show({
                     hover:text-text"
             >
                 <ArrowLeft aria-hidden="true" className="size-3.5" />
-                Espacios de trabajo
+                Inicio
             </Link>
             <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                 <h1 className="text-xl font-semibold tracking-tight">{workspace.name}</h1>
-                <div className="flex items-center gap-1.5">
-                    <Link href={`/workspaces/${workspace.id}/members`} className={buttonClasses({ size: 'sm' })}>
-                        <Users aria-hidden="true" className="size-3.5" />
-                        Miembros
-                    </Link>
-                    <Link
-                        href={`/workspaces/${workspace.id}/boards/create`}
-                        className={buttonClasses({ variant: 'primary', size: 'sm' })}
-                    >
-                        <Plus aria-hidden="true" className="size-3.5" />
-                        Nuevo tablero
-                    </Link>
-                </div>
+                <Link
+                    href={`/workspaces/${workspace.id}/members`}
+                    aria-label={`Miembros: ${membersLabel}`}
+                    className="flex min-h-9 items-center gap-2 rounded-md px-1.5 text-sm text-text-muted
+                        transition-colors hover:bg-surface-hover hover:text-text max-sm:min-h-11"
+                >
+                    <AvatarStack users={members} max={5} description={() => ''} />
+                    <Users aria-hidden="true" className="size-4" />
+                    <span aria-hidden="true">{membersLabel}</span>
+                </Link>
             </div>
             {workspace.description && (
                 <p className="mt-2 max-w-2xl text-sm whitespace-pre-line text-text-muted">{workspace.description}</p>
             )}
 
-            <h2 className="mt-7 text-sm font-semibold text-text-muted">Tableros</h2>
-            {boards.length === 0 ? (
+            <h2 className="mt-7 mb-3 text-sm font-semibold text-text-muted">Tableros</h2>
+            <BoardGrid>
+                {boards.map((board) => (
+                    <BoardTile key={board.id} board={board} />
+                ))}
+                <NewBoardTile workspaceId={workspace.id} />
+            </BoardGrid>
+            {boards.length === 0 && (
                 <p className="mt-3 max-w-md text-sm text-text-muted">
                     Este espacio todavía no tiene tableros. Crea uno para cada proyecto.
                 </p>
-            ) : (
-                <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {boards.map((board) => (
-                        <li key={board.id} className="relative">
-                            <Link
-                                href={`/boards/${board.id}`}
-                                className="flex h-full flex-col overflow-hidden rounded-lg border border-border
-                                    bg-surface-raised transition-colors hover:border-border-strong hover:bg-surface-hover"
-                            >
-                                <span
-                                    aria-hidden="true"
-                                    style={{ background: backgroundOf(board.background) }}
-                                    className="h-8 shrink-0 border-b border-border"
-                                />
-                                <div className="p-3 pr-11">
-                                    <h3 className="font-medium">{board.name}</h3>
-                                    <p className="mt-2 flex items-center gap-1 text-xs text-text-subtle">
-                                        {board.visibility === 'private' && (
-                                            <Lock aria-hidden="true" className="size-3" />
-                                        )}
-                                        {visibilityLabels[board.visibility]}
-                                    </p>
-                                </div>
-                            </Link>
-                            <span className="absolute top-10.5 right-2.5">
-                                <FavouriteButton
-                                    board={board}
-                                    favourite={board.favourite}
-                                    label={`Favorito: ${board.name}`}
-                                />
-                            </span>
-                        </li>
-                    ))}
-                </ul>
             )}
 
             {archived_boards.length > 0 && <ArchivedBoards boards={archived_boards} />}

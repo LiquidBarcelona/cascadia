@@ -243,6 +243,7 @@ pub async fn show(
 ) -> laravel::Result<Page> {
     user.authorize(BoardPolicy::view, &board).await?;
 
+    board.record_visit(&user).await?;
     head::merge(Head::new().title(&board.name));
 
     board_page(&user, &board, None, filters).await

@@ -1,5 +1,5 @@
 use laravel::auth::{Access, policy};
-use laravel::db::{Builder, Condition};
+use laravel::db::{self, Builder, Condition, values};
 use laravel::model::{BelongsTo, BelongsToMany, Faker, HasMany, IntoCreate, create, factory, join_row, model};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
@@ -27,6 +27,8 @@ pub struct Board {
     pub followers: BelongsToMany<User>,
     #[belongs_to_many(table = "board_favourites")]
     pub favourited_by: BelongsToMany<User>,
+    #[belongs_to_many]
+    pub visitors: BelongsToMany<User, BoardVisit>,
     #[has_many]
     pub columns: HasMany<Column>,
     #[has_many]
@@ -63,6 +65,19 @@ impl Board {
         Ok(Some(membership.map_or(BoardRole::Observer, |member| member.join.role)))
     }
 
+    /// Keeps only the latest visit per user: the home page lists boards by when they were last opened.
+    pub async fn record_visit(&self, user: &User) -> laravel::Result<()> {
+        db::table("board_visits")
+            .upsert(
+                values! { board_id: self.id, user_id: user.id, visited_at: laravel::now() },
+                ["board_id", "user_id"],
+                ["visited_at"],
+            )
+            .await?;
+
+        Ok(())
+    }
+
     pub fn ordered_columns(&self) -> Builder<Column> {
         self.columns().order_by(Column::position).order_by(Column::id)
     }
@@ -96,6 +111,11 @@ impl Board {
             .count()
             .await
     }
+}
+
+#[join_row(table = "board_visits")]
+pub struct BoardVisit {
+    pub visited_at: Timestamp,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum)]

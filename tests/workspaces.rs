@@ -1,5 +1,5 @@
 use app::models::{Membership, User, Workspace, WorkspaceRole};
-use laravel::model::joined;
+use laravel::model::{create, joined};
 use laravel::testing::prelude::*;
 
 #[laravel::test]
@@ -136,6 +136,35 @@ async fn an_empty_description_is_stored_as_none(app: Application) -> laravel::Re
         .await?
         .expect("the workspace was created");
     assert_eq!(workspace.description, None);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_workspace_page_lists_its_members(app: Application) -> laravel::Result<()> {
+    let workspace = Workspace::factory().create().await?;
+    let mut members = Vec::new();
+    for name in ["Beatriz", "Ana"] {
+        let user = create!(User::factory() { name }).await?;
+        workspace
+            .members()
+            .attach((
+                &user,
+                joined!(Membership {
+                    role: WorkspaceRole::Member
+                }),
+            ))
+            .await?;
+        members.push(user);
+    }
+
+    app.get(format!("/workspaces/{}", workspace.id))
+        .acting_as(&members[0])
+        .await
+        .assert_inertia()
+        .has_count("members", 2)
+        .equals("members.0.name", "Ana")
+        .equals("members.1.id", members[0].id);
 
     Ok(())
 }

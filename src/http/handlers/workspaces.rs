@@ -56,25 +56,16 @@ pub async fn store(
 pub async fn show(Authenticated(user): Authenticated<User>, workspace: Workspace) -> laravel::Result<Page> {
     user.authorize(WorkspacePolicy::view, &workspace).await?;
 
-    let favourite_ids: Vec<u64> = user
-        .favourite_boards()
-        .get()
-        .await?
-        .iter()
-        .map(|board| board.id)
-        .collect();
-    let mut boards: Vec<FavouritableBoard> = workspace
-        .boards()
-        .filter(Board::is_active() & Board::visible_to(&user))
-        .order_by(Board::name)
-        .get()
-        .await?
-        .into_iter()
-        .map(|board| FavouritableBoard {
-            favourite: favourite_ids.contains(&board.id),
-            board,
-        })
-        .collect();
+    let favourite_ids = FavouritableBoard::ids_of(&user).await?;
+    let mut boards = FavouritableBoard::mark(
+        workspace
+            .boards()
+            .filter(Board::is_active() & Board::visible_to(&user))
+            .order_by(Board::name)
+            .get()
+            .await?,
+        &favourite_ids,
+    );
     boards.sort_by_key(|entry| !entry.favourite);
 
     let mut archived_boards = Vec::new();
@@ -93,19 +84,50 @@ pub async fn show(Authenticated(user): Authenticated<User>, workspace: Workspace
         });
     }
 
+    let members = workspace
+        .members()
+        .query()
+        .order_by(User::name)
+        .order_by(User::id)
+        .get()
+        .await?;
+
     head::merge(Head::new().title(&workspace.name));
 
     Ok(inertia::render(
         "workspaces/Show",
-        props! { workspace, boards, archived_boards },
+        props! { workspace, boards, archived_boards, members },
     ))
 }
 
+/// A board with whether the current user starred it, as every board tile shows.
 #[derive(Serialize)]
-struct FavouritableBoard {
+pub struct FavouritableBoard {
     #[serde(flatten)]
     board: Board,
     favourite: bool,
+}
+
+impl FavouritableBoard {
+    pub async fn ids_of(user: &User) -> laravel::Result<Vec<u64>> {
+        Ok(user
+            .favourite_boards()
+            .get()
+            .await?
+            .iter()
+            .map(|board| board.id)
+            .collect())
+    }
+
+    pub fn mark(boards: impl IntoIterator<Item = Board>, favourite_ids: &[u64]) -> Vec<Self> {
+        boards
+            .into_iter()
+            .map(|board| Self {
+                favourite: favourite_ids.contains(&board.id),
+                board,
+            })
+            .collect()
+    }
 }
 
 #[derive(Serialize)]
