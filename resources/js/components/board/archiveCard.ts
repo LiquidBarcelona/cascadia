@@ -8,10 +8,22 @@ import { toast } from '../ui/Toast';
  * very words of the server's flash, so the flash that follows is not shown twice.
  */
 export function archiveCard(card: Card) {
-    toast(`Has archivado la tarjeta ${card.title}.`, 'success', { label: 'Deshacer', run: () => restore(card) });
+    // The move API wants an index among the column's active cards, and positions keep the gaps
+    // archived cards leave, so the index is taken from the board as the card leaves it.
+    let index = card.position;
+    toast(`Has archivado la tarjeta ${card.title}.`, 'success', {
+        label: 'Deshacer',
+        run: () => restore(card, index),
+    });
 
     router
-        .optimistic<{ cards: Card[] }>((props) => ({ cards: props.cards.filter((tile) => tile.id !== card.id) }))
+        .optimistic<{ cards: Card[] }>((props) => {
+            index = props.cards.filter(
+                (tile) => tile.id > 0 && tile.column_id === card.column_id && tile.position < card.position,
+            ).length;
+
+            return { cards: props.cards.filter((tile) => tile.id !== card.id) };
+        })
         .post(
             `/cards/${card.id}/archive`,
             {},
@@ -26,13 +38,13 @@ function failed() {
 }
 
 /** A restored card goes to the bottom of its column: put it back where it was. */
-function restore(card: Card) {
+function restore(card: Card, index: number) {
     router.delete(`/cards/${card.id}/archive`, {
         preserveScroll: true,
         onSuccess: () =>
             router.put(
                 `/cards/${card.id}/position`,
-                { column_id: card.column_id, position: card.position },
+                { column_id: card.column_id, position: index },
                 { preserveScroll: true },
             ),
     });
