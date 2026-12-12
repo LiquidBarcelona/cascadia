@@ -15,6 +15,9 @@ export function colourClass(colour: LabelColour): string {
     return labelColours.find((option) => option.value === colour)?.className ?? '';
 }
 
+/** The shape of a thin label bar on a card tile, whatever draws it. */
+export const labelBarClasses = 'h-2 w-10 rounded-full';
+
 /** The saturated tone of a colour, for the thin bars on card tiles. */
 export function barClass(colour: LabelColour): string {
     return labelColours.find((option) => option.value === colour)?.bar ?? '';

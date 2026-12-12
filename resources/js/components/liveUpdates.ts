@@ -25,9 +25,16 @@ export function pauseLiveUpdates(): () => void {
         if (pauses > 0) {
             return;
         }
-        const queued = [...waiting];
-        waiting.clear();
-        queued.forEach((run) => run());
+        // Next tick, never here: a pause is often released while React takes a page apart, and the
+        // page that queued the run may not have reached its own cleanup to call `forgetLiveUpdate` yet.
+        queueMicrotask(() => {
+            if (pauses > 0) {
+                return;
+            }
+            const queued = [...waiting];
+            waiting.clear();
+            queued.forEach((run) => run());
+        });
     };
 }
 

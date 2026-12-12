@@ -1,6 +1,7 @@
 import type { Label } from '../../types';
 import { labelsOf } from '../card/CardLabels';
-import { barClass } from '../LabelBadge';
+import { barClass, labelBarClasses } from '../LabelBadge';
+import { tileClasses } from './CardTile';
 import { type Ghost, GHOST_DURATION } from './useCardMotion';
 
 /**
@@ -26,12 +27,11 @@ export default function CardGhosts({ ghosts, labels }: { ghosts: Ghost[]; labels
                         width: `${ghost.width}px`,
                         animationDuration: `${GHOST_DURATION}ms`,
                     }}
-                    className="absolute flex animate-card-out flex-col gap-1 rounded-md border border-border
-                        bg-surface-raised px-2 py-1.5 text-sm shadow-xs"
+                    className={`absolute flex animate-card-out flex-col gap-1 ${tileClasses}`}
                 >
                     <span className="flex flex-wrap gap-1">
                         {labelsOf(ghost.card, labels).map((label) => (
-                            <span key={label.id} className={`h-2 w-10 rounded-full ${barClass(label.colour)}`} />
+                            <span key={label.id} className={`${labelBarClasses} ${barClass(label.colour)}`} />
                         ))}
                     </span>
                     <span className="line-clamp-4 break-words text-text">{ghost.card.title}</span>

@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import type { Card, Label } from '../../types';
 import { labelsOf } from '../card/CardLabels';
 import { dueOn, formatLongDueDate, formatShortDueDate, isDueSoon, isOverdue } from '../DueDate';
-import LabelBadge, { barClass } from '../LabelBadge';
+import LabelBadge, { barClass, labelBarClasses } from '../LabelBadge';
 import { AvatarStack } from '../ui/Avatar';
 import Badge, { type BadgeTone } from '../ui/Badge';
 import IconButton from '../ui/IconButton';
@@ -24,7 +24,8 @@ interface CardTileProps {
     handle?: ReactNode;
 }
 
-const tileClasses = 'rounded-md border border-border bg-surface-raised px-2 py-1.5 text-sm shadow-xs';
+/** The look of a card on the board, shared with the ghost a leaving card leaves behind. */
+export const tileClasses = 'rounded-md border border-border bg-surface-raised px-2 py-1.5 text-sm shadow-xs';
 
 export default function CardTile({ card, labels, query, handle = null }: CardTileProps) {
     const keys = useBoardKeys();
@@ -118,7 +119,7 @@ function LabelStrip({ card, labels }: { card: Card; labels: Label[] }) {
                     <span
                         key={label.id}
                         title={label.name}
-                        className={`h-2 w-10 rounded-full transition-opacity hover:opacity-80 ${barClass(label.colour)}`}
+                        className={`${labelBarClasses} transition-opacity hover:opacity-80 ${barClass(label.colour)}`}
                     >
                         <span className="sr-only">{label.name}</span>
                     </span>
