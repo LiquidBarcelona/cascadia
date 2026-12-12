@@ -25,7 +25,7 @@ export default function CardAssigneesEditor({
     }
 
     return (
-        <section aria-labelledby="card-assignees-title" className="mt-4">
+        <section aria-labelledby="card-assignees-title">
             <h3 id="card-assignees-title" className="text-sm font-medium text-text">
                 Responsables
             </h3>
@@ -64,7 +64,7 @@ export default function CardAssigneesEditor({
                     action={`/cards/${card.id}/assignees`}
                     method="post"
                     options={{ preserveScroll: true }}
-                    className="mt-2 flex flex-wrap items-center gap-1.5"
+                    className="mt-2 flex flex-col items-start gap-1.5"
                 >
                     {({ errors, processing }) => (
                         <>
@@ -74,7 +74,7 @@ export default function CardAssigneesEditor({
                             <select
                                 id="card-assignee-id"
                                 name="user_id"
-                                className={`${compactInputClasses} cursor-pointer`}
+                                className={`${compactInputClasses} w-full cursor-pointer`}
                             >
                                 {available.map((user) => (
                                     <option key={user.id} value={user.id}>

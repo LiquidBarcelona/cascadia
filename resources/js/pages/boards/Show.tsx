@@ -176,6 +176,7 @@ export default function Show({
                     key={card.id}
                     board={board}
                     card={card}
+                    columns={columns}
                     following={following_card}
                     activities={activities}
                     comments={comments}

@@ -7,7 +7,6 @@ use laravel::validation::invalid;
 use serde_json::json;
 
 use crate::events::CardMoved;
-use crate::http::handlers::workspaces::boards;
 use crate::models::{Activity, ActivityType, BoardPolicy, Card, Column, User};
 use crate::notifications::CardMovedToColumn;
 
@@ -74,7 +73,8 @@ pub async fn update(
         }
     }
 
-    Ok(redirect!(boards::show, &board))
+    // Back to the page the move came from: the board, or the open card itself.
+    Ok(Redirect::back())
 }
 
 async fn active_cards(column_id: u64) -> laravel::Result<Vec<Card>> {

@@ -17,7 +17,7 @@ export default function CardChecklist({ card, canEdit }: { card: Card; canEdit: 
     }
 
     return (
-        <section aria-labelledby="card-checklist-title" className="mt-4">
+        <section aria-labelledby="card-checklist-title">
             <div className="flex items-center justify-between gap-2">
                 <h3 id="card-checklist-title" className="text-sm font-medium text-text">
                     Checklist

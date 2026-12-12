@@ -32,7 +32,7 @@ export default function CardAttachments({ card, canEdit }: { card: Card; canEdit
     const attachments = card.attachments ?? [];
 
     return (
-        <section aria-labelledby="card-attachments-title" className="mt-4">
+        <section aria-labelledby="card-attachments-title">
             <h3 id="card-attachments-title" className="text-sm font-medium text-text">
                 Adjuntos
             </h3>

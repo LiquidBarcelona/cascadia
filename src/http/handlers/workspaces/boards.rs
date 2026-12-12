@@ -299,8 +299,10 @@ pub async fn board_page(
     };
     if let Some(card) = &mut card {
         card.load((
+            Card::column,
             Card::labels,
             Card::assignees,
+            Card::followers.query(|followers| followers.order_by(User::name)),
             Card::checklist_items.query(|items| items.order_by(ChecklistItem::position).order_by(ChecklistItem::id)),
             Card::attachments
                 .query(|attachments| attachments.order_by(Attachment::created_at).order_by(Attachment::id)),

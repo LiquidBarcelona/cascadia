@@ -251,9 +251,14 @@ async fn editing_a_cards_title_or_description_broadcasts_it(app: Application) ->
     let task = card(&board).await?;
     let member = board_user(&board, Some(BoardRole::Member)).await?;
 
-    app.put(format!("/cards/{}", task.id))
+    app.put(format!("/cards/{}/title", task.id))
         .acting_as(&member)
-        .form([("title", "Otro título"), ("description", "Con detalle")])
+        .form([("title", "Otro título")])
+        .await
+        .assert_redirect();
+    app.put(format!("/cards/{}/description", task.id))
+        .acting_as(&member)
+        .form([("description", "Con detalle")])
         .await
         .assert_redirect();
 
@@ -272,9 +277,14 @@ async fn re_sending_the_same_title_and_description_broadcasts_nothing(app: Appli
     let task = card(&board).await?;
     let member = board_user(&board, Some(BoardRole::Member)).await?;
 
-    app.put(format!("/cards/{}", task.id))
+    app.put(format!("/cards/{}/title", task.id))
         .acting_as(&member)
-        .form([("title", task.title.as_str()), ("description", "")])
+        .form([("title", task.title.as_str())])
+        .await
+        .assert_redirect();
+    app.put(format!("/cards/{}/description", task.id))
+        .acting_as(&member)
+        .form([("description", "")])
         .await
         .assert_redirect();
 

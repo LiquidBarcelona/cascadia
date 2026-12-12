@@ -20,7 +20,9 @@ async fn anyone_who_sees_a_card_can_follow_and_unfollow_it(app: Application) -> 
         .await
         .assert_inertia()
         .equals("following_card", true)
-        .equals("following_board", false);
+        .equals("following_board", false)
+        .has_count("card.followers", 1)
+        .equals("card.followers.0.id", observer.id);
 
     app.delete(format!("/cards/{}/follow", task.id))
         .acting_as(&observer)
@@ -30,7 +32,8 @@ async fn anyone_who_sees_a_card_can_follow_and_unfollow_it(app: Application) -> 
         .acting_as(&observer)
         .await
         .assert_inertia()
-        .equals("following_card", false);
+        .equals("following_card", false)
+        .has_count("card.followers", 0);
 
     Ok(())
 }
