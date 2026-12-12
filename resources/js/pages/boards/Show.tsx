@@ -6,14 +6,14 @@ import { useState } from 'react';
 import ArchivedDialog from '../../components/board/ArchivedDialog';
 import BackgroundDialog from '../../components/board/BackgroundDialog';
 import { backgroundOf } from '../../components/board/backgrounds';
-import BoardColumn from '../../components/board/BoardColumn';
+import BoardColumn, { columnWidth } from '../../components/board/BoardColumn';
 import { ActiveFilters, BoardSearch, FilterMenu, filterQuery, isFiltering } from '../../components/board/BoardFilters';
 import BoardHeader from '../../components/board/BoardHeader';
 import BoardKeyboard from '../../components/board/BoardKeyboard';
 import BoardPresence, { BoardViewers } from '../../components/board/BoardPresence';
 import BoardUpdates from '../../components/board/BoardUpdates';
-import ColumnTabs from '../../components/board/ColumnTabs';
 import CardGhosts from '../../components/board/CardGhosts';
+import ColumnTabs from '../../components/board/ColumnTabs';
 import { CardPreview, ColumnPreview } from '../../components/board/DragPreview';
 import { cardsOf, columnItemId, noDisplacement } from '../../components/board/dragItems';
 import NewColumnForm from '../../components/board/NewColumnForm';
@@ -23,7 +23,6 @@ import useCardMotion from '../../components/board/useCardMotion';
 import useCollapsedColumns from '../../components/board/useCollapsedColumns';
 import useStripScroll from '../../components/board/useStripScroll';
 import CardPanel from '../../components/card/CardPanel';
-import { columnWidth } from '../../components/board/BoardColumn';
 import AppLayout from '../../layouts/AppLayout';
 import type {
     Activity,
