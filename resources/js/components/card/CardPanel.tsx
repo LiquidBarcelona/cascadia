@@ -51,8 +51,9 @@ export default function CardPanel({
 
     useEffect(() => {
         dialog.current?.showModal();
-        // React never renders the `autofocus` attribute, so `showModal` would land on the
-        // title — which is a button here, and reads as a field with a focus ring around it.
+        // React never renders the `autofocus` attribute, so `showModal` would land on the first
+        // control — the title, which then reads as a field, or a button, which pops its tooltip.
+        // The panel itself takes the focus instead, and Tab walks into the header from there.
         dialog.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
     }, []);
 
@@ -72,16 +73,18 @@ export default function CardPanel({
                     close();
                 }
             }}
+            // `h-fit`, not `h-auto`: the browser lays a modal out with `inset: 0`, so an auto height
+            // stretches the box to the whole `max-h` and leaves dead panel below the content.
             className="m-auto h-dvh max-h-dvh w-full max-w-full overflow-hidden rounded-none border-0 border-border
-                bg-surface-overlay p-0 text-text shadow-lg backdrop:bg-surface-backdrop sm:h-auto sm:max-h-[88vh]
+                bg-surface-overlay p-0 text-text shadow-lg backdrop:bg-surface-backdrop sm:h-fit sm:max-h-[88vh]
                 sm:w-[calc(100%-2rem)] sm:max-w-[860px] sm:rounded-xl sm:border"
         >
             {/* The flex layout lives here: a display utility on the dialog would keep it visible when closed. */}
-            <div className="flex h-dvh flex-col sm:h-auto sm:max-h-[88vh]">
+            <div data-autofocus tabIndex={-1} className="flex h-dvh flex-col outline-none sm:h-auto sm:max-h-[88vh]">
                 <header className="flex shrink-0 flex-col gap-2 border-b border-border px-4 py-3">
                     <div className="flex items-start gap-2">
                         <CardTitle card={card} canEdit={canEdit} />
-                        <IconButton label="Cerrar tarjeta" size="sm" align="end" data-autofocus onClick={close}>
+                        <IconButton label="Cerrar tarjeta" size="sm" align="end" onClick={close}>
                             <X aria-hidden="true" className="size-4" />
                         </IconButton>
                     </div>
