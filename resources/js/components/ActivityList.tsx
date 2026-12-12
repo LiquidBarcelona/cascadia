@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 
 import type { Activity } from '../types';
 import { formatDueDate } from './DueDate';
+import RelativeTime from './RelativeTime';
 
 interface Props {
     activities: Activity[];
@@ -17,9 +18,7 @@ export default function ActivityList({ activities, showCard = false }: Props) {
                         <span className="font-medium">{activity.user.name}</span> {describe(activity)}
                         {showCard && activity.data.card && <CardReference activity={activity} />}
                     </p>
-                    <time dateTime={activity.created_at} className="text-xs text-text-subtle">
-                        {formatTime(activity.created_at)}
-                    </time>
+                    <RelativeTime timestamp={activity.created_at} className="text-xs text-text-subtle" />
                 </li>
             ))}
         </ol>
@@ -41,7 +40,7 @@ function CardReference({ activity }: { activity: Activity }) {
     );
 }
 
-function describe({ type, data }: Activity): string {
+export function describe({ type, data }: Activity): string {
     switch (type) {
         case 'card_created':
             return `creó la tarjeta en «${data.column}»`;
@@ -92,8 +91,4 @@ function describe({ type, data }: Activity): string {
         case 'column_restored':
             return `restauró la columna «${data.column}»`;
     }
-}
-
-function formatTime(timestamp: string): string {
-    return new Date(timestamp).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
 }

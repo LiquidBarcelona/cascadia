@@ -1,24 +1,24 @@
 import { Link, router } from '@inertiajs/react';
 import { Archive, Link2, MoreHorizontal, X } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import type { Activity, Board, Card, Column, Comment, Label, User } from '../../types';
-import ActivityList from '../ActivityList';
 import FollowButton from '../FollowButton';
 import IconButton, { iconButtonClasses } from '../ui/IconButton';
 import Menu, { MenuItem, menuItemClasses } from '../ui/Menu';
 import { toast } from '../ui/Toast';
 import Tooltip from '../ui/Tooltip';
 import CardAssigneesEditor from './CardAssigneesEditor';
-import CardAttachments from './CardAttachments';
+import CardAttachments, { DropOverlay } from './CardAttachments';
 import CardChecklist from './CardChecklist';
-import CardComments from './CardComments';
 import CardDescription from './CardDescription';
 import CardDueDateEditor from './CardDueDateEditor';
 import CardFollowers from './CardFollowers';
 import CardLabelsEditor from './CardLabelsEditor';
 import CardMoveMenu from './CardMoveMenu';
+import CardTimeline from './CardTimeline';
 import CardTitle from './CardTitle';
+import useAttachmentUpload, { carriesFiles, filesOf } from './useAttachmentUpload';
 
 interface CardPanelProps {
     board: Board;
@@ -50,6 +50,8 @@ export default function CardPanel({
     canConfigure,
 }: CardPanelProps) {
     const dialog = useRef<HTMLDialogElement>(null);
+    const upload = useAttachmentUpload(card.id);
+    const [dropping, setDropping] = useState(false);
 
     useEffect(() => {
         dialog.current?.showModal();
@@ -67,6 +69,10 @@ export default function CardPanel({
             aria-labelledby="card-title"
             onCancel={(event) => {
                 event.preventDefault();
+                // React passes the image viewer's own cancel up here too.
+                if (event.target !== dialog.current) {
+                    return;
+                }
                 close();
             }}
             // A click that lands on the dialog itself landed on the backdrop: the panel fills it.
@@ -82,7 +88,39 @@ export default function CardPanel({
                 sm:w-[calc(100%-2rem)] sm:max-w-[860px] sm:rounded-xl sm:border"
         >
             {/* The flex layout lives here: a display utility on the dialog would keep it visible when closed. */}
-            <div data-autofocus tabIndex={-1} className="flex h-dvh flex-col outline-none sm:h-auto sm:max-h-[88vh]">
+            <div
+                data-autofocus
+                tabIndex={-1}
+                // Files dropped anywhere on the card, or an image pasted, are attached to it.
+                onDragOver={(event) => {
+                    if (canEdit && carriesFiles(event.dataTransfer)) {
+                        event.preventDefault();
+                        event.dataTransfer.dropEffect = 'copy';
+                        setDropping(true);
+                    }
+                }}
+                onDragLeave={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                        setDropping(false);
+                    }
+                }}
+                onDrop={(event) => {
+                    if (canEdit && carriesFiles(event.dataTransfer)) {
+                        event.preventDefault();
+                        setDropping(false);
+                        upload.upload(filesOf(event.dataTransfer));
+                    }
+                }}
+                onPaste={(event) => {
+                    const files = filesOf(event.clipboardData);
+                    if (canEdit && files.length > 0) {
+                        event.preventDefault();
+                        upload.upload(files);
+                    }
+                }}
+                className="relative flex h-dvh flex-col outline-none sm:h-auto sm:max-h-[88vh]"
+            >
+                {dropping && <DropOverlay />}
                 <header className="flex shrink-0 flex-col gap-2 border-b border-border px-4 py-3">
                     <div className="flex items-start gap-2">
                         <CardTitle card={card} canEdit={canEdit} />
@@ -120,19 +158,13 @@ export default function CardPanel({
 
                         <CardDescription card={card} canEdit={canEdit} />
                         <CardChecklist card={card} canEdit={canEdit} />
-                        <CardAttachments card={card} canEdit={canEdit} />
-                        <CardComments card={card} comments={comments} mentionable={mentionable} />
-
-                        <section aria-labelledby="card-activity">
-                            <h3 id="card-activity" className="mb-3 text-sm font-medium">
-                                Actividad
-                            </h3>
-                            {activities.length === 0 ? (
-                                <p className="text-sm text-text-muted">Todavía no hay actividad en esta tarjeta.</p>
-                            ) : (
-                                <ActivityList activities={activities} />
-                            )}
-                        </section>
+                        <CardAttachments card={card} canEdit={canEdit} upload={upload} />
+                        <CardTimeline
+                            card={card}
+                            comments={comments}
+                            activities={activities}
+                            mentionable={mentionable}
+                        />
                     </div>
 
                     <aside
