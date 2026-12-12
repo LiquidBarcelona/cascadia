@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import type { Card, Column } from '../../types';
 import Menu, { MenuItem } from '../ui/Menu';
 import type { PopoverAlign, PopoverTrigger } from '../ui/Popover';
+import { onFailure } from '../ui/Toast';
 import Tooltip from '../ui/Tooltip';
 
 interface Props {
@@ -73,7 +74,7 @@ export function MoveMenu({
             `/cards/${card.id}/position`,
             // The bottom of the target column, where a card dropped by hand would land.
             { column_id: column.id, position: column.cards_count ?? 0 },
-            { preserveScroll: true },
+            { preserveScroll: true, ...onFailure(`No se ha movido «${card.title}» a ${column.name}.`) },
         );
         onMove?.();
     };

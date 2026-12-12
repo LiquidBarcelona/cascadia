@@ -1,4 +1,4 @@
-import { Form, Link, usePage } from '@inertiajs/react';
+import { Form, usePage } from '@inertiajs/react';
 import { useId, useRef, useState } from 'react';
 
 import type { Card, Comment, SharedProps, User } from '../../types';
@@ -6,6 +6,7 @@ import { usePausedLiveUpdates } from '../liveUpdates';
 import RelativeTime from '../RelativeTime';
 import Avatar from '../ui/Avatar';
 import Button from '../ui/Button';
+import ConfirmDialog from '../ui/ConfirmDialog';
 import { compactInputClasses, errorClasses } from '../ui/form';
 
 /** The new-comment form: it sits on top of the card's timeline. */
@@ -107,15 +108,22 @@ export function CommentItem({ comment, mentionable }: { comment: Comment; mentio
                                 >
                                     Editar
                                 </button>
-                                <Link
+                                <ConfirmDialog
+                                    title="¿Eliminar el comentario?"
+                                    message="El comentario se eliminará para siempre. No se puede deshacer."
+                                    confirmLabel="Eliminar"
                                     href={`/comments/${comment.id}`}
-                                    method="delete"
-                                    as="button"
-                                    preserveScroll
-                                    className="cursor-pointer font-medium text-text-muted hover:text-danger-text"
-                                >
-                                    Eliminar
-                                </Link>
+                                    failure="No se ha eliminado el comentario"
+                                    trigger={(open) => (
+                                        <button
+                                            type="button"
+                                            onClick={open}
+                                            className="cursor-pointer font-medium text-text-muted hover:text-danger-text"
+                                        >
+                                            Eliminar
+                                        </button>
+                                    )}
+                                />
                             </span>
                         )}
                     </>

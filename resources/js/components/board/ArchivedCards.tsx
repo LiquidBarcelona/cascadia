@@ -2,7 +2,9 @@ import { Link } from '@inertiajs/react';
 import { ArchiveRestore, Trash2 } from 'lucide-react';
 
 import type { Card } from '../../types';
-import { buttonClasses } from '../ui/Button';
+import ActionButton from '../ui/ActionButton';
+import Button from '../ui/Button';
+import ConfirmDialog from '../ui/ConfirmDialog';
 
 export default function ArchivedCards({
     cards,
@@ -36,35 +38,36 @@ export default function ArchivedCards({
                         </span>
                         <span className="flex gap-1.5">
                             {canRestore && !card.column?.archived_at && (
-                                <Link
+                                <ActionButton
                                     href={`/cards/${card.id}/archive`}
                                     method="delete"
-                                    as="button"
-                                    preserveScroll
-                                    preserveState
+                                    failure={`No se ha restaurado la tarjeta ${card.title}`}
+                                    size="sm"
                                     aria-label={`Restaurar: ${card.title}`}
-                                    className={buttonClasses({ size: 'sm' })}
                                 >
                                     <ArchiveRestore aria-hidden="true" className="size-3.5" />
                                     Restaurar
-                                </Link>
+                                </ActionButton>
                             )}
                             {canDelete && (
-                                <Link
+                                <ConfirmDialog
+                                    title="¿Eliminar la tarjeta para siempre?"
+                                    message={`«${card.title}» se eliminará con sus comentarios, su checklist y sus adjuntos. No se puede deshacer.`}
+                                    confirmLabel="Eliminar"
                                     href={`/cards/${card.id}`}
-                                    method="delete"
-                                    as="button"
-                                    preserveScroll
-                                    preserveState
-                                    onBefore={() =>
-                                        confirm(`¿Eliminar «${card.title}» para siempre? No se puede deshacer.`)
-                                    }
-                                    aria-label={`Eliminar definitivamente: ${card.title}`}
-                                    className={buttonClasses({ variant: 'danger', size: 'sm' })}
-                                >
-                                    <Trash2 aria-hidden="true" className="size-3.5" />
-                                    Eliminar
-                                </Link>
+                                    failure={`No se ha eliminado la tarjeta «${card.title}»`}
+                                    trigger={(open) => (
+                                        <Button
+                                            variant="danger"
+                                            size="sm"
+                                            onClick={open}
+                                            aria-label={`Eliminar definitivamente: ${card.title}`}
+                                        >
+                                            <Trash2 aria-hidden="true" className="size-3.5" />
+                                            Eliminar
+                                        </Button>
+                                    )}
+                                />
                             )}
                         </span>
                     </li>

@@ -19,12 +19,13 @@ import type { Board, User, Workspace } from '../../types';
 import FavouriteButton from '../FavouriteButton';
 import FollowButton from '../FollowButton';
 import InlineNameForm from '../InlineNameForm';
+import ActionButton from '../ui/ActionButton';
 import { AvatarStack } from '../ui/Avatar';
 import Badge from '../ui/Badge';
-import { buttonClasses } from '../ui/Button';
 import { iconButtonClasses } from '../ui/IconButton';
 import Menu, { MenuItem, MenuSeparator, menuItemClasses } from '../ui/Menu';
 import Tooltip from '../ui/Tooltip';
+import { archiveBoard } from './archiveBoard';
 
 interface BoardHeaderProps {
     board: Board;
@@ -163,18 +164,15 @@ export default function BoardHeader({
                                 {canArchive && !board.archived_at && (
                                     <>
                                         <MenuSeparator />
-                                        <Link
-                                            href={`/boards/${board.id}/archive`}
-                                            method="post"
-                                            as="button"
-                                            onBefore={() =>
-                                                confirm(`¿Archivar el tablero «${board.name}»? Podrás restaurarlo.`)
-                                            }
-                                            className={menuItemClasses}
+                                        <MenuItem
+                                            onClick={() => {
+                                                close();
+                                                archiveBoard(board);
+                                            }}
                                         >
                                             <Archive aria-hidden="true" className="size-4 text-text-subtle" />
                                             Archivar tablero
-                                        </Link>
+                                        </MenuItem>
                                     </>
                                 )}
                             </>
@@ -191,15 +189,16 @@ export default function BoardHeader({
                     <Archive aria-hidden="true" className="size-4 shrink-0" />
                     Este tablero está archivado.
                     {canArchive && (
-                        <Link
+                        <ActionButton
                             href={`/boards/${board.id}/archive`}
                             method="delete"
-                            as="button"
-                            className={buttonClasses({ size: 'sm', className: 'ml-auto' })}
+                            failure={`No se ha restaurado el tablero ${board.name}`}
+                            size="sm"
+                            className="ml-auto"
                         >
                             <ArchiveRestore aria-hidden="true" className="size-3.5" />
                             Restaurar tablero
-                        </Link>
+                        </ActionButton>
                     )}
                 </p>
             )}

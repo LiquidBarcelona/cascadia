@@ -1,8 +1,10 @@
 import { usePage } from '@inertiajs/react';
 import { CircleAlert, CircleCheck, X } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 
 import type { SharedProps } from '../../types';
+import { isTyping } from '../isTyping';
 import Button from './Button';
 import IconButton from './IconButton';
 
@@ -19,6 +21,8 @@ interface Notice {
     message: string;
     tone: ToastTone;
     action?: ToastAction;
+    /** When it goes away on its own, so a newer toast does not restart its clock. */
+    expiresAt: number;
 }
 
 const LIFETIME: Record<ToastTone, number> = { success: 6000, danger: 9000 };
@@ -31,14 +35,85 @@ const LIFETIME: Record<ToastTone, number> = { success: 6000, danger: 9000 };
  */
 export const ACTION_ERRORS = ['board', 'card', 'member', 'position', 'column_id'] as const;
 
-const TOAST_EVENT = 'cascadia:toast';
+/*
+ * The toasts live outside React, so a toast raised just before a visit (an
+ * undo offered for an archived board) outlives the page it was raised on.
+ */
+let notices: Notice[] = [];
+let next = 0;
+/** The message each tone shows now, so the same words are not announced twice. */
+const shown = new Map<ToastTone, string>();
+const listeners = new Set<() => void>();
+
+function publish(current: Notice[]) {
+    notices = current;
+    listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void) {
+    listeners.add(listener);
+
+    return () => listeners.delete(listener);
+}
+
+const none: Notice[] = [];
+
+function dismiss(id: number) {
+    const gone = notices.find((notice) => notice.id === id);
+    if (!gone) {
+        return;
+    }
+    // Forget it, so the very same message can be announced again later.
+    if (shown.get(gone.tone) === gone.message) {
+        shown.delete(gone.tone);
+    }
+    publish(notices.filter((notice) => notice.id !== id));
+}
 
 /**
  * Announces a message from code that has no page prop to carry it, like a
- * failed background request whose form is already gone.
+ * failed background request whose form is already gone. Returns what takes
+ * the toast away again, e.g. an undo offer whose action has failed.
  */
-export function toast(message: string, tone: ToastTone = 'danger', action?: ToastAction) {
-    window.dispatchEvent(new CustomEvent(TOAST_EVENT, { detail: { message, tone, action } }));
+export function toast(message: string, tone: ToastTone = 'danger', action?: ToastAction): () => void {
+    if (shown.get(tone) === message) {
+        return () => {};
+    }
+    shown.set(tone, message);
+    next += 1;
+    const id = next;
+    publish([...notices, { id, message, tone, action, expiresAt: Date.now() + LIFETIME[tone] }]);
+
+    return () => dismiss(id);
+}
+
+/**
+ * Visit callbacks for a request that failed without a validation answer: a
+ * server error or no connection. They toast `message`, and return false so
+ * Inertia does not put its error page over the board; an optimistic change
+ * has already been put back by then.
+ */
+export function onFailure(message: string, before: () => void = () => {}) {
+    const failed = () => {
+        before();
+        toast(message);
+
+        return false;
+    };
+
+    return { onHttpException: failed, onNetworkError: failed };
+}
+
+/** Runs the newest undo still on screen, for Ctrl/Cmd+Z; false when there is none. */
+function undoLatest(): boolean {
+    const latest = notices.findLast((notice) => notice.action);
+    if (!latest?.action) {
+        return false;
+    }
+    dismiss(latest.id);
+    latest.action.run();
+
+    return true;
 }
 
 const tones: Record<ToastTone, { icon: typeof CircleCheck; className: string }> = {
@@ -86,84 +161,97 @@ export default function Toast({
     );
 }
 
+/**
+ * The innermost open modal dialog. A modal makes everything outside it inert,
+ * a top-layer popover included, so the toasts move into it to stay clickable.
+ */
+function useModalHost(): HTMLDialogElement | null {
+    const [modal, setModal] = useState<HTMLDialogElement | null>(null);
+
+    useEffect(() => {
+        const find = () =>
+            setModal([...document.querySelectorAll('dialog')].findLast((d) => d.matches(':modal')) ?? null);
+        const observer = new MutationObserver(find);
+        // childList too: a page change can take an open dialog away without closing it.
+        observer.observe(document.body, {
+            subtree: true,
+            childList: true,
+            attributeFilter: ['open'],
+        });
+        find();
+
+        return () => observer.disconnect();
+    }, []);
+
+    return modal;
+}
+
 /** Shows the flash message and the action errors of every page. */
 export function Toasts() {
     const { status, errors } = usePage<SharedProps & { errors: Record<string, string> }>().props;
-    const [notices, setNotices] = useState<Notice[]>([]);
-    const shown = useRef(new Map<string, string>());
+    const current = useSyncExternalStore(
+        subscribe,
+        () => notices,
+        () => none,
+    );
     const host = useRef<HTMLDivElement>(null);
-    const next = useRef(0);
-
-    const dismiss = useCallback((id: number) => {
-        setNotices((current) => {
-            const gone = current.find((notice) => notice.id === id);
-            // Forget it, so the very same message can be announced again later.
-            if (gone && shown.current.get(gone.tone) === gone.message) {
-                shown.current.delete(gone.tone);
-            }
-
-            return current.filter((notice) => notice.id !== id);
-        });
-    }, []);
-
-    const announce = useCallback((message: string, tone: ToastTone, action?: ToastAction) => {
-        if (shown.current.get(tone) === message) {
-            return;
-        }
-        shown.current.set(tone, message);
-        next.current += 1;
-        const id = next.current;
-        setNotices((current) => [...current, { id, message, tone, action }]);
-    }, []);
+    const modal = useModalHost();
 
     useEffect(() => {
-        const listener = (event: Event) => {
-            const { message, tone, action } = (
-                event as CustomEvent<{ message: string; tone: ToastTone; action?: ToastAction }>
-            ).detail;
-            announce(message, tone, action);
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (
+                (event.metaKey || event.ctrlKey) &&
+                !event.shiftKey &&
+                !event.altKey &&
+                event.key.toLowerCase() === 'z' &&
+                !event.defaultPrevented &&
+                !isTyping(event.target) &&
+                undoLatest()
+            ) {
+                event.preventDefault();
+            }
         };
-        window.addEventListener(TOAST_EVENT, listener);
+        window.addEventListener('keydown', onKeyDown);
 
-        return () => window.removeEventListener(TOAST_EVENT, listener);
-    }, [announce]);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, []);
 
     useEffect(() => {
         if (status) {
-            announce(status, 'success');
-        } else {
-            shown.current.delete('success');
+            toast(status, 'success');
+        } else if (!notices.some((notice) => notice.tone === 'success')) {
+            shown.delete('success');
         }
-    }, [status, announce]);
+    }, [status]);
 
     const failure = ACTION_ERRORS.map((key) => errors?.[key]).find(Boolean) ?? null;
 
     useEffect(() => {
         if (failure) {
-            announce(failure, 'danger');
-        } else {
-            shown.current.delete('danger');
+            toast(failure, 'danger');
+        } else if (!notices.some((notice) => notice.tone === 'danger')) {
+            shown.delete('danger');
         }
-    }, [failure, announce]);
+    }, [failure]);
 
     useEffect(() => {
-        if (notices.length === 0) {
+        if (current.length === 0) {
+            host.current?.hidePopover();
+
             return;
         }
-        // The top layer: toasts have to stay readable over the open card dialog.
+        // The top layer: toasts have to stay readable over the open card dialog,
+        // and are raised again so they sit above a dialog opened after them.
+        host.current?.hidePopover();
         host.current?.showPopover();
-        const timers = notices.map((notice) => setTimeout(() => dismiss(notice.id), LIFETIME[notice.tone]));
+        const timers = current.map((notice) =>
+            setTimeout(() => dismiss(notice.id), Math.max(0, notice.expiresAt - Date.now())),
+        );
 
         return () => timers.forEach(clearTimeout);
-    }, [notices, dismiss]);
+    }, [current, modal]);
 
-    useEffect(() => {
-        if (notices.length === 0) {
-            host.current?.hidePopover();
-        }
-    }, [notices]);
-
-    return (
+    const toasts = (
         // No display utility on the popover itself: it would beat the browser's own
         // `display: none` for a closed one and the host would never go away.
         <div
@@ -172,7 +260,7 @@ export function Toasts() {
             className="fixed inset-x-0 top-auto bottom-0 m-0 w-full border-0 bg-transparent p-0"
         >
             <div className="pointer-events-none flex flex-col items-center gap-2 p-4 sm:items-end">
-                {notices.map((notice) => (
+                {current.map((notice) => (
                     <Toast
                         key={notice.id}
                         message={notice.message}
@@ -184,4 +272,6 @@ export function Toasts() {
             </div>
         </div>
     );
+
+    return modal ? createPortal(toasts, modal) : toasts;
 }

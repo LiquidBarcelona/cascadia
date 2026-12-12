@@ -6,8 +6,10 @@ import LabelBadge, { labelColours } from '../../components/LabelBadge';
 import BackgroundPicker from '../../components/board/BackgroundPicker';
 import { backgroundOf } from '../../components/board/backgrounds';
 import { toast } from '../../components/ui/Toast';
+import ActionButton from '../../components/ui/ActionButton';
 import Avatar from '../../components/ui/Avatar';
-import Button, { buttonClasses } from '../../components/ui/Button';
+import Button from '../../components/ui/Button';
+import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import RadioCard from '../../components/ui/RadioCard';
 import { compactInputClasses, errorClasses, inputClasses, labelClasses } from '../../components/ui/form';
 import AppLayout from '../../layouts/AppLayout';
@@ -93,17 +95,17 @@ export default function Edit({ board, workspace, members, candidates, labels }: 
                         </div>
                         <div className="flex items-center gap-2">
                             <RoleForm board={board} member={member} />
-                            <Link
+                            <ActionButton
                                 href={`/boards/${board.id}/members/${member.id}`}
                                 method="delete"
-                                as="button"
-                                preserveScroll
+                                failure={`No se ha quitado a ${member.name} del tablero`}
+                                variant="danger"
+                                size="sm"
                                 aria-label={`Quitar a ${member.name} del tablero`}
-                                className={buttonClasses({ variant: 'danger', size: 'sm' })}
                             >
                                 <UserMinus aria-hidden="true" className="size-3.5" />
                                 Quitar
-                            </Link>
+                            </ActionButton>
                         </div>
                     </li>
                 ))}
@@ -258,20 +260,24 @@ function LabelForm({ label }: { label: Label }) {
                         <Button type="submit" size="sm" loading={processing}>
                             Guardar
                         </Button>
-                        <Link
+                        <ConfirmDialog
+                            title="¿Eliminar la etiqueta?"
+                            message={`«${label.name}» se quitará de todas las tarjetas. No se puede deshacer.`}
+                            confirmLabel="Eliminar"
                             href={`/labels/${label.id}`}
-                            method="delete"
-                            as="button"
-                            preserveScroll
-                            onBefore={() =>
-                                confirm(`¿Eliminar la etiqueta «${label.name}»? Se quitará de todas las tarjetas.`)
-                            }
-                            aria-label={`Eliminar la etiqueta ${label.name}`}
-                            className={buttonClasses({ variant: 'danger', size: 'sm' })}
-                        >
-                            <Trash2 aria-hidden="true" className="size-3.5" />
-                            Eliminar
-                        </Link>
+                            failure={`No se ha eliminado la etiqueta «${label.name}»`}
+                            trigger={(open) => (
+                                <Button
+                                    variant="danger"
+                                    size="sm"
+                                    onClick={open}
+                                    aria-label={`Eliminar la etiqueta ${label.name}`}
+                                >
+                                    <Trash2 aria-hidden="true" className="size-3.5" />
+                                    Eliminar
+                                </Button>
+                            )}
+                        />
                     </div>
                 </>
             )}

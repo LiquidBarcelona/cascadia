@@ -3,6 +3,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 
 import type { Board, Card, Column, Label, SharedProps, User } from '../../types';
 import { toggleAssignee } from '../card/CardAssigneesEditor';
+import { isTyping } from '../isTyping';
 import { archiveCard } from './archiveCard';
 import { openComposer } from './CardComposer';
 import QuickEdit, { type QuickPicker } from './QuickEdit';
@@ -188,13 +189,6 @@ export default function BoardKeyboard({
                 />
             )}
         </BoardKeysContext.Provider>
-    );
-}
-
-export function isTyping(target: EventTarget | null): boolean {
-    return (
-        target instanceof HTMLElement &&
-        (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
     );
 }
 

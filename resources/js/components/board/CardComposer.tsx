@@ -7,7 +7,7 @@ import { usePausedLiveUpdates } from '../liveUpdates';
 import Button from '../ui/Button';
 import IconButton from '../ui/IconButton';
 import { compactInputClasses } from '../ui/form';
-import { toast } from '../ui/Toast';
+import { onFailure, toast } from '../ui/Toast';
 
 export type ComposerPlacement = 'top' | 'bottom';
 
@@ -91,6 +91,13 @@ export default function CardComposer({ column, placement, onClose }: Props) {
             addedAtTop.current += wanted.length;
         }
 
+        // The failed cards never took their slots at the top.
+        const forgetSlots = () => {
+            if (position !== null) {
+                addedAtTop.current -= wanted.length;
+            }
+        };
+
         router
             .optimistic<{ cards: Card[]; columns: Column[] }>((props) => ({
                 cards: withPendingCards(props.cards, column, wanted, position),
@@ -107,13 +114,11 @@ export default function CardComposer({ column, placement, onClose }: Props) {
                     errorBag: formName,
                     preserveScroll: true,
                     onError: (errors) => {
-                        // The failed cards never took their slots at the top.
-                        if (position !== null) {
-                            addedAtTop.current -= wanted.length;
-                        }
+                        forgetSlots();
                         const reason = Object.values(errors)[0] ?? 'No se ha podido crear la tarjeta.';
                         toast(`No se ha creado «${wanted[0]}»: ${reason}`);
                     },
+                    ...onFailure(`No se ha creado «${wanted[0]}».`, forgetSlots),
                 },
             );
     };

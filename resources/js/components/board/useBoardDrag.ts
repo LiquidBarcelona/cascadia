@@ -29,7 +29,7 @@ import { router } from '@inertiajs/react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 
 import type { Card, Column } from '../../types';
-import { ACTION_ERRORS, toast } from '../ui/Toast';
+import { ACTION_ERRORS, onFailure, toast } from '../ui/Toast';
 import { isPending } from './CardComposer';
 import { cardListItemId, cardsOf, columnItemId, dataOf, gripId, placeCard, placeColumn, positionOf } from './dragItems';
 
@@ -442,6 +442,7 @@ function moveCard(card: Card, from: number, index: number) {
             {
                 preserveScroll: true,
                 onError: (errors) => refused(errors, `No se ha podido mover «${card.title}».`),
+                ...onFailure(`No se ha podido mover «${card.title}».`),
             },
         );
 }
@@ -455,6 +456,7 @@ function moveColumn(column: Column, index: number) {
             {
                 preserveScroll: true,
                 onError: (errors) => refused(errors, `No se ha podido mover la columna «${column.name}».`),
+                ...onFailure(`No se ha podido mover la columna «${column.name}».`),
             },
         );
 }

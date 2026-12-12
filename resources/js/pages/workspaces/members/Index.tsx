@@ -2,8 +2,10 @@ import { Form, Link, usePage } from '@inertiajs/react';
 import { ArrowLeft, LogOut, Mail, UserMinus } from 'lucide-react';
 
 import TextField from '../../../components/TextField';
+import ActionButton from '../../../components/ui/ActionButton';
 import Avatar from '../../../components/ui/Avatar';
-import Button, { buttonClasses } from '../../../components/ui/Button';
+import Button from '../../../components/ui/Button';
+import ConfirmDialog from '../../../components/ui/ConfirmDialog';
 import { compactInputClasses, errorClasses, inputClasses, labelClasses } from '../../../components/ui/form';
 import AppLayout from '../../../layouts/AppLayout';
 import type { Invitation, Member, SharedProps, Workspace, WorkspaceRole } from '../../../types';
@@ -54,38 +56,34 @@ export default function Index({ workspace, members, invitations, can_manage }: P
                                 <p className="text-sm text-text-muted">{roleLabels[member.join.role]}</p>
                             )}
                             {member.id === auth.user?.id ? (
-                                <Link
+                                <ConfirmDialog
+                                    title={`¿Salir de «${workspace.name}»?`}
+                                    message="Perderás el acceso a todos sus tableros. Para volver, alguien tendrá que invitarte de nuevo."
+                                    confirmLabel="Salir del espacio"
                                     href={`/workspaces/${workspace.id}/members/${member.id}`}
-                                    method="delete"
-                                    as="button"
-                                    preserveScroll
-                                    onBefore={() =>
-                                        confirm(
-                                            `¿Salir de «${workspace.name}»? Perderás el acceso a todos sus tableros.`,
-                                        )
-                                    }
-                                    className={buttonClasses({ variant: 'danger', size: 'sm' })}
-                                >
-                                    <LogOut aria-hidden="true" className="size-3.5" />
-                                    Salir del espacio
-                                </Link>
+                                    failure="No has salido del espacio"
+                                    trigger={(open) => (
+                                        <Button variant="danger" size="sm" onClick={open}>
+                                            <LogOut aria-hidden="true" className="size-3.5" />
+                                            Salir del espacio
+                                        </Button>
+                                    )}
+                                />
                             ) : (
                                 can_manage && (
-                                    <Link
+                                    <ConfirmDialog
+                                        title={`¿Quitar a ${member.name} del espacio?`}
+                                        message="Perderá el acceso a todos sus tableros; sus comentarios y su historial se conservan."
+                                        confirmLabel="Quitar"
                                         href={`/workspaces/${workspace.id}/members/${member.id}`}
-                                        method="delete"
-                                        as="button"
-                                        preserveScroll
-                                        onBefore={() =>
-                                            confirm(
-                                                `¿Quitar a ${member.name} del espacio? Perderá el acceso a todos sus tableros; sus comentarios y su historial se conservan.`,
-                                            )
-                                        }
-                                        className={buttonClasses({ variant: 'danger', size: 'sm' })}
-                                    >
-                                        <UserMinus aria-hidden="true" className="size-3.5" />
-                                        Quitar
-                                    </Link>
+                                        failure={`No se ha quitado a ${member.name}`}
+                                        trigger={(open) => (
+                                            <Button variant="danger" size="sm" onClick={open}>
+                                                <UserMinus aria-hidden="true" className="size-3.5" />
+                                                Quitar
+                                            </Button>
+                                        )}
+                                    />
                                 )
                             )}
                         </div>
@@ -148,15 +146,15 @@ export default function Index({ workspace, members, invitations, can_manage }: P
                                         <p className="truncate text-sm font-medium">{invitation.email}</p>
                                         <p className="text-xs text-text-subtle">{roleLabels[invitation.role]}</p>
                                     </div>
-                                    <Link
+                                    <ActionButton
                                         href={`/invitations/${invitation.id}`}
                                         method="delete"
-                                        as="button"
-                                        preserveScroll
-                                        className={buttonClasses({ variant: 'danger', size: 'sm' })}
+                                        failure={`No se ha revocado la invitación a ${invitation.email}`}
+                                        variant="danger"
+                                        size="sm"
                                     >
                                         Revocar
-                                    </Link>
+                                    </ActionButton>
                                 </li>
                             ))}
                         </ul>

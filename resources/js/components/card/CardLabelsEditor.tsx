@@ -70,24 +70,31 @@ export function LabelsPicker({
     const onCard = labelsOf(card, labels);
     const isOn = (label: Label) => onCard.some((other) => other.id === label.id);
 
-    const toggle = (label: Label) =>
-        isOn(label)
-            ? changeCard(card, {
-                  method: 'delete',
-                  url: `/cards/${card.id}/labels/${label.id}`,
-                  apply: (shown) => ({
-                      ...shown,
-                      labels: (shown.labels ?? []).filter((other) => other.id !== label.id),
-                  }),
-                  failure: `No se ha quitado la etiqueta «${label.name}»`,
-              })
-            : changeCard(card, {
-                  method: 'post',
-                  url: `/cards/${card.id}/labels`,
-                  data: { label_id: label.id },
-                  apply: (shown) => ({ ...shown, labels: [...(shown.labels ?? []), label] }),
-                  failure: `No se ha añadido la etiqueta «${label.name}»`,
-              });
+    const toggle = (label: Label) => {
+        const add = {
+            method: 'post' as const,
+            url: `/cards/${card.id}/labels`,
+            data: { label_id: label.id },
+            apply: (shown: Card) => ({ ...shown, labels: [...(shown.labels ?? []), label] }),
+            failure: `No se ha añadido la etiqueta «${label.name}»`,
+        };
+
+        changeCard(
+            card,
+            isOn(label)
+                ? {
+                      method: 'delete',
+                      url: `/cards/${card.id}/labels/${label.id}`,
+                      apply: (shown) => ({
+                          ...shown,
+                          labels: (shown.labels ?? []).filter((other) => other.id !== label.id),
+                      }),
+                      failure: `No se ha quitado la etiqueta «${label.name}»`,
+                      undo: { message: `Has quitado la etiqueta «${label.name}».`, change: add },
+                  }
+                : add,
+        );
+    };
 
     const create = (name: string, colour: LabelColour) => {
         // A stand-in until the server answers with the real one.
