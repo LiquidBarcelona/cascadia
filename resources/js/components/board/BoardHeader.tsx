@@ -11,7 +11,7 @@ import {
     Settings,
     Users,
 } from 'lucide-react';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import type { Board, User, Workspace } from '../../types';
 import FavouriteButton from '../FavouriteButton';
@@ -35,6 +35,8 @@ interface BoardHeaderProps {
     /** How many archived cards and columns the user may act on; the menu offers them only when there are some. */
     archivedCount: number;
     onOpenArchived: () => void;
+    /** Search and filters, placed first among the header actions. */
+    tools?: ReactNode;
 }
 
 export default function BoardHeader({
@@ -47,6 +49,7 @@ export default function BoardHeader({
     canConfigure,
     archivedCount,
     onOpenArchived,
+    tools,
 }: BoardHeaderProps) {
     return (
         <div className="shrink-0">
@@ -75,7 +78,8 @@ export default function BoardHeader({
                     {board.visibility === 'private' ? 'Privado' : 'Espacio'}
                 </Badge>
 
-                <div className="ml-auto flex items-center gap-1.5">
+                <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
+                    {tools}
                     <Members board={board} members={members} canConfigure={canConfigure} />
                     <FollowButton
                         href={`/boards/${board.id}/follow`}

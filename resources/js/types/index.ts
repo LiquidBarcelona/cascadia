@@ -151,13 +151,16 @@ export interface Label {
     updated_at: string;
 }
 
-export type DueFilter = 'overdue' | 'week' | 'none';
+export type DueFilter = 'overdue' | 'today' | 'week' | 'none';
 
+/** As in the URL: `assignee`, `label` and `due` are comma-separated lists, and a card matches any value of a list. */
 export interface CardFilters {
     q: string;
+    /** `me` or user ids. */
     assignee: string | null;
-    label: number | null;
-    due: DueFilter | null;
+    /** Label ids. */
+    label: string | null;
+    due: string | null;
 }
 
 export type ActivityType =
