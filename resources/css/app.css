@@ -35,7 +35,7 @@
     /* Text. */
     --text: oklch(0.255 0.006 265);
     --text-muted: oklch(0.47 0.007 265);
-    --text-subtle: oklch(0.54 0.007 265);
+    --text-subtle: oklch(0.51 0.007 265);
     --text-on-accent: oklch(1 0 0);
 
     /* One accent, a cool Pacific teal-blue. Used for focus, links and primaries. */
