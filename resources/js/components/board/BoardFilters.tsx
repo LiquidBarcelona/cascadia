@@ -33,7 +33,7 @@ export function filterQuery(filters: CardFilters): string {
         parts.push(`q=${encodeURIComponent(q)}`);
     }
     for (const name of ['assignee', 'label', 'due'] as const) {
-        const values = valuesOf(filters[name]);
+        const values = listOf(filters, name);
         if (values.length > 0) {
             parts.push(`${name}=${values.map(encodeURIComponent).join(',')}`);
         }
@@ -49,9 +49,16 @@ function valuesOf(list: string | null): string[] {
         .filter(Boolean);
 }
 
+/** The values of one list; due values the server does not know are dropped, as the server drops them. */
+function listOf(filters: CardFilters, name: ListFilter): string[] {
+    const values = valuesOf(filters[name]);
+
+    return name === 'due' ? values.filter((value) => dueOptions.some((option) => option.value === value)) : values;
+}
+
 /** How many filters narrow the board, not counting the search text. */
-export function activeFilterCount(filters: CardFilters): number {
-    return valuesOf(filters.assignee).length + valuesOf(filters.label).length + valuesOf(filters.due).length;
+function activeFilterCount(filters: CardFilters): number {
+    return listOf(filters, 'assignee').length + listOf(filters, 'label').length + listOf(filters, 'due').length;
 }
 
 function apply(board: Board, filters: CardFilters) {
@@ -63,7 +70,7 @@ function apply(board: Board, filters: CardFilters) {
 }
 
 function toggled(filters: CardFilters, name: ListFilter, value: string): CardFilters {
-    const values = valuesOf(filters[name]);
+    const values = listOf(filters, name);
     const next = values.includes(value) ? values.filter((current) => current !== value) : [...values, value];
 
     return { ...filters, [name]: next.length > 0 ? next.join(',') : null };
@@ -86,9 +93,12 @@ export function BoardSearch({ board, filters }: { board: Board; filters: CardFil
     const pending = useRef<number | undefined>(undefined);
     const latest = useRef(filters);
     latest.current = filters;
+    // The last text asked of the server: a reply may still be on its way, so the props can lag behind it.
+    const sent = useRef(filters.q.trim());
 
     // The text can change elsewhere ('Limpiar filtros', a chip); while typing, the field leads.
     useEffect(() => {
+        sent.current = filters.q.trim();
         if (document.activeElement !== input.current) {
             setValue(filters.q);
         }
@@ -121,7 +131,8 @@ export function BoardSearch({ board, filters }: { board: Board; filters: CardFil
     const search = (q: string, delay: number) => {
         window.clearTimeout(pending.current);
         const run = () => {
-            if (q.trim() !== latest.current.q.trim()) {
+            if (q.trim() !== sent.current) {
+                sent.current = q.trim();
                 apply(board, { ...latest.current, q: q.trim() });
             }
         };
@@ -202,7 +213,7 @@ export function FilterMenu({ board, filters, labels, assignable }: FilterProps) 
     const me = usePage<SharedProps>().props.auth.user;
     const count = activeFilterCount(filters);
     const others = assignable.filter((user) => user.id !== me?.id);
-    const isOn = (name: ListFilter, value: string) => valuesOf(filters[name]).includes(value);
+    const isOn = (name: ListFilter, value: string) => listOf(filters, name).includes(value);
     const toggle = (name: ListFilter, value: string) => apply(board, toggled(filters, name, value));
 
     return (
@@ -325,7 +336,7 @@ export function ActiveFilters({ board, filters, labels, assignable }: FilterProp
     if (filters.q.trim() !== '') {
         chips.push({ key: 'q', name: `«${filters.q.trim()}»`, without: { ...filters, q: '' } });
     }
-    for (const value of valuesOf(filters.assignee)) {
+    for (const value of listOf(filters, 'assignee')) {
         const user = value === 'me' ? me : assignable.find((member) => String(member.id) === value);
         chips.push({
             key: `assignee-${value}`,
@@ -333,7 +344,7 @@ export function ActiveFilters({ board, filters, labels, assignable }: FilterProp
             without: toggled(filters, 'assignee', value),
         });
     }
-    for (const value of valuesOf(filters.label)) {
+    for (const value of listOf(filters, 'label')) {
         const label = labels.find((current) => String(current.id) === value);
         chips.push({
             key: `label-${value}`,
@@ -342,11 +353,12 @@ export function ActiveFilters({ board, filters, labels, assignable }: FilterProp
             without: toggled(filters, 'label', value),
         });
     }
-    for (const value of valuesOf(filters.due)) {
-        const option = dueOptions.find((current) => current.value === value);
-        if (option) {
-            chips.push({ key: `due-${value}`, name: option.name, without: toggled(filters, 'due', value) });
-        }
+    for (const option of dueOptions.filter((current) => listOf(filters, 'due').includes(current.value))) {
+        chips.push({
+            key: `due-${option.value}`,
+            name: option.name,
+            without: toggled(filters, 'due', option.value),
+        });
     }
 
     return (
