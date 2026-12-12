@@ -1,9 +1,11 @@
 import { usePage } from '@inertiajs/react';
 import { UserPlus } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 import type { Card, SharedProps, User } from '../../types';
 import Avatar from '../ui/Avatar';
 import Button from '../ui/Button';
+import type { PopoverTrigger } from '../ui/Popover';
 import SearchPicker, { matches } from '../ui/SearchPicker';
 import { changeCard } from './changeCard';
 import PropertyTrigger from './PropertyTrigger';
@@ -24,33 +26,7 @@ export default function CardAssigneesEditor({
         return null;
     }
 
-    const isAssigned = (user: User) => assignees.some((assignee) => assignee.id === user.id);
-
-    const toggle = (user: User) =>
-        isAssigned(user)
-            ? changeCard(card, {
-                  method: 'delete',
-                  url: `/cards/${card.id}/assignees/${user.id}`,
-                  apply: (shown) => ({
-                      ...shown,
-                      assignees: (shown.assignees ?? []).filter((assignee) => assignee.id !== user.id),
-                  }),
-                  failure: `No se ha quitado a ${user.name}`,
-              })
-            : changeCard(card, {
-                  method: 'post',
-                  url: `/cards/${card.id}/assignees`,
-                  data: { user_id: user.id },
-                  apply: (shown) => ({ ...shown, assignees: [...(shown.assignees ?? []), user] }),
-                  failure: `No se ha asignado a ${user.name}`,
-              });
-
-    // People removed from the board keep their assignments: list them too, so they can be taken off.
-    const people = [
-        ...assignable,
-        ...assignees.filter((assignee) => !assignable.some((user) => user.id === assignee.id)),
-    ];
-    const canAssignMe = me !== null && assignable.some((user) => user.id === me.id) && !isAssigned(me);
+    const canAssignMe = me !== null && assignable.some((user) => user.id === me.id) && !isAssignee(card, me);
 
     const shown =
         assignees.length === 0 ? (
@@ -73,33 +49,17 @@ export default function CardAssigneesEditor({
             </h3>
             {canEdit ? (
                 <>
-                    <SearchPicker
-                        label="Responsables de la tarjeta"
-                        placeholder="Buscar miembros"
-                        empty="Ningún miembro coincide."
+                    <AssigneesPicker
+                        card={card}
+                        assignable={assignable}
                         trigger={(trigger) => (
                             <PropertyTrigger trigger={trigger} action="Cambiar responsables">
                                 {shown}
                             </PropertyTrigger>
                         )}
-                        options={(query) =>
-                            people
-                                .filter((user) => matches(user.name, query))
-                                .map((user) => ({
-                                    key: String(user.id),
-                                    selected: isAssigned(user),
-                                    choose: () => toggle(user),
-                                    content: (
-                                        <>
-                                            <Avatar user={user} size="sm" description="" />
-                                            <span className="truncate">{user.name}</span>
-                                        </>
-                                    ),
-                                }))
-                        }
                     />
                     {canAssignMe && (
-                        <Button variant="ghost" size="sm" className="mt-1" onClick={() => toggle(me)}>
+                        <Button variant="ghost" size="sm" className="mt-1" onClick={() => toggleAssignee(card, me)}>
                             <UserPlus aria-hidden="true" className="size-4" />
                             Asignarme
                         </Button>
@@ -109,5 +69,74 @@ export default function CardAssigneesEditor({
                 <div className="mt-1.5 text-sm text-text">{shown}</div>
             )}
         </section>
+    );
+}
+
+function isAssignee(card: Card, user: User): boolean {
+    return (card.assignees ?? []).some((assignee) => assignee.id === user.id);
+}
+
+/** Assigns the person to the card, or takes them off it if they already are on it. */
+export function toggleAssignee(card: Card, user: User) {
+    if (isAssignee(card, user)) {
+        changeCard(card, {
+            method: 'delete',
+            url: `/cards/${card.id}/assignees/${user.id}`,
+            apply: (shown) => ({
+                ...shown,
+                assignees: (shown.assignees ?? []).filter((assignee) => assignee.id !== user.id),
+            }),
+            failure: `No se ha quitado a ${user.name}`,
+        });
+    } else {
+        changeCard(card, {
+            method: 'post',
+            url: `/cards/${card.id}/assignees`,
+            data: { user_id: user.id },
+            apply: (shown) => ({ ...shown, assignees: [...(shown.assignees ?? []), user] }),
+            failure: `No se ha asignado a ${user.name}`,
+        });
+    }
+}
+
+/** The searchable list of board members, opened from whatever button the caller draws. */
+export function AssigneesPicker({
+    card,
+    assignable,
+    trigger,
+}: {
+    card: Card;
+    assignable: User[];
+    trigger: (trigger: PopoverTrigger) => ReactNode;
+}) {
+    const assignees = card.assignees ?? [];
+    // People removed from the board keep their assignments: list them too, so they can be taken off.
+    const people = [
+        ...assignable,
+        ...assignees.filter((assignee) => !assignable.some((user) => user.id === assignee.id)),
+    ];
+
+    return (
+        <SearchPicker
+            label="Responsables de la tarjeta"
+            placeholder="Buscar miembros"
+            empty="Ningún miembro coincide."
+            trigger={trigger}
+            options={(query) =>
+                people
+                    .filter((user) => matches(user.name, query))
+                    .map((user) => ({
+                        key: String(user.id),
+                        selected: isAssignee(card, user),
+                        choose: () => toggleAssignee(card, user),
+                        content: (
+                            <>
+                                <Avatar user={user} size="sm" description="" />
+                                <span className="truncate">{user.name}</span>
+                            </>
+                        ),
+                    }))
+            }
+        />
     );
 }

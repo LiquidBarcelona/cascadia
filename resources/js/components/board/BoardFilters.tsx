@@ -9,6 +9,7 @@ import Button, { buttonClasses } from '../ui/Button';
 import Kbd from '../ui/Kbd';
 import Popover from '../ui/Popover';
 import { compactInputClasses } from '../ui/form';
+import { isTyping } from './BoardKeyboard';
 
 type ListFilter = 'assignee' | 'label' | 'due';
 
@@ -77,13 +78,6 @@ function toggled(filters: CardFilters, name: ListFilter, value: string): CardFil
 }
 
 const cleared: CardFilters = { q: '', assignee: null, label: null, due: null };
-
-function isTyping(target: EventTarget | null): boolean {
-    return (
-        target instanceof HTMLElement &&
-        (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
-    );
-}
 
 /** Filters as you type: the board reloads its cards a moment after the last key. */
 export function BoardSearch({ board, filters }: { board: Board; filters: CardFilters }) {

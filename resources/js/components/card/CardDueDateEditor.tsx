@@ -1,10 +1,10 @@
 import { CalendarX } from 'lucide-react';
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 
 import type { Card } from '../../types';
 import DueDate, { dueOn, isoDate, localToday, toDate } from '../DueDate';
 import { menuItemClasses } from '../ui/Menu';
-import Popover from '../ui/Popover';
+import Popover, { type PopoverAlign, type PopoverTrigger } from '../ui/Popover';
 import Calendar from './Calendar';
 import { changeCard } from './changeCard';
 import PropertyTrigger from './PropertyTrigger';
@@ -17,6 +17,39 @@ export default function CardDueDateEditor({ card, canEdit }: { card: Card; canEd
     }
 
     const shown = date ? <DueDate card={card} /> : <span className="text-text-muted">Sin fecha</span>;
+
+    return (
+        <section aria-labelledby="card-due-title">
+            <h3 id="card-due-title" className="text-sm font-medium text-text">
+                Vencimiento
+            </h3>
+            {canEdit ? (
+                <DueDatePicker
+                    card={card}
+                    trigger={(trigger) => (
+                        <PropertyTrigger trigger={trigger} action="Cambiar la fecha de vencimiento">
+                            {shown}
+                        </PropertyTrigger>
+                    )}
+                />
+            ) : (
+                <div className="mt-1.5">{shown}</div>
+            )}
+        </section>
+    );
+}
+
+/** Quick dates, a calendar and 'Quitar fecha', opened from whatever button the caller draws. */
+export function DueDatePicker({
+    card,
+    trigger,
+    align,
+}: {
+    card: Card;
+    trigger: (trigger: PopoverTrigger) => ReactNode;
+    align?: PopoverAlign;
+}) {
+    const date = dueOn(card);
 
     const choose = (day: string) => {
         if (day === date) {
@@ -40,76 +73,64 @@ export default function CardDueDateEditor({ card, canEdit }: { card: Card; canEd
         });
 
     return (
-        <section aria-labelledby="card-due-title">
-            <h3 id="card-due-title" className="text-sm font-medium text-text">
-                Vencimiento
-            </h3>
-            {canEdit ? (
-                <Popover
-                    label="Fecha de vencimiento"
-                    width="w-72"
-                    trigger={(trigger) => (
-                        <PropertyTrigger trigger={trigger} action="Cambiar la fecha de vencimiento">
-                            {shown}
-                        </PropertyTrigger>
-                    )}
-                    onOpen={(panel) => panel.querySelector<HTMLElement>('[data-quick]')?.focus()}
-                    onKeyDown={walkQuickOptions}
-                >
-                    {({ close }) => (
-                        <div className="flex flex-col">
-                            <ul aria-label="Fechas rápidas" className="border-b border-border py-1">
-                                {quickOptions().map(({ name, day }) => (
-                                    <li key={name}>
-                                        <button
-                                            type="button"
-                                            data-quick
-                                            aria-pressed={day === date}
-                                            onClick={() => {
-                                                close();
-                                                choose(day);
-                                            }}
-                                            className={menuItemClasses}
-                                        >
-                                            <span className="flex-1">{name}</span>
-                                            <span className="text-xs text-text-subtle">{shortDay(day)}</span>
-                                        </button>
-                                    </li>
-                                ))}
-                            </ul>
-                            <div className="p-2">
-                                <Calendar
-                                    // A new stored date opens its own month.
-                                    key={date ?? ''}
-                                    value={date}
-                                    onSelect={(day) => {
+        <Popover
+            label="Fecha de vencimiento"
+            width="w-72"
+            align={align}
+            trigger={trigger}
+            onOpen={(panel) => panel.querySelector<HTMLElement>('[data-quick]')?.focus()}
+            onKeyDown={walkQuickOptions}
+        >
+            {({ close }) => (
+                <div className="flex flex-col">
+                    <ul aria-label="Fechas rápidas" className="border-b border-border py-1">
+                        {quickOptions().map(({ name, day }) => (
+                            <li key={name}>
+                                <button
+                                    type="button"
+                                    data-quick
+                                    aria-pressed={day === date}
+                                    onClick={() => {
                                         close();
                                         choose(day);
                                     }}
-                                />
-                            </div>
-                            {date && (
-                                <div className="border-t border-border py-1">
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            close();
-                                            remove();
-                                        }}
-                                        className={menuItemClasses}
-                                    >
-                                        <CalendarX aria-hidden="true" className="size-4 text-text-subtle" />
-                                        Quitar fecha
-                                    </button>
-                                </div>
-                            )}
+                                    className={menuItemClasses}
+                                >
+                                    <span className="flex-1">{name}</span>
+                                    <span className="text-xs text-text-subtle">{shortDay(day)}</span>
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                    <div className="p-2">
+                        <Calendar
+                            // A new stored date opens its own month.
+                            key={date ?? ''}
+                            value={date}
+                            onSelect={(day) => {
+                                close();
+                                choose(day);
+                            }}
+                        />
+                    </div>
+                    {date && (
+                        <div className="border-t border-border py-1">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    close();
+                                    remove();
+                                }}
+                                className={menuItemClasses}
+                            >
+                                <CalendarX aria-hidden="true" className="size-4 text-text-subtle" />
+                                Quitar fecha
+                            </button>
                         </div>
                     )}
-                </Popover>
-            ) : (
-                <div className="mt-1.5">{shown}</div>
+                </div>
             )}
-        </section>
+        </Popover>
     );
 }
 

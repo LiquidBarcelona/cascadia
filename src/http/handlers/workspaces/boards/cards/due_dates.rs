@@ -4,7 +4,6 @@ use laravel::time::civil::Date;
 use serde_json::json;
 
 use crate::events;
-use crate::http::handlers::workspaces::boards::cards;
 use crate::models::{Activity, ActivityType, BoardPolicy, Card, User};
 
 #[laravel::input]
@@ -33,7 +32,7 @@ pub async fn update(
         events::card_updated(&board, &card).await?;
     }
 
-    Ok(redirect!(cards::show, &card))
+    Ok(Redirect::back())
 }
 
 pub async fn destroy(Authenticated(user): Authenticated<User>, mut card: Card) -> laravel::Result<Redirect> {
@@ -46,5 +45,5 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, mut card: Card) -
         events::card_updated(&board, &card).await?;
     }
 
-    Ok(redirect!(cards::show, &card))
+    Ok(Redirect::back())
 }

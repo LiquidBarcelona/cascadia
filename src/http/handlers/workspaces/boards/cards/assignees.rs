@@ -4,7 +4,6 @@ use laravel::validation::invalid;
 use serde_json::json;
 
 use crate::events;
-use crate::http::handlers::workspaces::boards::cards;
 use crate::models::{Activity, ActivityType, BoardPolicy, Card, User};
 use crate::notifications::CardAssigned;
 
@@ -44,7 +43,7 @@ pub async fn store(
         }
     }
 
-    Ok(redirect!(cards::show, &card))
+    Ok(Redirect::back())
 }
 
 pub async fn destroy(
@@ -62,5 +61,5 @@ pub async fn destroy(
         events::card_updated(&board, &card).await?;
     }
 
-    Ok(redirect!(cards::show, &card))
+    Ok(Redirect::back())
 }

@@ -10,6 +10,27 @@ import { toast } from '../ui/Toast';
 
 export type ComposerPlacement = 'top' | 'bottom';
 
+const COMPOSE_EVENT = 'cascadia:compose';
+
+/** Opens the composer at the bottom of a column, as its 'Añadir tarjeta' button does. */
+export function openComposer(columnId: number) {
+    window.dispatchEvent(new CustomEvent(COMPOSE_EVENT, { detail: { columnId } }));
+}
+
+/** Calls back when something asks this column's composer to open. */
+export function useComposerRequests(columnId: number, open: () => void) {
+    useEffect(() => {
+        const listener = (event: Event) => {
+            if ((event as CustomEvent<{ columnId: number }>).detail.columnId === columnId) {
+                open();
+            }
+        };
+        window.addEventListener(COMPOSE_EVENT, listener);
+
+        return () => window.removeEventListener(COMPOSE_EVENT, listener);
+    }, [columnId, open]);
+}
+
 interface Props {
     column: Column;
     placement: ComposerPlacement;

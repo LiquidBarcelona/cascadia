@@ -3,7 +3,6 @@ use laravel::validation::invalid;
 use serde_json::json;
 
 use crate::events;
-use crate::http::handlers::workspaces::boards::cards;
 use crate::models::{Activity, ActivityType, Board, BoardPolicy, Card, Label, User};
 
 #[laravel::input]
@@ -29,7 +28,7 @@ pub async fn store(
         events::card_updated(&board, &card).await?;
     }
 
-    Ok(redirect!(cards::show, &card))
+    Ok(Redirect::back())
 }
 
 /// Puts the label on the card and records it in the card's history.
@@ -52,5 +51,5 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, card: Card, label
         events::card_updated(&board, &card).await?;
     }
 
-    Ok(redirect!(cards::show, &card))
+    Ok(Redirect::back())
 }

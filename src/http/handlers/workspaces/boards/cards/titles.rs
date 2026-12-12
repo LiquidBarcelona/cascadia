@@ -25,7 +25,7 @@ pub async fn update(
 
     let from = card.title.clone();
     if from == input.title {
-        return Ok(redirect!(super::show, &card));
+        return Ok(Redirect::back());
     }
 
     update!(card { ..input }).await?;
@@ -34,5 +34,5 @@ pub async fn update(
     Activity::on_card(&user, board.id, &card, ActivityType::TitleEdited, data).await?;
     events::card_updated(&board, &card).await?;
 
-    Ok(redirect!(super::show, &card))
+    Ok(Redirect::back())
 }

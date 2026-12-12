@@ -273,6 +273,7 @@ async fn members_rename_a_card_in_place(app: Application) -> laravel::Result<()>
 
     app.put(format!("/cards/{}/title", task.id))
         .acting_as(&member)
+        .header("Referer", format!("/cards/{}", task.id))
         .form([("title", "Preparar la demo")])
         .await
         .assert_redirect_to(format!("/cards/{}", task.id));
