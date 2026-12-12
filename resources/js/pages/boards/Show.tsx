@@ -185,6 +185,7 @@ export default function Show({
                     assignable={assignable}
                     query={query}
                     canEdit={can_manage_cards}
+                    canConfigure={can_configure}
                 />
             )}
         </AppLayout>

@@ -16,16 +16,22 @@ export function isDueSoon(date: string): boolean {
     return date === localToday() || date === localToday(1);
 }
 
-function localToday(daysAhead = 0): string {
+export function localToday(daysAhead = 0): string {
     const now = new Date();
     now.setDate(now.getDate() + daysAhead);
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
 
-    return `${now.getFullYear()}-${month}-${day}`;
+    return isoDate(now);
 }
 
-function toDate(date: string): Date {
+/** A local calendar day as 'YYYY-MM-DD'. */
+export function isoDate(day: Date): string {
+    const month = String(day.getMonth() + 1).padStart(2, '0');
+    const date = String(day.getDate()).padStart(2, '0');
+
+    return `${day.getFullYear()}-${month}-${date}`;
+}
+
+export function toDate(date: string): Date {
     const [year, month, day] = date.split('-').map(Number);
 
     return new Date(year, month - 1, day);

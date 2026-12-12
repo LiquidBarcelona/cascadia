@@ -32,6 +32,7 @@ interface CardPanelProps {
     assignable: User[];
     query: string;
     canEdit: boolean;
+    canConfigure: boolean;
 }
 
 export default function CardPanel({
@@ -46,6 +47,7 @@ export default function CardPanel({
     assignable,
     query,
     canEdit,
+    canConfigure,
 }: CardPanelProps) {
     const dialog = useRef<HTMLDialogElement>(null);
 
@@ -139,7 +141,13 @@ export default function CardPanel({
                             md:w-64 md:border-t-0 md:border-l"
                     >
                         <CardAssigneesEditor card={card} assignable={assignable} canEdit={canEdit} />
-                        <CardLabelsEditor card={card} labels={labels} canEdit={canEdit} />
+                        <CardLabelsEditor
+                            card={card}
+                            boardId={board.id}
+                            labels={labels}
+                            canEdit={canEdit}
+                            canCreate={canConfigure}
+                        />
                         <CardDueDateEditor card={card} canEdit={canEdit} />
                         <CardFollowers card={card} following={following} />
                     </aside>

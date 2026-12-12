@@ -95,6 +95,10 @@ export default function Popover({
                     setOpen(opened);
                     if (opened) {
                         onOpen?.(event.currentTarget);
+                    } else if (document.activeElement === document.body) {
+                        // The focus was in the panel and went with it: give it back to the trigger,
+                        // or the next Tab starts over from the top of the page.
+                        button.current?.focus({ preventScroll: true });
                     }
                 }}
                 onKeyDown={onKeyDown}

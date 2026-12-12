@@ -1,92 +1,218 @@
-import { Form, Link } from '@inertiajs/react';
-import { X } from 'lucide-react';
+import { Plus } from 'lucide-react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
 
-import type { Card, Label } from '../../types';
-import LabelBadge from '../LabelBadge';
+import type { Card, Label, LabelColour } from '../../types';
+import { barClass, labelColours } from '../LabelBadge';
 import Button from '../ui/Button';
-import { iconButtonClasses } from '../ui/IconButton';
-import Tooltip from '../ui/Tooltip';
-import { compactInputClasses, errorClasses } from '../ui/form';
+import SearchPicker, { fold, matches } from '../ui/SearchPicker';
+import { compactInputClasses } from '../ui/form';
 import CardLabels, { labelsOf } from './CardLabels';
+import { changeCard } from './changeCard';
+import PropertyTrigger from './PropertyTrigger';
 
-export default function CardLabelsEditor({ card, labels, canEdit }: { card: Card; labels: Label[]; canEdit: boolean }) {
+interface Props {
+    card: Card;
+    boardId: number;
+    labels: Label[];
+    canEdit: boolean;
+    /** Board admins may create a label from the picker. */
+    canCreate: boolean;
+}
+
+export default function CardLabelsEditor({ card, boardId, labels, canEdit, canCreate }: Props) {
+    const [creating, setCreating] = useState<string | null>(null);
     const onCard = labelsOf(card, labels);
-    const available = labels.filter((label) => !onCard.includes(label));
 
-    if (!canEdit) {
-        return onCard.length > 0 ? (
-            <section aria-labelledby="card-labels-title">
-                <h3 id="card-labels-title" className="text-sm font-medium text-text">
-                    Etiquetas
-                </h3>
-                <div className="mt-1.5">
-                    <CardLabels card={card} labels={labels} />
-                </div>
-            </section>
-        ) : null;
+    if (!canEdit && onCard.length === 0) {
+        return null;
     }
+
+    const isOn = (label: Label) => onCard.some((other) => other.id === label.id);
+
+    const toggle = (label: Label) =>
+        isOn(label)
+            ? changeCard(card, {
+                  method: 'delete',
+                  url: `/cards/${card.id}/labels/${label.id}`,
+                  apply: (shown) => ({
+                      ...shown,
+                      labels: (shown.labels ?? []).filter((other) => other.id !== label.id),
+                  }),
+                  failure: `No se ha quitado la etiqueta «${label.name}»`,
+              })
+            : changeCard(card, {
+                  method: 'post',
+                  url: `/cards/${card.id}/labels`,
+                  data: { label_id: label.id },
+                  apply: (shown) => ({ ...shown, labels: [...(shown.labels ?? []), label] }),
+                  failure: `No se ha añadido la etiqueta «${label.name}»`,
+              });
+
+    const create = (name: string, colour: LabelColour) => {
+        // A stand-in until the server answers with the real one.
+        const pending: Label = {
+            id: -Date.now(),
+            board_id: boardId,
+            name,
+            colour,
+            created_at: '',
+            updated_at: '',
+        };
+        changeCard(card, {
+            method: 'post',
+            url: `/boards/${boardId}/labels`,
+            data: { name, colour, card_id: card.id },
+            apply: (shown) => ({ ...shown, labels: [...(shown.labels ?? []), pending] }),
+            labels: (board) => [...board, pending],
+            failure: `No se ha creado la etiqueta «${name}»`,
+        });
+        setCreating(null);
+    };
+
+    const shown =
+        onCard.length === 0 ? (
+            <span className="text-text-muted">Ninguna</span>
+        ) : (
+            <CardLabels card={card} labels={labels} />
+        );
 
     return (
         <section aria-labelledby="card-labels-title">
             <h3 id="card-labels-title" className="text-sm font-medium text-text">
                 Etiquetas
             </h3>
-            {onCard.length > 0 && (
-                <ul className="mt-1.5 flex flex-wrap gap-1.5">
-                    {onCard.map((label) => (
-                        <li key={label.id} className="flex items-center gap-0.5">
-                            <LabelBadge label={label} />
-                            <Tooltip label={`Quitar la etiqueta ${label.name}`}>
-                                <Link
-                                    href={`/cards/${card.id}/labels/${label.id}`}
-                                    method="delete"
-                                    as="button"
-                                    preserveScroll
-                                    aria-label={`Quitar la etiqueta ${label.name}`}
-                                    className={iconButtonClasses({ variant: 'danger', size: 'sm' })}
-                                >
-                                    <X aria-hidden="true" className="size-3.5" />
-                                </Link>
-                            </Tooltip>
-                        </li>
-                    ))}
-                </ul>
-            )}
-            {labels.length === 0 ? (
-                <p className="mt-1 text-sm text-text-muted">Este tablero todavía no tiene etiquetas.</p>
+            {canEdit ? (
+                <SearchPicker
+                    label="Etiquetas de la tarjeta"
+                    onOpen={() => setCreating(null)}
+                    placeholder="Buscar etiquetas"
+                    empty={
+                        labels.length === 0 ? 'Este tablero todavía no tiene etiquetas.' : 'Ninguna etiqueta coincide.'
+                    }
+                    trigger={(trigger) => (
+                        <PropertyTrigger trigger={trigger} action="Cambiar etiquetas">
+                            {shown}
+                        </PropertyTrigger>
+                    )}
+                    options={(query) => {
+                        const found = labels
+                            .filter((label) => matches(label.name, query))
+                            .map((label) => ({
+                                key: String(label.id),
+                                selected: isOn(label),
+                                choose: () => toggle(label),
+                                content: (
+                                    <>
+                                        <span
+                                            aria-hidden="true"
+                                            className={`h-4 w-8 shrink-0 rounded-sm ${barClass(label.colour)}`}
+                                        />
+                                        <span className="truncate">{label.name}</span>
+                                    </>
+                                ),
+                            }));
+                        const taken = labels.some((label) => fold(label.name) === fold(query));
+                        if (!canCreate || query === '' || taken) {
+                            return found;
+                        }
+
+                        return [
+                            ...found,
+                            {
+                                key: 'create',
+                                choose: () => setCreating(query),
+                                content: (
+                                    <>
+                                        <Plus aria-hidden="true" className="size-4 shrink-0 text-text-subtle" />
+                                        <span className="truncate">Crear etiqueta «{query}»</span>
+                                    </>
+                                ),
+                            },
+                        ];
+                    }}
+                >
+                    {creating !== null && (
+                        <NewLabelForm name={creating} onCreate={create} onCancel={() => setCreating(null)} />
+                    )}
+                </SearchPicker>
             ) : (
-                available.length > 0 && (
-                    <Form
-                        action={`/cards/${card.id}/labels`}
-                        method="post"
-                        options={{ preserveScroll: true }}
-                        className="mt-2 flex flex-col items-start gap-1.5"
-                    >
-                        {({ errors, processing }) => (
-                            <>
-                                <label htmlFor="card-label-id" className="sr-only">
-                                    Etiqueta para añadir
-                                </label>
-                                <select
-                                    id="card-label-id"
-                                    name="label_id"
-                                    className={`${compactInputClasses} w-full cursor-pointer`}
-                                >
-                                    {available.map((label) => (
-                                        <option key={label.id} value={label.id}>
-                                            {label.name}
-                                        </option>
-                                    ))}
-                                </select>
-                                <Button type="submit" size="sm" loading={processing}>
-                                    Añadir etiqueta
-                                </Button>
-                                {errors.label_id && <p className={errorClasses}>{errors.label_id}</p>}
-                            </>
-                        )}
-                    </Form>
-                )
+                <div className="mt-1.5">{shown}</div>
             )}
         </section>
+    );
+}
+
+function NewLabelForm({
+    name: initialName,
+    onCreate,
+    onCancel,
+}: {
+    name: string;
+    onCreate: (name: string, colour: LabelColour) => void;
+    onCancel: () => void;
+}) {
+    const [name, setName] = useState(initialName);
+    const [colour, setColour] = useState<LabelColour>(labelColours[0].value);
+    const field = useRef<HTMLInputElement>(null);
+
+    useEffect(() => field.current?.focus(), []);
+
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+        if (name.trim() !== '') {
+            onCreate(name.trim(), colour);
+        }
+    };
+
+    return (
+        <form onSubmit={submit} className="flex flex-col gap-3 p-3">
+            <div className="flex flex-col gap-1">
+                <label htmlFor="new-label-name" className="text-sm font-medium text-text">
+                    Nombre de la etiqueta
+                </label>
+                <input
+                    ref={field}
+                    id="new-label-name"
+                    value={name}
+                    maxLength={50}
+                    required
+                    onChange={(event) => setName(event.target.value)}
+                    className={`${compactInputClasses} w-full`}
+                />
+            </div>
+            <fieldset>
+                <legend className="mb-1 text-sm font-medium text-text">Color</legend>
+                <div className="grid grid-cols-4 gap-1.5">
+                    {labelColours.map((option) => (
+                        <label key={option.value} className="cursor-pointer">
+                            <input
+                                type="radio"
+                                name="new-label-colour"
+                                value={option.value}
+                                checked={colour === option.value}
+                                onChange={() => setColour(option.value)}
+                                className="peer sr-only"
+                            />
+                            <span className="sr-only">{option.name}</span>
+                            <span
+                                aria-hidden="true"
+                                title={option.name}
+                                className={`block h-7 rounded-md ring-offset-2 ring-offset-surface-overlay
+                                    peer-checked:ring-2 peer-checked:ring-accent peer-focus-visible:ring-2
+                                    peer-focus-visible:ring-accent ${option.bar}`}
+                            />
+                        </label>
+                    ))}
+                </div>
+            </fieldset>
+            <div className="flex items-center gap-1.5">
+                <Button type="submit" variant="primary" size="sm">
+                    Crear
+                </Button>
+                <Button variant="ghost" size="sm" onClick={onCancel}>
+                    Volver
+                </Button>
+            </div>
+        </form>
     );
 }
