@@ -13,6 +13,8 @@ pub struct Board {
     pub workspace_id: u64,
     pub name: String,
     pub visibility: BoardVisibility,
+    #[default]
+    pub background: BoardBackground,
     pub archived_at: Option<Timestamp>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
@@ -101,6 +103,30 @@ impl Board {
 pub enum BoardVisibility {
     Private,
     Workspace,
+}
+
+/// The curated set a board admin picks from. Each name maps to a colour in the frontend
+/// (`components/board/backgrounds.ts`), so a new one needs both sides.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Enum)]
+#[serde(rename_all = "snake_case")]
+pub enum BoardBackground {
+    Neutral,
+    Blue,
+    Sky,
+    Teal,
+    Green,
+    Lime,
+    Yellow,
+    Orange,
+    Red,
+    Pink,
+    Purple,
+    Dawn,
+    Ocean,
+    Meadow,
+    Dusk,
+    Peach,
+    Lagoon,
 }
 
 #[join_row(table = "board_user")]

@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { ArchiveRestore, ArrowLeft, ChevronRight, Lock, Plus, Trash2, Users } from 'lucide-react';
 
 import FavouriteButton from '../../components/FavouriteButton';
+import { backgroundOf } from '../../components/board/backgrounds';
 import { buttonClasses } from '../../components/ui/Button';
 import AppLayout from '../../layouts/AppLayout';
 import type { Board, Workspace } from '../../types';
@@ -67,16 +68,25 @@ export default function Show({
                         <li key={board.id} className="relative">
                             <Link
                                 href={`/boards/${board.id}`}
-                                className="flex h-full flex-col rounded-lg border border-border bg-surface-raised
-                                    p-3 pr-11 transition-colors hover:border-border-strong hover:bg-surface-hover"
+                                className="flex h-full flex-col overflow-hidden rounded-lg border border-border
+                                    bg-surface-raised transition-colors hover:border-border-strong hover:bg-surface-hover"
                             >
-                                <h3 className="font-medium">{board.name}</h3>
-                                <p className="mt-2 flex items-center gap-1 text-xs text-text-subtle">
-                                    {board.visibility === 'private' && <Lock aria-hidden="true" className="size-3" />}
-                                    {visibilityLabels[board.visibility]}
-                                </p>
+                                <span
+                                    aria-hidden="true"
+                                    style={{ background: backgroundOf(board.background) }}
+                                    className="h-8 shrink-0 border-b border-border"
+                                />
+                                <div className="p-3 pr-11">
+                                    <h3 className="font-medium">{board.name}</h3>
+                                    <p className="mt-2 flex items-center gap-1 text-xs text-text-subtle">
+                                        {board.visibility === 'private' && (
+                                            <Lock aria-hidden="true" className="size-3" />
+                                        )}
+                                        {visibilityLabels[board.visibility]}
+                                    </p>
+                                </div>
                             </Link>
-                            <span className="absolute top-2.5 right-2.5">
+                            <span className="absolute top-10.5 right-2.5">
                                 <FavouriteButton
                                     board={board}
                                     favourite={board.favourite}

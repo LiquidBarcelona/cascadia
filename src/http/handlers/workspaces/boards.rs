@@ -1,5 +1,6 @@
 pub mod activities;
 pub mod archives;
+pub mod backgrounds;
 pub mod cards;
 pub mod columns;
 pub mod favourites;
@@ -17,8 +18,8 @@ use laravel::validation::invalid;
 use serde::Serialize;
 
 use crate::models::{
-    Activity, Attachment, Board, BoardMembership, BoardPolicy, BoardRole, BoardVisibility, Card, ChecklistItem, Column,
-    Comment, Label, User, Workspace, WorkspacePolicy,
+    Activity, Attachment, Board, BoardBackground, BoardMembership, BoardPolicy, BoardRole, BoardVisibility, Card,
+    ChecklistItem, Column, Comment, Label, User, Workspace, WorkspacePolicy,
 };
 
 #[laravel::input(fills = Board)]
@@ -148,6 +149,9 @@ pub async fn store(
     let board = db::transaction(async |_| {
         let board = create!(Board {
             workspace: &workspace,
+            background: source
+                .as_ref()
+                .map_or(BoardBackground::Neutral, |source| source.background),
             ..&input
         })
         .await?;

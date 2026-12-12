@@ -8,6 +8,7 @@ import {
     Keyboard,
     Lock,
     MoreHorizontal,
+    Palette,
     Pencil,
     Settings,
     Users,
@@ -37,6 +38,7 @@ interface BoardHeaderProps {
     archivedCount: number;
     onOpenArchived: () => void;
     onOpenShortcuts: () => void;
+    onChangeBackground: () => void;
     /** Search and filters, placed first among the header actions. */
     tools?: ReactNode;
     /** Who is looking at the board right now, beside its members. */
@@ -54,6 +56,7 @@ export default function BoardHeader({
     archivedCount,
     onOpenArchived,
     onOpenShortcuts,
+    onChangeBackground,
     tools,
     viewers,
 }: BoardHeaderProps) {
@@ -120,6 +123,17 @@ export default function BoardHeader({
                                     <History aria-hidden="true" className="size-4 text-text-subtle" />
                                     Actividad
                                 </Link>
+                                {canConfigure && (
+                                    <MenuItem
+                                        onClick={() => {
+                                            close();
+                                            onChangeBackground();
+                                        }}
+                                    >
+                                        <Palette aria-hidden="true" className="size-4 text-text-subtle" />
+                                        Cambiar fondo
+                                    </MenuItem>
+                                )}
                                 {canConfigure && (
                                     <Link href={`/boards/${board.id}/edit`} className={menuItemClasses}>
                                         <Settings aria-hidden="true" className="size-4 text-text-subtle" />

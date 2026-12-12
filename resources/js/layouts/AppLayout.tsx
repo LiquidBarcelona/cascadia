@@ -34,9 +34,12 @@ const frames: Record<LayoutVariant, { root: string; bar: string; main: string }>
 export default function AppLayout({
     children,
     variant = 'contained',
+    background,
 }: {
     children: ReactNode;
     variant?: LayoutVariant;
+    /** A CSS `background` for the page area under the header (a board's own colour). */
+    background?: string;
 }) {
     const { url, props } = usePage<SharedProps>();
     const { name, auth, notifications } = props;
@@ -80,7 +83,9 @@ export default function AppLayout({
                 </div>
             </header>
 
-            <main className={frame.main}>{children}</main>
+            <main className={frame.main} style={background ? { background } : undefined}>
+                {children}
+            </main>
 
             <Toasts />
         </div>

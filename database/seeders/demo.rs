@@ -5,8 +5,8 @@ use laravel::storage;
 use laravel::time::Timestamp;
 
 use crate::models::{
-    Attachment, Board, BoardMembership, BoardRole, BoardVisibility, Card, ChecklistItem, Column, Comment, Label,
-    LabelColour, Membership, User, Workspace, WorkspaceRole,
+    Attachment, Board, BoardBackground, BoardMembership, BoardRole, BoardVisibility, Card, ChecklistItem, Column,
+    Comment, Label, LabelColour, Membership, User, Workspace, WorkspaceRole,
 };
 
 const WORKSPACE: &str = "Estudio Demo";
@@ -47,6 +47,7 @@ const PDF: &[u8] = b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 o
 struct BoardPlan {
     name: &'static str,
     visibility: BoardVisibility,
+    background: BoardBackground,
     columns: &'static [&'static str],
     /// How many cards each column gets, so columns are unevenly filled.
     weights: &'static [usize],
@@ -60,6 +61,7 @@ const BOARDS: [BoardPlan; 3] = [
     BoardPlan {
         name: "Rediseño web",
         visibility: BoardVisibility::Workspace,
+        background: BoardBackground::Ocean,
         columns: &["Ideas", "Pendiente", "En curso", "Revisión", "Hecho"],
         weights: &[9, 14, 8, 5, 14],
         objects: [
@@ -79,6 +81,7 @@ const BOARDS: [BoardPlan; 3] = [
     BoardPlan {
         name: "Contenidos",
         visibility: BoardVisibility::Workspace,
+        background: BoardBackground::Green,
         columns: &["Ideas", "Redacción", "Revisión", "Publicado"],
         weights: &[12, 10, 6, 18],
         objects: [
@@ -98,6 +101,7 @@ const BOARDS: [BoardPlan; 3] = [
     BoardPlan {
         name: "Soporte",
         visibility: BoardVisibility::Private,
+        background: BoardBackground::Dusk,
         columns: &["Entrada", "Esta semana", "Esperando cliente", "Cerrado"],
         weights: &[11, 7, 5, 22],
         objects: [
@@ -165,6 +169,7 @@ async fn seed_board(workspace: &Workspace, team: &[User], plan: &BoardPlan) -> l
         workspace: workspace,
         name: plan.name,
         visibility: plan.visibility,
+        background: plan.background,
     })
     .await?;
 
