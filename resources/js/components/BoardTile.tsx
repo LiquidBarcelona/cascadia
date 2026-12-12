@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 
 import type { Board, Workspace } from '../types';
 import FavouriteButton from './FavouriteButton';
-import { backgroundOf } from './board/backgrounds';
+import { swatchOf } from './board/backgrounds';
 
 const visibilityLabels = { private: 'Privado', workspace: 'Del espacio' };
 
@@ -16,6 +16,8 @@ export interface TileBoard extends Board {
 
 /** The board's colour on top, its name below; the star shows on hover, focus, or once starred. */
 export default function BoardTile({ board, showWorkspace = false }: { board: TileBoard; showWorkspace?: boolean }) {
+    const band = swatchOf(board.background);
+
     return (
         <li className="group/board relative">
             <Link
@@ -25,11 +27,8 @@ export default function BoardTile({ board, showWorkspace = false }: { board: Til
             >
                 <span
                     aria-hidden="true"
-                    // A board with no colour reads as a missing image when its band is the page's own
-                    // surface, so it takes the sunken one: a deliberate blank instead of a hole.
-                    style={board.background === 'neutral' ? undefined : { background: backgroundOf(board.background) }}
-                    className={`h-16 shrink-0 border-b border-border sm:h-20
-                        ${board.background === 'neutral' ? 'bg-surface-sunken' : ''}`}
+                    style={band.style}
+                    className={`h-16 shrink-0 border-b border-border sm:h-20 ${band.className}`}
                 />
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5 px-3 py-2">
                     <span className="truncate text-sm font-medium">{board.name}</span>
