@@ -83,11 +83,16 @@ function TaskRow({ card, overdue }: { card: Card; overdue: boolean }) {
             href={`/cards/${card.id}`}
             className="flex items-start gap-3 px-3 py-2.5 transition-colors hover:bg-surface-hover"
         >
-            {/* The board's colour, round: a bordered square at the start of a row reads as a checkbox. */}
+            {/* The board's colour, round: a bordered square at the start of a row reads as a checkbox.
+                A board with no colour takes the sunken surface, as its tile does: filled, never hollow,
+                which an empty ring at the start of a row would read as. */}
             <span
                 aria-hidden="true"
-                style={board ? { background: backgroundOf(board.background) } : undefined}
-                className="mt-1.5 size-2.5 shrink-0 rounded-full border border-border"
+                style={
+                    board && board.background !== 'neutral' ? { background: backgroundOf(board.background) } : undefined
+                }
+                className={`mt-1.5 size-2.5 shrink-0 rounded-full border border-border
+                    ${!board || board.background === 'neutral' ? 'bg-surface-sunken' : ''}`}
             />
             <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1.5">
                 <span className="min-w-0 flex-1 basis-56">
