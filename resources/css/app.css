@@ -147,6 +147,19 @@
     --default-transition-timing-function: var(--motion-ease);
 
     --animate-toast-in: toast-in var(--motion-base) var(--motion-ease);
+    /* The duration is set on the element: it matches how long the board keeps the card around. */
+    --animate-card-out: card-out var(--motion-base) var(--motion-ease) forwards;
+}
+
+@keyframes card-out {
+    from {
+        opacity: 1;
+        transform: none;
+    }
+    to {
+        opacity: 0;
+        transform: scale(0.96);
+    }
 }
 
 @keyframes toast-in {

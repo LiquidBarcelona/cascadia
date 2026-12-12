@@ -1,5 +1,7 @@
 import { type ReactNode, type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 
+import { usePausedLiveUpdates } from '../liveUpdates';
+
 export type PopoverAlign = 'start' | 'end';
 
 export interface PopoverTrigger {
@@ -41,6 +43,8 @@ export default function Popover({
     const button = useRef<HTMLButtonElement>(null);
     const panel = useRef<HTMLDivElement>(null);
     const [open, setOpen] = useState(false);
+    // A live reload while a picker is open would redraw the board under it and take it away.
+    usePausedLiveUpdates(open);
 
     const place = useCallback(() => {
         const anchor = button.current?.getBoundingClientRect();

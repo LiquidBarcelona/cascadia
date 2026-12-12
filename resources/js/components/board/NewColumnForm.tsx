@@ -3,6 +3,7 @@ import { Plus, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 
 import type { Board } from '../../types';
+import { usePausedLiveUpdates } from '../liveUpdates';
 import Button from '../ui/Button';
 import IconButton from '../ui/IconButton';
 import { compactInputClasses, errorClasses } from '../ui/form';
@@ -15,6 +16,7 @@ import { compactInputClasses, errorClasses } from '../ui/form';
 export default function NewColumnForm({ board }: { board: Board }) {
     const [open, setOpen] = useState(false);
     const field = useRef<HTMLInputElement>(null);
+    usePausedLiveUpdates(open);
 
     if (!open) {
         return (

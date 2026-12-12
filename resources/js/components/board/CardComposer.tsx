@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import type { Card, Column } from '../../types';
+import { usePausedLiveUpdates } from '../liveUpdates';
 import Button from '../ui/Button';
 import IconButton from '../ui/IconButton';
 import { compactInputClasses } from '../ui/form';
@@ -50,6 +51,7 @@ export default function CardComposer({ column, placement, onClose }: Props) {
     const [pasted, setPasted] = useState<string[] | null>(null);
     // From the top, each card goes below the ones this composer already added, so a typed list keeps its order.
     const addedAtTop = useRef(0);
+    usePausedLiveUpdates();
 
     useEffect(() => {
         root.current?.scrollIntoView({ block: 'nearest' });

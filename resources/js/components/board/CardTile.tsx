@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import type { Card, Label } from '../../types';
 import { labelsOf } from '../card/CardLabels';
 import { dueOn, formatLongDueDate, formatShortDueDate, isDueSoon, isOverdue } from '../DueDate';
-import LabelBadge, { barClass } from '../LabelBadge';
+import LabelBadge, { barClass, labelBarClasses } from '../LabelBadge';
 import { AvatarStack } from '../ui/Avatar';
 import Badge, { type BadgeTone } from '../ui/Badge';
 import IconButton from '../ui/IconButton';
@@ -13,6 +13,7 @@ import Spinner from '../ui/Spinner';
 import Tooltip from '../ui/Tooltip';
 import { isPending } from './CardComposer';
 import { useBoardKeys } from './BoardKeyboard';
+import { useCardViewers, type Viewer } from './BoardPresence';
 import useLabelNames from './useLabelNames';
 
 interface CardTileProps {
@@ -23,7 +24,8 @@ interface CardTileProps {
     handle?: ReactNode;
 }
 
-const tileClasses = 'rounded-md border border-border bg-surface-raised px-2 py-1.5 text-sm shadow-xs';
+/** The look of a card on the board, shared with the ghost a leaving card leaves behind. */
+export const tileClasses = 'rounded-md border border-border bg-surface-raised px-2 py-1.5 text-sm shadow-xs';
 
 export default function CardTile({ card, labels, query, handle = null }: CardTileProps) {
     const keys = useBoardKeys();
@@ -117,7 +119,7 @@ function LabelStrip({ card, labels }: { card: Card; labels: Label[] }) {
                     <span
                         key={label.id}
                         title={label.name}
-                        className={`h-2 w-10 rounded-full transition-opacity hover:opacity-80 ${barClass(label.colour)}`}
+                        className={`${labelBarClasses} transition-opacity hover:opacity-80 ${barClass(label.colour)}`}
                     >
                         <span className="sr-only">{label.name}</span>
                     </span>
@@ -130,7 +132,8 @@ function LabelStrip({ card, labels }: { card: Card; labels: Label[] }) {
 function CardFooter({ card }: { card: Card }) {
     const badges = cardBadges(card);
     const assignees = card.assignees ?? [];
-    if (badges.length === 0 && assignees.length === 0) {
+    const viewers = useCardViewers(card.id);
+    if (badges.length === 0 && assignees.length === 0 && viewers.length === 0) {
         return null;
     }
 
@@ -147,10 +150,29 @@ function CardFooter({ card }: { card: Card }) {
                     </Tooltip>
                 ))}
             </span>
-            <span className="ml-auto shrink-0">
+            <span className="ml-auto flex shrink-0 items-center gap-1.5">
+                <Viewers viewers={viewers} />
                 <AvatarStack users={assignees} size="xs" description={(user) => `Responsable: ${user.name}`} />
             </span>
         </span>
+    );
+}
+
+/** Who else has this card open right now, in an accent ring so they read as live, not assigned. */
+function Viewers({ viewers }: { viewers: Viewer[] }) {
+    if (viewers.length === 0) {
+        return null;
+    }
+
+    const names = viewers.map((viewer) => viewer.name).join(', ');
+    const label = viewers.length === 1 ? `${names} tiene esta tarjeta abierta` : `${names} tienen esta tarjeta abierta`;
+
+    return (
+        <Tooltip label={label} placement="top" align="end">
+            <span role="img" aria-label={label} className="flex">
+                <AvatarStack users={viewers} size="xs" max={3} ring="accent" description={() => ''} />
+            </span>
+        </Tooltip>
     );
 }
 

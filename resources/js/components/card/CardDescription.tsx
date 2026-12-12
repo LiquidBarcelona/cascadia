@@ -3,6 +3,7 @@ import { Pencil } from 'lucide-react';
 import { useState } from 'react';
 
 import type { Card } from '../../types';
+import { usePausedLiveUpdates } from '../liveUpdates';
 import Markdown from '../Markdown';
 import Button from '../ui/Button';
 import { errorClasses, inputClasses } from '../ui/form';
@@ -70,6 +71,8 @@ function Reader({ text, canEdit, onEdit }: { text: string; canEdit: boolean; onE
 }
 
 function DescriptionForm({ card, text, onDone }: { card: Card; text: string; onDone: () => void }) {
+    usePausedLiveUpdates();
+
     return (
         <Form
             action={`/cards/${card.id}/description`}
