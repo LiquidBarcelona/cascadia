@@ -1,8 +1,7 @@
-import { Link } from '@inertiajs/react';
 import { ArchiveRestore } from 'lucide-react';
 
 import type { Column } from '../../types';
-import { buttonClasses } from '../ui/Button';
+import ActionButton from '../ui/ActionButton';
 
 export default function ArchivedColumns({ columns }: { columns: Column[] }) {
     return (
@@ -14,18 +13,16 @@ export default function ArchivedColumns({ columns }: { columns: Column[] }) {
                 {columns.map((column) => (
                     <li key={column.id} className="flex items-center justify-between gap-3 px-3 py-2">
                         <span className="min-w-0 truncate text-sm">{column.name}</span>
-                        <Link
+                        <ActionButton
                             href={`/columns/${column.id}/archive`}
                             method="delete"
-                            as="button"
-                            preserveScroll
-                            preserveState
+                            failure={`No se ha restaurado la columna ${column.name}`}
+                            size="sm"
                             aria-label={`Restaurar: ${column.name}`}
-                            className={buttonClasses({ size: 'sm' })}
                         >
                             <ArchiveRestore aria-hidden="true" className="size-3.5" />
                             Restaurar
-                        </Link>
+                        </ActionButton>
                     </li>
                 ))}
             </ul>

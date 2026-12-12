@@ -64,13 +64,27 @@ export function DueDatePicker({
         });
     };
 
-    const remove = () =>
+    const remove = () => {
+        const dueAt = card.due_at;
         changeCard(card, {
             method: 'delete',
             url: `/cards/${card.id}/due-date`,
             apply: (shown) => ({ ...shown, due_at: null }),
             failure: 'No se ha quitado la fecha de vencimiento',
+            undo: date
+                ? {
+                      message: 'Has quitado la fecha de vencimiento.',
+                      change: {
+                          method: 'put',
+                          url: `/cards/${card.id}/due-date`,
+                          data: { due_on: date },
+                          apply: (shown) => ({ ...shown, due_at: dueAt }),
+                          failure: 'No se ha vuelto a poner la fecha de vencimiento',
+                      },
+                  }
+                : undefined,
         });
+    };
 
     return (
         <Popover

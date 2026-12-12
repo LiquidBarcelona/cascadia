@@ -334,11 +334,7 @@ function ItemMenu({ card, item, index, count, onEdit }: ItemMenuProps) {
                     <MenuItem
                         onClick={() => {
                             close();
-                            changeItems(card, (items) => items.filter((other) => other.id !== item.id), {
-                                method: 'delete',
-                                url: `/checklist-items/${item.id}`,
-                                failure: `No se ha eliminado «${item.text}»`,
-                            });
+                            remove(card, item, index);
                         }}
                     >
                         <Trash2 aria-hidden="true" className="size-4 text-danger-text" />
@@ -415,16 +411,36 @@ function ChecklistComposer({ card, onClose }: { card: Card; onClose: () => void 
 function changeItems(
     card: Card,
     change: (items: Items) => Items,
-    request: {
-        method: 'post' | 'put' | 'delete';
-        url: string;
-        data?: Record<string, string | number>;
-        failure: string;
-    },
+    request: Omit<Parameters<typeof changeCard>[1], 'apply'>,
 ) {
     changeCard(card, {
         ...request,
         apply: (other) => ({ ...other, checklist_items: change(other.checklist_items ?? []) }),
+    });
+}
+
+/** Items are deleted for good, so undo adds the same text back at the same place, ticked or not. */
+function remove(card: Card, item: ChecklistItem, index: number) {
+    const restore = (items: Items) => {
+        const back = { ...pendingItem(card, item.text, index), done: item.done };
+
+        return [...items.slice(0, index), back, ...items.slice(index)];
+    };
+
+    changeItems(card, (items) => items.filter((other) => other.id !== item.id), {
+        method: 'delete',
+        url: `/checklist-items/${item.id}`,
+        failure: `No se ha eliminado «${item.text}»`,
+        undo: {
+            message: `Has eliminado «${item.text}».`,
+            change: {
+                method: 'post',
+                url: `/cards/${card.id}/checklist-items`,
+                data: { text: item.text, position: index, done: item.done },
+                apply: (other) => ({ ...other, checklist_items: restore(other.checklist_items ?? []) }),
+                failure: `No se ha recuperado «${item.text}»`,
+            },
+        },
     });
 }
 

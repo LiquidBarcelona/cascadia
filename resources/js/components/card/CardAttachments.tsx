@@ -1,4 +1,3 @@
-import { Link } from '@inertiajs/react';
 import {
     Download,
     File,
@@ -18,6 +17,7 @@ import type { Attachment, Card } from '../../types';
 import RelativeTime from '../RelativeTime';
 import Badge from '../ui/Badge';
 import Button from '../ui/Button';
+import ConfirmDialog from '../ui/ConfirmDialog';
 import IconButton, { iconButtonClasses } from '../ui/IconButton';
 import Tooltip from '../ui/Tooltip';
 import { progressClasses } from '../ui/form';
@@ -204,19 +204,25 @@ function AttachmentRow({ card, attachment, canEdit, onView }: RowProps) {
                     )
                 ))}
             {canEdit && (
-                <Tooltip label={`Eliminar el adjunto ${attachment.name}`} align="end">
-                    <Link
-                        href={href}
-                        method="delete"
-                        as="button"
-                        preserveScroll
-                        onBefore={() => confirm(`¿Eliminar el adjunto «${attachment.name}»? No se puede deshacer.`)}
-                        aria-label={`Eliminar el adjunto ${attachment.name}`}
-                        className={iconButtonClasses({ variant: 'danger', size: 'sm' })}
-                    >
-                        <Trash2 aria-hidden="true" className="size-3.5" />
-                    </Link>
-                </Tooltip>
+                <ConfirmDialog
+                    title="¿Eliminar el adjunto?"
+                    message={`«${attachment.name}» se eliminará para siempre. No se puede deshacer.`}
+                    confirmLabel="Eliminar"
+                    href={href}
+                    failure={`No se ha eliminado el adjunto «${attachment.name}»`}
+                    trigger={(open) => (
+                        <Tooltip label={`Eliminar el adjunto ${attachment.name}`} align="end">
+                            <button
+                                type="button"
+                                onClick={open}
+                                aria-label={`Eliminar el adjunto ${attachment.name}`}
+                                className={iconButtonClasses({ variant: 'danger', size: 'sm' })}
+                            >
+                                <Trash2 aria-hidden="true" className="size-3.5" />
+                            </button>
+                        </Tooltip>
+                    )}
+                />
             )}
         </li>
     );

@@ -1,11 +1,12 @@
-import { Link, router } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import { Archive, Link2, MoreHorizontal, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import type { Activity, Board, Card, Column, Comment, Label, User } from '../../types';
 import FollowButton from '../FollowButton';
 import IconButton, { iconButtonClasses } from '../ui/IconButton';
-import Menu, { MenuItem, menuItemClasses } from '../ui/Menu';
+import { archiveCard } from '../board/archiveCard';
+import Menu, { MenuItem } from '../ui/Menu';
 import { toast } from '../ui/Toast';
 import Tooltip from '../ui/Tooltip';
 import CardAssigneesEditor from './CardAssigneesEditor';
@@ -232,16 +233,15 @@ function CardActions({ card, canEdit }: { card: Card; canEdit: boolean }) {
                         Copiar enlace
                     </MenuItem>
                     {canEdit && !card.archived_at && (
-                        <Link
-                            href={`/cards/${card.id}/archive`}
-                            method="post"
-                            as="button"
-                            preserveScroll
-                            className={menuItemClasses}
+                        <MenuItem
+                            onClick={() => {
+                                close();
+                                archiveCard(card);
+                            }}
                         >
                             <Archive aria-hidden="true" className="size-4 text-text-subtle" />
                             Archivar
-                        </Link>
+                        </MenuItem>
                     )}
                 </>
             )}

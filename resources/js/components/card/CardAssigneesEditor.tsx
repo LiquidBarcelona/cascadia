@@ -78,25 +78,29 @@ function isAssignee(card: Card, user: User): boolean {
 
 /** Assigns the person to the card, or takes them off it if they already are on it. */
 export function toggleAssignee(card: Card, user: User) {
-    if (isAssignee(card, user)) {
-        changeCard(card, {
-            method: 'delete',
-            url: `/cards/${card.id}/assignees/${user.id}`,
-            apply: (shown) => ({
-                ...shown,
-                assignees: (shown.assignees ?? []).filter((assignee) => assignee.id !== user.id),
-            }),
-            failure: `No se ha quitado a ${user.name}`,
-        });
-    } else {
-        changeCard(card, {
-            method: 'post',
-            url: `/cards/${card.id}/assignees`,
-            data: { user_id: user.id },
-            apply: (shown) => ({ ...shown, assignees: [...(shown.assignees ?? []), user] }),
-            failure: `No se ha asignado a ${user.name}`,
-        });
-    }
+    const assign = {
+        method: 'post' as const,
+        url: `/cards/${card.id}/assignees`,
+        data: { user_id: user.id },
+        apply: (shown: Card) => ({ ...shown, assignees: [...(shown.assignees ?? []), user] }),
+        failure: `No se ha asignado a ${user.name}`,
+    };
+
+    changeCard(
+        card,
+        isAssignee(card, user)
+            ? {
+                  method: 'delete',
+                  url: `/cards/${card.id}/assignees/${user.id}`,
+                  apply: (shown) => ({
+                      ...shown,
+                      assignees: (shown.assignees ?? []).filter((assignee) => assignee.id !== user.id),
+                  }),
+                  failure: `No se ha quitado a ${user.name}`,
+                  undo: { message: `Has quitado a ${user.name} de la tarjeta.`, change: assign },
+              }
+            : assign,
+    );
 }
 
 /** The searchable list of board members, opened from whatever button the caller draws. */

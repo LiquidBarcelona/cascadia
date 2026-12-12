@@ -20,20 +20,44 @@ pub struct ItemText {
     text: String,
 }
 
+/// A new item, or a deleted one put back by undo with its place and tick.
+#[laravel::input]
+#[validate(authenticated)]
+pub struct NewItem {
+    #[validate(
+        required.message("Escribe el texto del elemento."),
+        max_length(255).message("El texto no puede tener más de :max caracteres."),
+    )]
+    text: String,
+    /// Index among the card's items to insert at; the end when left out.
+    position: Option<usize>,
+    #[serde(default)]
+    done: bool,
+}
+
 pub async fn store(
     Authenticated(user): Authenticated<User>,
     card: Card,
-    Valid(input): Valid<ItemText>,
+    Valid(input): Valid<NewItem>,
 ) -> laravel::Result<Redirect> {
     let board = cards::board_of(&card).await?;
     user.authorize(BoardPolicy::manage_cards, &board).await?;
 
-    let last: Option<i32> = card.checklist_items().max(ChecklistItem::position).await?;
-    let item = create!(ChecklistItem {
-        card: &card,
-        done: false,
-        position: last.map_or(0, |position| position + 1),
-        ..input
+    let item = db::transaction(async |_| {
+        let mut items = card.ordered_checklist_items().get().await?;
+        let item = create!(ChecklistItem {
+            card: &card,
+            text: input.text.clone(),
+            done: input.done,
+            position: i32::try_from(items.len()).unwrap_or(i32::MAX),
+        })
+        .await?;
+        if let Some(index) = input.position.filter(|index| *index < items.len()) {
+            items.insert(index, item.clone());
+            positions::renumber(items).await?;
+        }
+
+        Ok(item)
     })
     .await?;
     let data = json!({ "item": item.text });

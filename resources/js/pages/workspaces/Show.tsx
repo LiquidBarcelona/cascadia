@@ -3,7 +3,9 @@ import { ArchiveRestore, ArrowLeft, ChevronRight, Lock, Plus, Trash2, Users } fr
 
 import FavouriteButton from '../../components/FavouriteButton';
 import { backgroundOf } from '../../components/board/backgrounds';
-import { buttonClasses } from '../../components/ui/Button';
+import Button, { buttonClasses } from '../../components/ui/Button';
+import ActionButton from '../../components/ui/ActionButton';
+import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import AppLayout from '../../layouts/AppLayout';
 import type { Board, Workspace } from '../../types';
 
@@ -124,34 +126,36 @@ function ArchivedBoards({ boards }: { boards: ArchivedBoard[] }) {
                         </Link>
                         <span className="flex gap-1.5">
                             {board.can_restore && (
-                                <Link
+                                <ActionButton
                                     href={`/boards/${board.id}/archive`}
                                     method="delete"
-                                    as="button"
+                                    failure={`No se ha restaurado el tablero ${board.name}`}
+                                    size="sm"
                                     aria-label={`Restaurar: ${board.name}`}
-                                    className={buttonClasses({ size: 'sm' })}
                                 >
                                     <ArchiveRestore aria-hidden="true" className="size-3.5" />
                                     Restaurar
-                                </Link>
+                                </ActionButton>
                             )}
                             {board.can_delete && (
-                                <Link
+                                <ConfirmDialog
+                                    title="¿Eliminar el tablero para siempre?"
+                                    message={`«${board.name}» se eliminará con todas sus columnas y tarjetas. No se puede deshacer.`}
+                                    confirmLabel="Eliminar"
                                     href={`/boards/${board.id}`}
-                                    method="delete"
-                                    as="button"
-                                    preserveScroll
-                                    onBefore={() =>
-                                        confirm(
-                                            `¿Eliminar «${board.name}» para siempre, con todas sus columnas y tarjetas? No se puede deshacer.`,
-                                        )
-                                    }
-                                    aria-label={`Eliminar definitivamente: ${board.name}`}
-                                    className={buttonClasses({ variant: 'danger', size: 'sm' })}
-                                >
-                                    <Trash2 aria-hidden="true" className="size-3.5" />
-                                    Eliminar
-                                </Link>
+                                    failure={`No se ha eliminado el tablero «${board.name}»`}
+                                    trigger={(open) => (
+                                        <Button
+                                            variant="danger"
+                                            size="sm"
+                                            onClick={open}
+                                            aria-label={`Eliminar definitivamente: ${board.name}`}
+                                        >
+                                            <Trash2 aria-hidden="true" className="size-3.5" />
+                                            Eliminar
+                                        </Button>
+                                    )}
+                                />
                             )}
                         </span>
                     </li>

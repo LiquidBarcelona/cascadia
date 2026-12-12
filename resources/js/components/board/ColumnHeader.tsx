@@ -7,6 +7,7 @@ import InlineNameForm from '../InlineNameForm';
 import { iconButtonClasses } from '../ui/IconButton';
 import Menu, { MenuItem, MenuSeparator, menuItemClasses } from '../ui/Menu';
 import Tooltip from '../ui/Tooltip';
+import { archiveColumn } from './archiveColumn';
 import DragGrip from './DragGrip';
 import { columnItemId, type DragHandle, gripId } from './dragItems';
 
@@ -131,22 +132,15 @@ export default function ColumnHeader({
                         {canConfigure && (
                             <>
                                 <MenuSeparator />
-                                <Link
-                                    href={`/columns/${column.id}/archive`}
-                                    method="post"
-                                    as="button"
-                                    preserveScroll
-                                    onBefore={() =>
-                                        total === 0 ||
-                                        confirm(
-                                            `¿Archivar la columna «${column.name}» con ${total === 1 ? 'su tarjeta' : `sus ${total} tarjetas`}? Podrás restaurarla.`,
-                                        )
-                                    }
-                                    className={menuItemClasses}
+                                <MenuItem
+                                    onClick={() => {
+                                        close();
+                                        archiveColumn(column, index);
+                                    }}
                                 >
                                     <Archive aria-hidden="true" className="size-4 text-text-subtle" />
                                     Archivar columna
-                                </Link>
+                                </MenuItem>
                             </>
                         )}
                     </>

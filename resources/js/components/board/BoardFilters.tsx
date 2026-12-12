@@ -9,7 +9,7 @@ import Button, { buttonClasses } from '../ui/Button';
 import Kbd from '../ui/Kbd';
 import Popover from '../ui/Popover';
 import { compactInputClasses } from '../ui/form';
-import { isTyping } from './BoardKeyboard';
+import { isTyping } from '../isTyping';
 
 type ListFilter = 'assignee' | 'label' | 'due';
 

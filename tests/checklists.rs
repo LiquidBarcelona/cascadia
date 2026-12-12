@@ -135,6 +135,31 @@ async fn deleting_an_item_closes_the_gap(app: Application) -> laravel::Result<()
 }
 
 #[laravel::test]
+async fn undoing_a_delete_puts_the_item_back_where_it_was(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let member = board_user(&board, BoardRole::Member).await?;
+    let task = card(&board).await?;
+    let first = item(&task, "Uno", 0).await?;
+    let third = item(&task, "Tres", 1).await?;
+
+    app.post(format!("/cards/{}/checklist-items", task.id))
+        .acting_as(&member)
+        .form([("text", "Dos"), ("position", "1"), ("done", "1")])
+        .await
+        .assert_redirect_to(format!("/cards/{}", task.id));
+
+    let items = task.ordered_checklist_items().get().await?;
+    let texts: Vec<_> = items
+        .iter()
+        .map(|item| (item.text.as_str(), item.position, item.done))
+        .collect();
+    assert_eq!(texts, [("Uno", 0, false), ("Dos", 1, true), ("Tres", 2, false)]);
+    assert_eq!((items[0].id, items[2].id), (first.id, third.id));
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn the_board_page_carries_each_cards_checklist_for_its_progress(app: Application) -> laravel::Result<()> {
     let board = Board::factory().create().await?;
     let member = board_user(&board, BoardRole::Member).await?;
