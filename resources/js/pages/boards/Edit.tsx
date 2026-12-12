@@ -5,6 +5,7 @@ import { useState } from 'react';
 import LabelBadge, { labelColours } from '../../components/LabelBadge';
 import BackgroundPicker from '../../components/board/BackgroundPicker';
 import { backgroundOf } from '../../components/board/backgrounds';
+import { toast } from '../../components/ui/Toast';
 import Avatar from '../../components/ui/Avatar';
 import Button, { buttonClasses } from '../../components/ui/Button';
 import RadioCard from '../../components/ui/RadioCard';
@@ -345,7 +346,10 @@ function BackgroundSettings({ board }: { board: Board }) {
             { background },
             {
                 preserveScroll: true,
-                onError: () => setSelected(board.background),
+                onError: () => {
+                    setSelected(board.background);
+                    toast('No se ha podido cambiar el fondo.', 'danger');
+                },
             },
         );
     };

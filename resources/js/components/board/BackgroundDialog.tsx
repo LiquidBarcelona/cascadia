@@ -28,6 +28,8 @@ export default function BackgroundDialog({ board, preview, onPreview }: Props) {
     useEffect(() => {
         if (open && !dialog.current?.open) {
             dialog.current?.showModal();
+            // The chosen swatch, not the close button: arrows preview at once, and programmatic focus would pop its tooltip.
+            dialog.current?.querySelector<HTMLElement>('input:checked')?.focus();
         }
         if (!open && dialog.current?.open) {
             dialog.current.close();
