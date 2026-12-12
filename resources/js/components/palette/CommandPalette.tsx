@@ -108,7 +108,7 @@ export default function CommandPalette({ user }: { user: User }) {
                     aria-label="Buscar tableros, tarjetas y acciones"
                     aria-keyshortcuts={keys[0] === '⌘' ? 'Meta+K' : 'Control+K'}
                     className="flex h-8 cursor-pointer items-center gap-2 rounded-md border border-border bg-surface
-                        px-2 text-sm text-text-subtle transition-colors hover:border-border-strong hover:text-text"
+                        px-2 max-sm:min-h-11 max-sm:min-w-11 max-sm:justify-center text-sm text-text-subtle transition-colors hover:border-border-strong hover:text-text"
                 >
                     <Search aria-hidden="true" className="size-4" />
                     <span className="hidden md:inline">Buscar…</span>

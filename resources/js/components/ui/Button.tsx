@@ -18,9 +18,10 @@ const sizes: Record<ButtonSize, string> = {
     md: 'h-8 gap-2 px-3 text-sm',
 };
 
+// On a phone every button keeps a 44px touch target; `min-h` leaves the `h-*` of the size alone.
 const base =
     'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md font-medium whitespace-nowrap ' +
-    'transition-colors disabled:pointer-events-none disabled:opacity-50';
+    'transition-colors disabled:pointer-events-none disabled:opacity-50 max-sm:min-h-11';
 
 export interface ButtonStyle {
     variant?: ButtonVariant;

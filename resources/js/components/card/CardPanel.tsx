@@ -169,10 +169,15 @@ export default function CardPanel({
                         />
                     </div>
 
+                    {/* On a phone the properties come first, as a list of rows: name on the left, value on the right. */}
                     <aside
                         aria-label="Propiedades de la tarjeta"
                         className="flex shrink-0 flex-col gap-4 border-t border-border bg-surface-sunken px-4 py-4
-                            md:w-64 md:border-t-0 md:border-l"
+                            max-sm:order-first max-sm:gap-0 max-sm:divide-y max-sm:divide-border max-sm:border-t-0
+                            max-sm:border-b max-sm:py-1 md:w-64 md:border-t-0 md:border-l
+                            max-sm:[&>section]:grid max-sm:[&>section]:grid-cols-[7rem_minmax(0,1fr)]
+                            max-sm:[&>section]:items-center max-sm:[&>section]:gap-x-2 max-sm:[&>section]:py-1
+                            max-sm:[&>section>*:not(h3)]:col-start-2"
                     >
                         <CardAssigneesEditor card={card} assignable={assignable} canEdit={canEdit} />
                         <CardLabelsEditor

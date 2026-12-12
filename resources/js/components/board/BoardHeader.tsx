@@ -67,7 +67,8 @@ export default function BoardHeader({
                 <nav aria-label="Ruta" className="flex min-w-0 items-center">
                     <Link
                         href={`/workspaces/${workspace.id}`}
-                        className="max-w-40 truncate rounded-sm text-xs font-medium text-text-muted transition-colors
+                        className="flex max-w-40 items-center truncate rounded-sm text-xs font-medium text-text-muted transition-colors
+                            max-sm:min-h-11
                             hover:text-text"
                     >
                         {workspace.name}
@@ -102,6 +103,7 @@ export default function BoardHeader({
                     />
                     <Menu
                         label={`Acciones de ${board.name}`}
+                        sheet
                         trigger={({ ref, open, toggle }) => (
                             <Tooltip label="Más acciones" align="end">
                                 <button
@@ -223,7 +225,7 @@ function BoardName({ board, canRename }: { board: Board; canRename: boolean }) {
                     <button
                         type="button"
                         onClick={() => setEditing(true)}
-                        className="group/name flex min-w-0 cursor-text items-center gap-1.5 rounded-md px-1 text-left
+                        className="group/name flex min-w-0 cursor-text items-center gap-1.5 rounded-md px-1 text-left max-sm:min-h-11
                             transition-colors hover:bg-surface-hover"
                     >
                         <span className={nameClasses}>{board.name}</span>
@@ -272,7 +274,7 @@ function Members({ board, members, canConfigure }: { board: Board; members: User
             <Link
                 href={`/boards/${board.id}/edit`}
                 aria-label={`${label}: configurar`}
-                className="flex rounded-full p-0.5 transition-colors hover:bg-surface-hover"
+                className="flex items-center rounded-full p-0.5 transition-colors hover:bg-surface-hover max-sm:min-h-11"
             >
                 {stack}
             </Link>

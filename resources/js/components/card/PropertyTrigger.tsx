@@ -24,7 +24,8 @@ export default function PropertyTrigger({
             aria-expanded={open}
             aria-haspopup="dialog"
             className="-mx-1.5 mt-1 flex w-[calc(100%+0.75rem)] cursor-pointer items-start rounded-md px-1.5 py-1
-                text-left text-sm text-text transition-colors hover:bg-surface-hover"
+                text-left text-sm text-text transition-colors hover:bg-surface-hover max-sm:mt-0 max-sm:min-h-11
+                max-sm:items-center"
         >
             <span className="sr-only">{action}: </span>
             {children}

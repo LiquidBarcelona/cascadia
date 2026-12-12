@@ -21,9 +21,18 @@ interface Props {
     className?: string;
     onKeyDown?: (event: React.KeyboardEvent<HTMLDivElement>) => void;
     onOpen?: (panel: HTMLDivElement) => void;
+    /** On a phone the panel rises from the bottom edge as a sheet instead of hanging from its button. */
+    sheet?: boolean;
 }
 
 const MARGIN = 8;
+const PHONE = '(max-width: 639.98px)';
+
+// The sheet look only applies below `sm`, so the same panel still drops down from its button on a wider screen.
+const sheetClasses =
+    'max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-0 max-sm:w-full max-sm:max-w-full max-sm:max-h-[80dvh] ' +
+    'max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[env(safe-area-inset-bottom)] ' +
+    'max-sm:backdrop:bg-surface-backdrop';
 
 /**
  * A panel anchored under a button, on the native popover API: the browser gives
@@ -39,6 +48,7 @@ export default function Popover({
     className = '',
     onKeyDown,
     onOpen,
+    sheet = false,
 }: Props) {
     const button = useRef<HTMLButtonElement>(null);
     const panel = useRef<HTMLDivElement>(null);
@@ -52,6 +62,10 @@ export default function Popover({
         if (!anchor || !element) {
             return;
         }
+        if (sheet && window.matchMedia(PHONE).matches) {
+            element.style.left = element.style.top = element.style.maxHeight = '';
+            return;
+        }
 
         const panelWidth = element.offsetWidth;
         const left = align === 'end' ? anchor.right - panelWidth : anchor.left;
@@ -60,7 +74,7 @@ export default function Popover({
         element.style.left = `${Math.round(Math.min(Math.max(MARGIN, left), Math.max(MARGIN, room)))}px`;
         element.style.top = `${Math.round(anchor.bottom + 4)}px`;
         element.style.maxHeight = `${Math.round(Math.max(120, window.innerHeight - anchor.bottom - MARGIN * 2))}px`;
-    }, [align]);
+    }, [align, sheet]);
 
     const close = useCallback(() => panel.current?.hidePopover(), []);
 
@@ -107,7 +121,7 @@ export default function Popover({
                 }}
                 onKeyDown={onKeyDown}
                 className={`fixed m-0 overflow-y-auto rounded-lg border border-border bg-surface-overlay p-0
-                    text-text shadow-lg ${width} ${className}`}
+                    text-text shadow-lg ${width} ${sheet ? sheetClasses : ''} ${className}`}
             >
                 {children({ close })}
             </div>

@@ -10,6 +10,9 @@ import ColumnHeader, { CardCount } from './ColumnHeader';
 import { columnItemId, type DragData } from './dragItems';
 import useFlip from './useFlip';
 
+/** Below `sm` a column takes almost the whole screen, leaving the edge of the next one in sight. */
+export const columnWidth = 'w-[calc(100vw-3rem)] sm:w-72';
+
 interface BoardColumnProps {
     column: Column;
     index: number;
@@ -94,8 +97,8 @@ export default function BoardColumn({
             ref={setItem}
             data-column-id={column.id}
             // `relative` holds the sr-only labels inside the scroller: loose, they widen the page.
-            className={`relative flex max-h-full w-72 shrink-0 snap-start flex-col rounded-lg border border-border
-                bg-surface-sunken p-2 ${ghost}`}
+            className={`relative flex max-h-full shrink-0 snap-start flex-col rounded-lg border border-border
+                bg-surface-sunken p-2 ${columnWidth} ${ghost}`}
         >
             <ColumnHeader
                 column={column}

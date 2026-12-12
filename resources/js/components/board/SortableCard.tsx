@@ -41,7 +41,8 @@ export default function SortableCard({ card, columnId, labels, query, enabled }:
                 setNodeRef(node);
             }}
             {...(enabled ? pointer : {})}
-            className={`relative rounded-md ${
+            // A long press picks the card up, so the phone must not select its text or open its link menu.
+            className={`relative rounded-md ${enabled ? 'select-none [-webkit-touch-callout:none]' : ''} ${
                 isDragging ? 'bg-accent-soft outline-2 outline-dashed -outline-offset-2 outline-accent-border' : ''
             }`}
         >

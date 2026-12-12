@@ -6,13 +6,14 @@ import { useState } from 'react';
 import ArchivedDialog from '../../components/board/ArchivedDialog';
 import BackgroundDialog from '../../components/board/BackgroundDialog';
 import { backgroundOf } from '../../components/board/backgrounds';
-import BoardColumn from '../../components/board/BoardColumn';
+import BoardColumn, { columnWidth } from '../../components/board/BoardColumn';
 import { ActiveFilters, BoardSearch, FilterMenu, filterQuery, isFiltering } from '../../components/board/BoardFilters';
 import BoardHeader from '../../components/board/BoardHeader';
 import BoardKeyboard from '../../components/board/BoardKeyboard';
 import BoardPresence, { BoardViewers } from '../../components/board/BoardPresence';
 import BoardUpdates from '../../components/board/BoardUpdates';
 import CardGhosts from '../../components/board/CardGhosts';
+import ColumnTabs from '../../components/board/ColumnTabs';
 import { CardPreview, ColumnPreview } from '../../components/board/DragPreview';
 import { cardsOf, columnItemId, noDisplacement } from '../../components/board/dragItems';
 import NewColumnForm from '../../components/board/NewColumnForm';
@@ -162,6 +163,8 @@ export default function Show({
                     )}
                 </div>
 
+                <ColumnTabs columns={drag.columns} cards={drag.cards} filtering={filtering} strip={strip} />
+
                 <BoardKeyboard
                     board={board}
                     columns={columns}
@@ -176,8 +179,11 @@ export default function Show({
                     <DndContext {...drag.context}>
                         <ol
                             ref={strip}
-                            className="-mx-3 mt-3 flex min-h-0 flex-1 snap-x items-start gap-3 overflow-x-auto scroll-px-3 px-3
-                        pb-3 sm:-mx-4 sm:snap-none sm:px-4"
+                            // On a phone each column snaps into place; a drag turns the snap off, or it would
+                            // pull the strip back while the card is held at the edge to scroll it.
+                            className={`-mx-3 mt-2 flex min-h-0 flex-1 items-start gap-3 overflow-x-auto overscroll-x-contain
+                                scroll-px-3 px-3 pb-3 sm:-mx-4 sm:mt-3 sm:snap-none sm:px-4
+                                ${dragging ? 'snap-none' : 'snap-x snap-mandatory'}`}
                             aria-label="Columnas"
                         >
                             <SortableContext
@@ -204,13 +210,13 @@ export default function Show({
                                 ))}
                             </SortableContext>
                             {can_configure && (
-                                <li className="relative w-72 shrink-0 snap-start">
+                                <li className={`relative shrink-0 snap-start ${columnWidth}`}>
                                     <NewColumnForm board={board} />
                                 </li>
                             )}
                         </ol>
 
-                        <DragOverlay>
+                        <DragOverlay dropAnimation={drag.dropAnimation}>
                             {drag.activeCard && <CardPreview card={drag.activeCard} labels={labels} query={query} />}
                             {drag.activeColumn && (
                                 <ColumnPreview

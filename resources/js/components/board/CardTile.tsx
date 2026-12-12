@@ -82,8 +82,9 @@ export default function CardTile({ card, labels, query, handle = null }: CardTil
                 </span>
             </span>
             <span
+                // A phone has no hover to reveal it, and a tap on the tile already opens the card.
                 className="absolute top-1 right-1 opacity-0 transition-opacity group-hover/tile:opacity-100
-                    group-focus-within/tile:opacity-100"
+                    group-focus-within/tile:opacity-100 max-sm:hidden"
             >
                 <IconButton
                     label={keys?.canEdit ? 'Edición rápida' : 'Abrir tarjeta'}
