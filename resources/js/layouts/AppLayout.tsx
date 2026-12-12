@@ -1,12 +1,12 @@
 import { Link, usePage } from '@inertiajs/react';
 import { echoIsConfigured } from '@laravel/echo-react';
-import { ChevronDown, LogOut, Monitor, Moon, Sun } from 'lucide-react';
+import { ChevronDown, LogOut } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import Logo from '../components/Logo';
 import NotificationBell, { NotificationUpdates } from '../components/NotificationBell';
 import CommandPalette from '../components/palette/CommandPalette';
-import { themeChoices, useTheme, type ThemeChoice } from '../components/theme';
+import { themeChoices, useTheme } from '../components/theme';
 import Menu, { menuItemClasses } from '../components/ui/Menu';
 import { Toasts } from '../components/ui/Toast';
 import Avatar from '../components/ui/Avatar';
@@ -130,8 +130,6 @@ function UserMenu({ user }: { user: User }) {
     );
 }
 
-const themeIcons: Record<ThemeChoice, typeof Sun> = { system: Monitor, light: Sun, dark: Moon };
-
 /** Three toggle buttons, so the menu's arrow keys reach each one and the menu stays open to compare. */
 function ThemePicker() {
     const { choice, choose } = useTheme();
@@ -142,25 +140,21 @@ function ThemePicker() {
                 Tema
             </p>
             <div className="grid grid-cols-3 gap-1 rounded-md bg-surface-sunken p-0.5">
-                {themeChoices.map(({ value, label }) => {
-                    const Icon = themeIcons[value];
-
-                    return (
-                        <button
-                            key={value}
-                            type="button"
-                            aria-pressed={choice === value}
-                            onClick={() => choose(value)}
-                            className="flex cursor-pointer flex-col items-center gap-0.5 rounded-sm px-1 py-1 text-xs
+                {themeChoices.map(({ value, label, icon: Icon }) => (
+                    <button
+                        key={value}
+                        type="button"
+                        aria-pressed={choice === value}
+                        onClick={() => choose(value)}
+                        className="flex cursor-pointer flex-col items-center gap-0.5 rounded-sm px-1 py-1 text-xs
                                 text-text-muted transition-colors max-sm:min-h-11 hover:text-text
                                 aria-pressed:bg-surface-raised aria-pressed:text-text aria-pressed:shadow-xs
                                 aria-pressed:ring-1 aria-pressed:ring-border-strong"
-                        >
-                            <Icon aria-hidden="true" className="size-4" />
-                            {label}
-                        </button>
-                    );
-                })}
+                    >
+                        <Icon aria-hidden="true" className="size-4" />
+                        {label}
+                    </button>
+                ))}
             </div>
         </div>
     );

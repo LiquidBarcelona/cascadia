@@ -1,12 +1,13 @@
+import { type LucideIcon, Monitor, Moon, Sun } from 'lucide-react';
 import { useCallback, useSyncExternalStore } from 'react';
 
 /** What the person picked; `system` follows the operating system and changes with it. */
 export type ThemeChoice = 'system' | 'light' | 'dark';
 
-export const themeChoices: { value: ThemeChoice; label: string }[] = [
-    { value: 'system', label: 'Sistema' },
-    { value: 'light', label: 'Claro' },
-    { value: 'dark', label: 'Oscuro' },
+export const themeChoices: { value: ThemeChoice; label: string; icon: LucideIcon }[] = [
+    { value: 'system', label: 'Sistema', icon: Monitor },
+    { value: 'light', label: 'Claro', icon: Sun },
+    { value: 'dark', label: 'Oscuro', icon: Moon },
 ];
 
 /*
@@ -32,11 +33,11 @@ export function useTheme() {
     return { choice, choose };
 }
 
-/** The choice after this one, for a single "Cambiar tema" action that cycles. */
-export function nextChoice(choice: ThemeChoice): ThemeChoice {
+/** The option after this one, for a single "Cambiar tema" action that cycles. */
+export function nextChoice(choice: ThemeChoice) {
     const index = themeChoices.findIndex((option) => option.value === choice);
 
-    return themeChoices[(index + 1) % themeChoices.length].value;
+    return themeChoices[(index + 1) % themeChoices.length];
 }
 
 const listeners = new Set<() => void>();

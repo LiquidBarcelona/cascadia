@@ -1,22 +1,10 @@
 import { router, usePage } from '@inertiajs/react';
-import {
-    CheckSquare,
-    Clock,
-    Keyboard,
-    LayoutGrid,
-    type LucideIcon,
-    Monitor,
-    Moon,
-    Plus,
-    Search,
-    SquareKanban,
-    Sun,
-} from 'lucide-react';
+import { CheckSquare, Clock, Keyboard, LayoutGrid, type LucideIcon, Plus, Search, SquareKanban } from 'lucide-react';
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 import type { Board, Card, SharedProps, User, Workspace } from '../../types';
 import ShortcutsDialog from '../board/ShortcutsDialog';
-import { nextChoice, themeChoices, useTheme } from '../theme';
+import { nextChoice, useTheme } from '../theme';
 import Kbd from '../ui/Kbd';
 import { fold, matches } from '../ui/SearchPicker';
 import Spinner from '../ui/Spinner';
@@ -112,10 +100,10 @@ export default function CommandPalette({ user }: { user: User }) {
         { key: 'new-workspace', icon: Plus, text: 'Crear espacio', run: () => router.visit('/workspaces/create') },
         {
             key: 'theme',
-            icon: followingTheme === 'dark' ? Moon : followingTheme === 'light' ? Sun : Monitor,
+            icon: followingTheme.icon,
             text: 'Cambiar tema',
-            hint: `a ${themeChoices.find((option) => option.value === followingTheme)?.label}`,
-            run: () => theme.choose(followingTheme),
+            hint: `a ${followingTheme.label}`,
+            run: () => theme.choose(followingTheme.value),
         },
         { key: 'shortcuts', icon: Keyboard, text: 'Atajos de teclado', run: () => setShortcuts(true) },
     ];
