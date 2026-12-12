@@ -1,7 +1,7 @@
 import { X } from 'lucide-react';
 import { Fragment, useEffect, useRef } from 'react';
 
-import { usePaletteKeys } from '../palette/CommandPalette';
+import { usePaletteKeys } from '../palette/usePaletteKeys';
 import IconButton from '../ui/IconButton';
 import Kbd from '../ui/Kbd';
 
