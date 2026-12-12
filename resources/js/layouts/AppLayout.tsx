@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 
 import Logo from '../components/Logo';
 import NotificationBell, { NotificationUpdates } from '../components/NotificationBell';
+import CommandPalette from '../components/palette/CommandPalette';
 import Menu, { menuItemClasses } from '../components/ui/Menu';
 import { Toasts } from '../components/ui/Toast';
 import Avatar from '../components/ui/Avatar';
@@ -70,6 +71,7 @@ export default function AppLayout({
 
                     {auth.user && (
                         <div className="ml-auto flex items-center gap-1">
+                            <CommandPalette user={auth.user} />
                             {echoIsConfigured() && <NotificationUpdates userId={auth.user.id} />}
                             {notifications && <NotificationBell notifications={notifications} />}
                             <UserMenu user={auth.user} />

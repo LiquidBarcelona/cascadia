@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import { Fragment, useEffect, useRef } from 'react';
 
+import { usePaletteKeys } from '../palette/CommandPalette';
 import IconButton from '../ui/IconButton';
 import Kbd from '../ui/Kbd';
 
@@ -9,7 +10,7 @@ interface Shortcut {
     action: string;
 }
 
-const groups: { title: string; shortcuts: Shortcut[] }[] = [
+const boardGroups: { title: string; shortcuts: Shortcut[] }[] = [
     {
         title: 'Tablero',
         shortcuts: [
@@ -35,6 +36,13 @@ const groups: { title: string; shortcuts: Shortcut[] }[] = [
 
 export default function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
     const dialog = useRef<HTMLDialogElement>(null);
+    const groups = [
+        {
+            title: 'General',
+            shortcuts: [{ keys: usePaletteKeys(), action: 'Buscar tableros, tarjetas y acciones' }],
+        },
+        ...boardGroups,
+    ];
 
     useEffect(() => {
         if (open && !dialog.current?.open) {

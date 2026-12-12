@@ -2,7 +2,7 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    home, invitation_acceptances, my_tasks, notifications, registrations, sessions, workspaces,
+    home, invitation_acceptances, my_tasks, notifications, registrations, search, sessions, workspaces,
 };
 
 pub fn routes(route: &mut Router) {
@@ -17,6 +17,7 @@ pub fn routes(route: &mut Router) {
         route.get("/", home::show);
         route.post("/logout", sessions::destroy);
         route.get("/my-tasks", my_tasks::index);
+        route.get("/search", search::index);
 
         route.put("/notifications/{notification}", notifications::update);
         route.post("/notifications/read", notifications::reads::store);
