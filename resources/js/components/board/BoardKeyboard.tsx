@@ -60,6 +60,8 @@ export default function BoardKeyboard({
     const [current, setCurrent] = useState<number | null>(null);
     const [editing, setEditing] = useState<{ cardId: number; picker: QuickPicker | null } | null>(null);
     const hover = useRef<number | null>(null);
+    // Whichever of the mouse and the focus reached a card last picks the card a letter acts on.
+    const pointedLast = useRef(false);
 
     const stored = cards.filter((card) => card.id > 0);
     const firstCard = columns
@@ -76,9 +78,13 @@ export default function BoardKeyboard({
         () => ({
             canEdit,
             isTabStop: (cardId) => cardId === tabStop,
-            focused: setCurrent,
+            focused: (cardId) => {
+                pointedLast.current = false;
+                setCurrent(cardId);
+            },
             hovered: (cardId) => {
                 hover.current = cardId;
+                pointedLast.current = cardId !== null;
             },
             quickEdit,
         }),
@@ -112,12 +118,14 @@ export default function BoardKeyboard({
             }
             if (ARROWS.includes(event.key) && focus?.matches('[data-card-link]')) {
                 event.preventDefault();
+                pointedLast.current = false;
                 walk(focus, event.key);
                 return;
             }
 
             const tile = focus?.closest<HTMLElement>('[data-card-id]');
-            const id = tile ? Number(tile.dataset.cardId) : hover.current;
+            const pointed = pointedLast.current ? hover.current : null;
+            const id = pointed ?? (tile ? Number(tile.dataset.cardId) : hover.current);
             const card = stored.find((other) => other.id === id);
             if (!card || !canEdit) {
                 return;
