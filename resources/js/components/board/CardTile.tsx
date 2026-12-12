@@ -12,6 +12,7 @@ import IconButton from '../ui/IconButton';
 import Spinner from '../ui/Spinner';
 import Tooltip from '../ui/Tooltip';
 import { isPending } from './CardComposer';
+import { useBoardKeys } from './BoardKeyboard';
 import useLabelNames from './useLabelNames';
 
 interface CardTileProps {
@@ -25,6 +26,8 @@ interface CardTileProps {
 const tileClasses = 'rounded-md border border-border bg-surface-raised px-2 py-1.5 text-sm shadow-xs';
 
 export default function CardTile({ card, labels, query, handle = null }: CardTileProps) {
+    const keys = useBoardKeys();
+
     if (isPending(card)) {
         // Not stored yet: there is no card page to open until the server answers.
         return (
@@ -44,6 +47,9 @@ export default function CardTile({ card, labels, query, handle = null }: CardTil
         // The title is the link; the rest of the tile opens the card too, for the mouse, without nesting
         // the label switch and the pencil inside the link.
         <div
+            data-card-id={card.id}
+            onMouseEnter={() => keys?.hovered(card.id)}
+            onMouseLeave={() => keys?.hovered(null)}
             onClick={(event) => {
                 if (!(event.target as Element).closest('a, button')) {
                     open();
@@ -61,6 +67,9 @@ export default function CardTile({ card, labels, query, handle = null }: CardTil
                     href={href}
                     preserveScroll
                     draggable={false}
+                    data-card-link
+                    tabIndex={keys ? (keys.isTabStop(card.id) ? 0 : -1) : undefined}
+                    onFocus={() => keys?.focused(card.id)}
                     className="line-clamp-4 break-words text-text focus-visible:outline-none"
                 >
                     {card.title}
@@ -71,7 +80,13 @@ export default function CardTile({ card, labels, query, handle = null }: CardTil
                 className="absolute top-1 right-1 opacity-0 transition-opacity group-hover/tile:opacity-100
                     group-focus-within/tile:opacity-100"
             >
-                <IconButton label="Editar tarjeta" variant="secondary" size="sm" align="end" onClick={open}>
+                <IconButton
+                    label={keys?.canEdit ? 'Edición rápida' : 'Abrir tarjeta'}
+                    variant="secondary"
+                    size="sm"
+                    align="end"
+                    onClick={keys?.canEdit ? () => keys.quickEdit(card.id) : open}
+                >
                     <Pencil aria-hidden="true" className="size-3.5" />
                 </IconButton>
             </span>

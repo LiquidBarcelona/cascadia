@@ -1,8 +1,10 @@
 import { router } from '@inertiajs/react';
 import { Check, ChevronDown } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 import type { Card, Column } from '../../types';
 import Menu, { MenuItem } from '../ui/Menu';
+import type { PopoverAlign, PopoverTrigger } from '../ui/Popover';
 import Tooltip from '../ui/Tooltip';
 
 interface Props {
@@ -27,17 +29,10 @@ export default function CardMoveMenu({ card, columns, canEdit }: Props) {
         return <span className={nameClasses}>{current.name}</span>;
     }
 
-    const move = (column: Column) =>
-        router.put(
-            `/cards/${card.id}/position`,
-            // The bottom of the target column, where a card dropped by hand would land.
-            { column_id: column.id, position: column.cards_count ?? 0 },
-            { preserveScroll: true },
-        );
-
     return (
-        <Menu
-            label={`Mover «${card.title}» a otra columna`}
+        <MoveMenu
+            card={card}
+            columns={columns}
             align="start"
             trigger={({ ref, open, toggle }) => (
                 <Tooltip label="Mover a otra columna" align="start">
@@ -55,21 +50,50 @@ export default function CardMoveMenu({ card, columns, canEdit }: Props) {
                     </button>
                 </Tooltip>
             )}
-        >
+        />
+    );
+}
+
+/** The board's columns, the card's own ticked; choosing another sends the card to its bottom. */
+export function MoveMenu({
+    card,
+    columns,
+    trigger,
+    align,
+    onMove,
+}: {
+    card: Card;
+    columns: Column[];
+    trigger: (trigger: PopoverTrigger) => ReactNode;
+    align?: PopoverAlign;
+    onMove?: () => void;
+}) {
+    const move = (column: Column) => {
+        router.put(
+            `/cards/${card.id}/position`,
+            // The bottom of the target column, where a card dropped by hand would land.
+            { column_id: column.id, position: column.cards_count ?? 0 },
+            { preserveScroll: true },
+        );
+        onMove?.();
+    };
+
+    return (
+        <Menu label={`Mover «${card.title}» a otra columna`} align={align} trigger={trigger}>
             {({ close }) => (
                 <>
                     {columns.map((column) => (
                         <MenuItem
                             key={column.id}
-                            aria-current={column.id === current.id || undefined}
+                            aria-current={column.id === card.column_id || undefined}
                             onClick={() => {
                                 close();
-                                if (column.id !== current.id) {
+                                if (column.id !== card.column_id) {
                                     move(column);
                                 }
                             }}
                         >
-                            {column.id === current.id ? (
+                            {column.id === card.column_id ? (
                                 <Check aria-hidden="true" className="size-4 text-text-subtle" />
                             ) : (
                                 <span aria-hidden="true" className="size-4 shrink-0" />

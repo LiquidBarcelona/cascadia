@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from 'react';
 
 import type { Card, Column, Label } from '../../types';
 import Button from '../ui/Button';
-import CardComposer, { type ComposerPlacement } from './CardComposer';
+import CardComposer, { type ComposerPlacement, useComposerRequests } from './CardComposer';
 import CardList from './CardList';
 import ColumnHeader, { CardCount } from './ColumnHeader';
 import { columnItemId, type DragData } from './dragItems';
@@ -45,6 +45,10 @@ export default function BoardColumn({
 }: BoardColumnProps) {
     const [composer, setComposer] = useState<ComposerPlacement | null>(null);
     const closeComposer = useCallback(() => setComposer(null), []);
+    useComposerRequests(
+        column.id,
+        useCallback(() => setComposer('bottom'), []),
+    );
     // While filtering the cards prop holds only the matches; the column's own count holds them all.
     const total = column.cards_count ?? cards.length;
     // A collapsed column still takes other columns, but has no header to be dragged by.
@@ -88,6 +92,7 @@ export default function BoardColumn({
     return (
         <li
             ref={setItem}
+            data-column-id={column.id}
             // `relative` holds the sr-only labels inside the scroller: loose, they widen the page.
             className={`relative flex max-h-full w-72 shrink-0 snap-start flex-col rounded-lg border border-border
                 bg-surface-sunken p-2 ${ghost}`}

@@ -12,6 +12,7 @@ async fn members_assign_and_unassign_board_members(app: Application) -> laravel:
     for user in [&member, &admin] {
         app.post(format!("/cards/{}/assignees", task.id))
             .acting_as(&member)
+            .header("Referer", format!("/cards/{}", task.id))
             .form([("user_id", user.id.to_string())])
             .await
             .assert_redirect_to(format!("/cards/{}", task.id));
@@ -27,6 +28,7 @@ async fn members_assign_and_unassign_board_members(app: Application) -> laravel:
 
     app.delete(format!("/cards/{}/assignees/{}", task.id, admin.id))
         .acting_as(&member)
+        .header("Referer", format!("/cards/{}", task.id))
         .await
         .assert_redirect_to(format!("/cards/{}", task.id));
 
@@ -46,6 +48,7 @@ async fn assigning_twice_keeps_one_assignment(app: Application) -> laravel::Resu
     for _ in 0..2 {
         app.post(format!("/cards/{}/assignees", task.id))
             .acting_as(&member)
+            .header("Referer", format!("/cards/{}", task.id))
             .form([("user_id", member.id.to_string())])
             .await
             .assert_redirect_to(format!("/cards/{}", task.id));
@@ -92,6 +95,7 @@ async fn members_set_and_clear_the_due_date(app: Application) -> laravel::Result
 
     app.put(format!("/cards/{}/due-date", task.id))
         .acting_as(&member)
+        .header("Referer", format!("/cards/{}", task.id))
         .form([("due_on", "2026-12-24")])
         .await
         .assert_redirect_to(format!("/cards/{}", task.id));
@@ -104,6 +108,7 @@ async fn members_set_and_clear_the_due_date(app: Application) -> laravel::Result
 
     app.delete(format!("/cards/{}/due-date", task.id))
         .acting_as(&member)
+        .header("Referer", format!("/cards/{}", task.id))
         .await
         .assert_redirect_to(format!("/cards/{}", task.id));
 

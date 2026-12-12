@@ -5,6 +5,7 @@ import {
     ChevronRight,
     History,
     Inbox,
+    Keyboard,
     Lock,
     MoreHorizontal,
     Pencil,
@@ -35,6 +36,7 @@ interface BoardHeaderProps {
     /** How many archived cards and columns the user may act on; the menu offers them only when there are some. */
     archivedCount: number;
     onOpenArchived: () => void;
+    onOpenShortcuts: () => void;
     /** Search and filters, placed first among the header actions. */
     tools?: ReactNode;
 }
@@ -49,6 +51,7 @@ export default function BoardHeader({
     canConfigure,
     archivedCount,
     onOpenArchived,
+    onOpenShortcuts,
     tools,
 }: BoardHeaderProps) {
     return (
@@ -119,6 +122,15 @@ export default function BoardHeader({
                                         Configuración
                                     </Link>
                                 )}
+                                <MenuItem
+                                    onClick={() => {
+                                        close();
+                                        onOpenShortcuts();
+                                    }}
+                                >
+                                    <Keyboard aria-hidden="true" className="size-4 text-text-subtle" />
+                                    Atajos de teclado
+                                </MenuItem>
                                 {archivedCount > 0 && (
                                     <MenuItem
                                         onClick={() => {

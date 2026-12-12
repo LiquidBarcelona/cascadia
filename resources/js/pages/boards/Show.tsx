@@ -7,10 +7,12 @@ import ArchivedDialog from '../../components/board/ArchivedDialog';
 import BoardColumn from '../../components/board/BoardColumn';
 import { ActiveFilters, BoardSearch, FilterMenu, filterQuery, isFiltering } from '../../components/board/BoardFilters';
 import BoardHeader from '../../components/board/BoardHeader';
+import BoardKeyboard from '../../components/board/BoardKeyboard';
 import BoardUpdates from '../../components/board/BoardUpdates';
 import { CardPreview, ColumnPreview } from '../../components/board/DragPreview';
 import { cardsOf, columnItemId, noDisplacement } from '../../components/board/dragItems';
 import NewColumnForm from '../../components/board/NewColumnForm';
+import ShortcutsDialog from '../../components/board/ShortcutsDialog';
 import useBoardDrag from '../../components/board/useBoardDrag';
 import useCollapsedColumns from '../../components/board/useCollapsedColumns';
 import useStripScroll from '../../components/board/useStripScroll';
@@ -77,6 +79,7 @@ export default function Show({
         openColumnIds: columns.filter((column) => !collapsed.isCollapsed(column.id)).map((column) => column.id),
     });
     const [archivedOpen, setArchivedOpen] = useState(false);
+    const [shortcutsOpen, setShortcutsOpen] = useState(false);
     // Archived columns only reach admins; the server already leaves them out for everyone else.
     const archivedCount = archived_cards.length + archived_columns.length;
 
@@ -93,6 +96,7 @@ export default function Show({
                 canConfigure={can_configure}
                 archivedCount={archivedCount}
                 onOpenArchived={() => setArchivedOpen(true)}
+                onOpenShortcuts={() => setShortcutsOpen(true)}
                 tools={
                     columns.length > 0 && (
                         <>
@@ -118,55 +122,69 @@ export default function Show({
                 <p className="mt-2 text-xs text-text-subtle">Quita los filtros para mover tarjetas arrastrándolas.</p>
             )}
 
-            <DndContext {...drag.context}>
-                <ol
-                    ref={strip}
-                    className="-mx-3 mt-3 flex min-h-0 flex-1 snap-x items-start gap-3 overflow-x-auto scroll-px-3 px-3
+            <BoardKeyboard
+                board={board}
+                columns={columns}
+                cards={cards}
+                labels={labels}
+                assignable={assignable}
+                canEdit={can_manage_cards}
+                canConfigure={can_configure}
+                dragging={drag.activeCard !== null || drag.activeColumn !== null}
+                onShortcuts={() => setShortcutsOpen(true)}
+            >
+                <DndContext {...drag.context}>
+                    <ol
+                        ref={strip}
+                        className="-mx-3 mt-3 flex min-h-0 flex-1 snap-x items-start gap-3 overflow-x-auto scroll-px-3 px-3
                         pb-3 sm:-mx-4 sm:snap-none sm:px-4"
-                    aria-label="Columnas"
-                >
-                    <SortableContext
-                        items={drag.columns.map((column) => columnItemId(column.id))}
-                        strategy={noDisplacement}
+                        aria-label="Columnas"
                     >
-                        {drag.columns.map((column, index) => (
-                            <BoardColumn
-                                key={column.id}
-                                column={column}
-                                index={index}
-                                isLast={index === drag.columns.length - 1}
-                                cards={cardsOf(drag.cards, column.id)}
-                                labels={labels}
-                                query={query}
-                                filtering={filtering}
-                                movableCards={drag.canMoveCards && !collapsed.isCollapsed(column.id)}
-                                movableColumn={drag.canMoveColumns}
-                                collapsed={collapsed.isCollapsed(column.id)}
-                                onToggleCollapsed={() => collapsed.toggle(column.id)}
-                                canConfigure={can_configure}
-                                canManageCards={can_manage_cards}
-                            />
-                        ))}
-                    </SortableContext>
-                    {can_configure && (
-                        <li className="relative w-72 shrink-0 snap-start">
-                            <NewColumnForm board={board} />
-                        </li>
-                    )}
-                </ol>
+                        <SortableContext
+                            items={drag.columns.map((column) => columnItemId(column.id))}
+                            strategy={noDisplacement}
+                        >
+                            {drag.columns.map((column, index) => (
+                                <BoardColumn
+                                    key={column.id}
+                                    column={column}
+                                    index={index}
+                                    isLast={index === drag.columns.length - 1}
+                                    cards={cardsOf(drag.cards, column.id)}
+                                    labels={labels}
+                                    query={query}
+                                    filtering={filtering}
+                                    movableCards={drag.canMoveCards && !collapsed.isCollapsed(column.id)}
+                                    movableColumn={drag.canMoveColumns}
+                                    collapsed={collapsed.isCollapsed(column.id)}
+                                    onToggleCollapsed={() => collapsed.toggle(column.id)}
+                                    canConfigure={can_configure}
+                                    canManageCards={can_manage_cards}
+                                />
+                            ))}
+                        </SortableContext>
+                        {can_configure && (
+                            <li className="relative w-72 shrink-0 snap-start">
+                                <NewColumnForm board={board} />
+                            </li>
+                        )}
+                    </ol>
 
-                <DragOverlay>
-                    {drag.activeCard && <CardPreview card={drag.activeCard} labels={labels} query={query} />}
-                    {drag.activeColumn && (
-                        <ColumnPreview
-                            column={drag.activeColumn}
-                            cards={drag.cards}
-                            labels={labels}
-                            filtering={filtering}
-                        />
-                    )}
-                </DragOverlay>
-            </DndContext>
+                    <DragOverlay>
+                        {drag.activeCard && <CardPreview card={drag.activeCard} labels={labels} query={query} />}
+                        {drag.activeColumn && (
+                            <ColumnPreview
+                                column={drag.activeColumn}
+                                cards={drag.cards}
+                                labels={labels}
+                                filtering={filtering}
+                            />
+                        )}
+                    </DragOverlay>
+                </DndContext>
+            </BoardKeyboard>
+
+            <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
 
             <ArchivedDialog
                 open={archivedOpen}

@@ -3,14 +3,22 @@ import { CircleAlert, CircleCheck, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { SharedProps } from '../../types';
+import Button from './Button';
 import IconButton from './IconButton';
 
 export type ToastTone = 'success' | 'danger';
+
+/** A button on the toast, like 'Deshacer'; using it dismisses the toast. */
+export interface ToastAction {
+    label: string;
+    run: () => void;
+}
 
 interface Notice {
     id: number;
     message: string;
     tone: ToastTone;
+    action?: ToastAction;
 }
 
 const LIFETIME: Record<ToastTone, number> = { success: 6000, danger: 9000 };
@@ -29,8 +37,8 @@ const TOAST_EVENT = 'cascadia:toast';
  * Announces a message from code that has no page prop to carry it, like a
  * failed background request whose form is already gone.
  */
-export function toast(message: string, tone: ToastTone = 'danger') {
-    window.dispatchEvent(new CustomEvent(TOAST_EVENT, { detail: { message, tone } }));
+export function toast(message: string, tone: ToastTone = 'danger', action?: ToastAction) {
+    window.dispatchEvent(new CustomEvent(TOAST_EVENT, { detail: { message, tone, action } }));
 }
 
 const tones: Record<ToastTone, { icon: typeof CircleCheck; className: string }> = {
@@ -41,10 +49,12 @@ const tones: Record<ToastTone, { icon: typeof CircleCheck; className: string }> 
 export default function Toast({
     message,
     tone,
+    action,
     onDismiss,
 }: {
     message: string;
     tone: ToastTone;
+    action?: ToastAction;
     onDismiss: () => void;
 }) {
     const { icon: Icon, className } = tones[tone];
@@ -57,6 +67,18 @@ export default function Toast({
         >
             <Icon aria-hidden="true" className={`mt-0.5 size-4 shrink-0 ${className}`} />
             <p className="flex-1 text-sm text-text">{message}</p>
+            {action && (
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                        onDismiss();
+                        action.run();
+                    }}
+                >
+                    {action.label}
+                </Button>
+            )}
             <IconButton label="Cerrar aviso" size="sm" onClick={onDismiss}>
                 <X aria-hidden="true" className="size-4" />
             </IconButton>
@@ -84,20 +106,22 @@ export function Toasts() {
         });
     }, []);
 
-    const announce = useCallback((message: string, tone: ToastTone) => {
+    const announce = useCallback((message: string, tone: ToastTone, action?: ToastAction) => {
         if (shown.current.get(tone) === message) {
             return;
         }
         shown.current.set(tone, message);
         next.current += 1;
         const id = next.current;
-        setNotices((current) => [...current, { id, message, tone }]);
+        setNotices((current) => [...current, { id, message, tone, action }]);
     }, []);
 
     useEffect(() => {
         const listener = (event: Event) => {
-            const { message, tone } = (event as CustomEvent<{ message: string; tone: ToastTone }>).detail;
-            announce(message, tone);
+            const { message, tone, action } = (
+                event as CustomEvent<{ message: string; tone: ToastTone; action?: ToastAction }>
+            ).detail;
+            announce(message, tone, action);
         };
         window.addEventListener(TOAST_EVENT, listener);
 
@@ -153,6 +177,7 @@ export function Toasts() {
                         key={notice.id}
                         message={notice.message}
                         tone={notice.tone}
+                        action={notice.action}
                         onDismiss={() => dismiss(notice.id)}
                     />
                 ))}

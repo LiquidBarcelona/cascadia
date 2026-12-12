@@ -67,7 +67,7 @@ pub async fn store(
     .await?;
     events::card_updated(&board, &card).await?;
 
-    Ok(redirect!(cards::show, &card))
+    Ok(Redirect::back())
 }
 
 pub async fn update(

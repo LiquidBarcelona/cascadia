@@ -218,6 +218,7 @@ async fn reloading_only_the_notifications_prop_refreshes_the_bell(app: Applicati
 async fn assign(app: &Application, actor: &User, task: &Card, assignee: &User) {
     app.post(format!("/cards/{}/assignees", task.id))
         .acting_as(actor)
+        .header("Referer", format!("/cards/{}", task.id))
         .form([("user_id", assignee.id.to_string())])
         .await
         .assert_redirect_to(format!("/cards/{}", task.id));

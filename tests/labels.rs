@@ -40,6 +40,7 @@ async fn board_admins_create_a_label_on_a_card_from_its_picker(app: Application)
 
     app.post(format!("/boards/{}/labels", board.id))
         .acting_as(&admin)
+        .header("Referer", format!("/cards/{}", task.id))
         .form([
             ("name", "Bloqueado"),
             ("colour", "purple"),
@@ -185,6 +186,7 @@ async fn members_add_and_remove_labels_on_a_card(app: Application) -> laravel::R
 
     app.post(format!("/cards/{}/labels", task.id))
         .acting_as(&member)
+        .header("Referer", format!("/cards/{}", task.id))
         .form([("label_id", urgent.id.to_string())])
         .await
         .assert_redirect_to(format!("/cards/{}", task.id));
@@ -205,6 +207,7 @@ async fn members_add_and_remove_labels_on_a_card(app: Application) -> laravel::R
 
     app.delete(format!("/cards/{}/labels/{}", task.id, urgent.id))
         .acting_as(&member)
+        .header("Referer", format!("/cards/{}", task.id))
         .await
         .assert_redirect_to(format!("/cards/{}", task.id));
 

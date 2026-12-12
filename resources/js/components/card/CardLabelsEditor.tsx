@@ -1,9 +1,10 @@
 import { Plus } from 'lucide-react';
-import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 
 import type { Card, Label, LabelColour } from '../../types';
 import { barClass, labelColours } from '../LabelBadge';
 import Button from '../ui/Button';
+import type { PopoverTrigger } from '../ui/Popover';
 import SearchPicker, { fold, matches } from '../ui/SearchPicker';
 import { compactInputClasses } from '../ui/form';
 import CardLabels, { labelsOf } from './CardLabels';
@@ -20,13 +21,53 @@ interface Props {
 }
 
 export default function CardLabelsEditor({ card, boardId, labels, canEdit, canCreate }: Props) {
-    const [creating, setCreating] = useState<string | null>(null);
     const onCard = labelsOf(card, labels);
 
     if (!canEdit && onCard.length === 0) {
         return null;
     }
 
+    const shown =
+        onCard.length === 0 ? (
+            <span className="text-text-muted">Ninguna</span>
+        ) : (
+            <CardLabels card={card} labels={labels} />
+        );
+
+    return (
+        <section aria-labelledby="card-labels-title">
+            <h3 id="card-labels-title" className="text-sm font-medium text-text">
+                Etiquetas
+            </h3>
+            {canEdit ? (
+                <LabelsPicker
+                    card={card}
+                    boardId={boardId}
+                    labels={labels}
+                    canCreate={canCreate}
+                    trigger={(trigger) => (
+                        <PropertyTrigger trigger={trigger} action="Cambiar etiquetas">
+                            {shown}
+                        </PropertyTrigger>
+                    )}
+                />
+            ) : (
+                <div className="mt-1.5">{shown}</div>
+            )}
+        </section>
+    );
+}
+
+/** The searchable list of board labels, opened from whatever button the caller draws. */
+export function LabelsPicker({
+    card,
+    boardId,
+    labels,
+    canCreate,
+    trigger,
+}: Omit<Props, 'canEdit'> & { trigger: (trigger: PopoverTrigger) => ReactNode }) {
+    const [creating, setCreating] = useState<string | null>(null);
+    const onCard = labelsOf(card, labels);
     const isOn = (label: Label) => onCard.some((other) => other.id === label.id);
 
     const toggle = (label: Label) =>
@@ -69,76 +110,52 @@ export default function CardLabelsEditor({ card, boardId, labels, canEdit, canCr
         setCreating(null);
     };
 
-    const shown =
-        onCard.length === 0 ? (
-            <span className="text-text-muted">Ninguna</span>
-        ) : (
-            <CardLabels card={card} labels={labels} />
-        );
-
     return (
-        <section aria-labelledby="card-labels-title">
-            <h3 id="card-labels-title" className="text-sm font-medium text-text">
-                Etiquetas
-            </h3>
-            {canEdit ? (
-                <SearchPicker
-                    label="Etiquetas de la tarjeta"
-                    onOpen={() => setCreating(null)}
-                    placeholder="Buscar etiquetas"
-                    empty={
-                        labels.length === 0 ? 'Este tablero todavía no tiene etiquetas.' : 'Ninguna etiqueta coincide.'
-                    }
-                    trigger={(trigger) => (
-                        <PropertyTrigger trigger={trigger} action="Cambiar etiquetas">
-                            {shown}
-                        </PropertyTrigger>
-                    )}
-                    options={(query) => {
-                        const found = labels
-                            .filter((label) => matches(label.name, query))
-                            .map((label) => ({
-                                key: String(label.id),
-                                selected: isOn(label),
-                                choose: () => toggle(label),
-                                content: (
-                                    <>
-                                        <span
-                                            aria-hidden="true"
-                                            className={`h-4 w-8 shrink-0 rounded-sm ${barClass(label.colour)}`}
-                                        />
-                                        <span className="truncate">{label.name}</span>
-                                    </>
-                                ),
-                            }));
-                        const taken = labels.some((label) => fold(label.name) === fold(query));
-                        if (!canCreate || query === '' || taken) {
-                            return found;
-                        }
+        <SearchPicker
+            label="Etiquetas de la tarjeta"
+            onOpen={() => setCreating(null)}
+            placeholder="Buscar etiquetas"
+            empty={labels.length === 0 ? 'Este tablero todavía no tiene etiquetas.' : 'Ninguna etiqueta coincide.'}
+            trigger={trigger}
+            options={(query) => {
+                const found = labels
+                    .filter((label) => matches(label.name, query))
+                    .map((label) => ({
+                        key: String(label.id),
+                        selected: isOn(label),
+                        choose: () => toggle(label),
+                        content: (
+                            <>
+                                <span
+                                    aria-hidden="true"
+                                    className={`h-4 w-8 shrink-0 rounded-sm ${barClass(label.colour)}`}
+                                />
+                                <span className="truncate">{label.name}</span>
+                            </>
+                        ),
+                    }));
+                const taken = labels.some((label) => fold(label.name) === fold(query));
+                if (!canCreate || query === '' || taken) {
+                    return found;
+                }
 
-                        return [
-                            ...found,
-                            {
-                                key: 'create',
-                                choose: () => setCreating(query),
-                                content: (
-                                    <>
-                                        <Plus aria-hidden="true" className="size-4 shrink-0 text-text-subtle" />
-                                        <span className="truncate">Crear etiqueta «{query}»</span>
-                                    </>
-                                ),
-                            },
-                        ];
-                    }}
-                >
-                    {creating !== null && (
-                        <NewLabelForm name={creating} onCreate={create} onCancel={() => setCreating(null)} />
-                    )}
-                </SearchPicker>
-            ) : (
-                <div className="mt-1.5">{shown}</div>
-            )}
-        </section>
+                return [
+                    ...found,
+                    {
+                        key: 'create',
+                        choose: () => setCreating(query),
+                        content: (
+                            <>
+                                <Plus aria-hidden="true" className="size-4 shrink-0 text-text-subtle" />
+                                <span className="truncate">Crear etiqueta «{query}»</span>
+                            </>
+                        ),
+                    },
+                ];
+            }}
+        >
+            {creating !== null && <NewLabelForm name={creating} onCreate={create} onCancel={() => setCreating(null)} />}
+        </SearchPicker>
     );
 }
 
