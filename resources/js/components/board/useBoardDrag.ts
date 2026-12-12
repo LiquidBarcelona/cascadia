@@ -61,6 +61,8 @@ export interface BoardDrag {
     activeColumn: Column | null;
     canMoveCards: boolean;
     canMoveColumns: boolean;
+    /** For the `DragOverlay`: `null` turns the drop animation off. */
+    dropAnimation: null | undefined;
     context: Pick<
         DndContextProps,
         | 'sensors'
@@ -99,6 +101,7 @@ export default function useBoardDrag({
 }: Options): BoardDrag {
     const [picked, setPicked] = useState<Picked | null>(null);
     const [arrangement, setArrangement] = useState<Arrangement | null>(null);
+    const [byTouch, setByTouch] = useState(false);
     // The handlers and the screen-reader announcements run between renders, so
     // they read the board from here instead of from the state above.
     const live = useRef<Arrangement | null>(null);
@@ -166,11 +169,12 @@ export default function useBoardDrag({
     }, []);
 
     const onDragStart = useCallback(
-        ({ active }: DragStartEvent) => {
+        ({ active, activatorEvent }: DragStartEvent) => {
             const data = dataOf(active);
             if (!data) {
                 return;
             }
+            setByTouch(activatorEvent.type.startsWith('touch'));
 
             apply({ cards, columns });
             aimedAt.current = null;
@@ -317,13 +321,18 @@ export default function useBoardDrag({
         activeColumn: picked?.kind === 'column' ? (shown.columns.find((c) => c.id === picked.id) ?? null) : null,
         canMoveCards,
         canMoveColumns,
+        // On a phone the card is usually dropped columns away from where it started. The drop
+        // animation scrolls the card's old place back into view before the move lands, which
+        // would throw the strip back to the first column.
+        dropAnimation: byTouch ? null : undefined,
         context: {
             sensors,
             collisionDetection,
             accessibility: { announcements, screenReaderInstructions },
             // Columns grow and shrink as the card travels, so their drop areas are measured again as it moves.
             measuring: { droppable: { strategy: MeasuringStrategy.Always } },
-            autoScroll: { threshold: { x: 0.2, y: 0.2 } },
+            // A column fills a phone screen, so holding the card at the edge pages slowly enough to stop on the next one.
+            autoScroll: { threshold: { x: 0.2, y: 0.2 }, acceleration: byTouch ? 3 : 10 },
             onDragStart,
             onDragOver,
             onDragEnd,

@@ -43,7 +43,7 @@ export default function CardMoveMenu({ card, columns, canEdit }: Props) {
                         onClick={toggle}
                         aria-expanded={open}
                         aria-haspopup="true"
-                        className={`${nameClasses} cursor-pointer transition-colors hover:bg-surface-hover
+                        className={`${nameClasses} cursor-pointer transition-colors max-sm:min-h-11 hover:bg-surface-hover
                             hover:text-text`}
                     >
                         <span className="truncate">{current.name}</span>

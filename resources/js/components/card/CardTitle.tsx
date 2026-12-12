@@ -49,7 +49,7 @@ export default function CardTitle({ card, canEdit }: { card: Card; canEdit: bool
                     type="button"
                     onClick={() => setEditing(true)}
                     className="group/title flex min-w-0 flex-1 cursor-text items-start gap-1.5 rounded-md px-1 py-0.5
-                        text-left transition-colors hover:bg-surface-hover"
+                        text-left transition-colors hover:bg-surface-hover max-sm:min-h-11 max-sm:items-center"
                 >
                     <span className={titleClasses}>{card.title}</span>
                     <Pencil

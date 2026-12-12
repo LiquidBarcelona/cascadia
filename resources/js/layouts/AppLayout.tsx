@@ -51,7 +51,7 @@ export default function AppLayout({
                 <div className={`flex h-12 items-center gap-2 px-3 sm:px-6 ${frame.bar}`}>
                     <Link
                         href="/"
-                        className="flex items-center gap-2 rounded-md px-1.5 py-1 text-sm font-semibold
+                        className="flex items-center gap-2 rounded-md px-1.5 py-1 text-sm font-semibold max-sm:min-h-11
                             text-text transition-colors hover:bg-surface-hover"
                     >
                         <Logo className="size-4 text-accent" />
@@ -63,7 +63,7 @@ export default function AppLayout({
                             <Link
                                 href="/my-tasks"
                                 aria-current={url.startsWith('/my-tasks') ? 'page' : undefined}
-                                className="rounded-md px-2 py-1 text-sm font-medium text-text-muted transition-colors
+                                className="flex items-center rounded-md px-2 py-1 text-sm font-medium text-text-muted transition-colors max-sm:min-h-11
                                     hover:bg-surface-hover hover:text-text aria-[current=page]:bg-surface-active
                                     aria-[current=page]:text-text"
                             >
@@ -104,7 +104,7 @@ function UserMenu({ user }: { user: User }) {
                     aria-expanded={open}
                     aria-haspopup="true"
                     aria-label={`Cuenta de ${user.name}`}
-                    className="flex cursor-pointer items-center gap-1.5 rounded-md py-1 pr-1.5 pl-1 text-sm
+                    className="flex cursor-pointer items-center gap-1.5 rounded-md py-1 pr-1.5 pl-1 text-sm max-sm:min-h-11
                         font-medium text-text transition-colors hover:bg-surface-hover"
                 >
                     <Avatar user={user} size="sm" description="" />

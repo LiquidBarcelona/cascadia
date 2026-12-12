@@ -184,7 +184,7 @@ export function BoardSearch({ board, filters }: { board: Board; filters: CardFil
                 autoComplete="off"
                 placeholder="Buscar…"
                 aria-keyshortcuts="/"
-                className={`${compactInputClasses} h-7 w-36 pr-7 pl-7 sm:w-48`}
+                className={`${compactInputClasses} h-7 w-36 pr-7 pl-7 max-sm:min-h-11 sm:w-48`}
             />
             {value === '' && !focused && (
                 <span aria-hidden="true" className="pointer-events-none absolute top-1/2 right-1.5 -translate-y-1/2">
@@ -215,6 +215,7 @@ export function FilterMenu({ board, filters, labels, assignable }: FilterProps) 
             label="Filtrar tarjetas"
             align="end"
             width="w-72"
+            sheet
             trigger={({ ref, open, toggle: toggleOpen }) => (
                 <button
                     ref={ref}
@@ -306,7 +307,7 @@ function Chip({ pressed, onClick, children }: { pressed: boolean; onClick: () =>
             type="button"
             aria-pressed={pressed}
             onClick={onClick}
-            className={`inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-full border px-2 py-0.5
+            className={`inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-full border px-2 py-0.5 max-sm:min-h-11 max-sm:px-3
                 text-sm transition-colors ${
                     pressed
                         ? 'border-accent-border bg-accent-soft text-accent-text'

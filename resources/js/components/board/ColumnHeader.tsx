@@ -164,6 +164,7 @@ function ColumnName({ column, canRename, onRename }: { column: Column; canRename
                 onClick={onRename}
                 aria-label={`${column.name}: cambiar el nombre`}
                 className="group/name -ml-1 flex min-w-0 cursor-text items-center gap-1.5 rounded-md px-1 py-1 text-left
+                    max-sm:min-h-11
                     transition-colors hover:bg-surface-hover"
             >
                 <span className={nameClasses}>{column.name}</span>

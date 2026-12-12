@@ -26,7 +26,7 @@ export interface IconButtonStyle {
 
 const base =
     'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors ' +
-    'disabled:pointer-events-none disabled:opacity-30';
+    'disabled:pointer-events-none disabled:opacity-30 max-sm:min-h-11 max-sm:min-w-11';
 
 /** The icon-button look for the elements that cannot be an `IconButton`: Inertia's `Link`, a `<summary>`. */
 export function iconButtonClasses({ variant = 'ghost', size = 'md', className = '' }: IconButtonStyle = {}): string {
