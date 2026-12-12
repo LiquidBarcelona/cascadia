@@ -14,7 +14,7 @@ use laravel::inertia::{self, Page, props};
 use laravel::model::{create, joined, update};
 use laravel::prelude::*;
 use laravel::validation::invalid;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
 use crate::models::{
     Activity, Attachment, Board, BoardMembership, BoardPolicy, BoardRole, BoardVisibility, Card, ChecklistItem, Column,
@@ -41,17 +41,12 @@ pub struct CardFilters {
     #[default]
     #[validate(max_length(255))]
     q: String,
+    /// Comma-separated `me` or user ids; a card matches when any of them is assigned.
     assignee: Option<String>,
-    label: Option<u64>,
-    due: Option<DueFilter>,
-}
-
-#[derive(Clone, Copy, Serialize, Deserialize, Enum)]
-#[serde(rename_all = "snake_case")]
-pub enum DueFilter {
-    Overdue,
-    Week,
-    None,
+    /// Comma-separated label ids; a card matches when it has any of them.
+    label: Option<String>,
+    /// Comma-separated `overdue`, `today`, `week` or `none`; a card matches any of them.
+    due: Option<String>,
 }
 
 impl CardFilters {
@@ -60,31 +55,57 @@ impl CardFilters {
         if !self.q.is_empty() {
             condition &= Card::title.contains(&self.q) | Card::description.contains(&self.q);
         }
-        if let Some(assignee) = self.assignee_id(user) {
-            condition &= Card::assignees.exists_where(User::id.eq(assignee));
+        let assignees = self.assignee_ids(user);
+        if !assignees.is_empty() {
+            condition &= Card::assignees.exists_where(User::id.is_in(&assignees));
         }
-        if let Some(label) = self.label {
-            condition &= Card::labels.exists_where(Label::id.eq(label));
+        let labels: Vec<u64> = values(&self.label).filter_map(|id| id.parse().ok()).collect();
+        if !labels.is_empty() {
+            condition &= Card::labels.exists_where(Label::id.is_in(&labels));
         }
-        match self.due {
-            Some(DueFilter::Overdue) => condition &= Card::due_at.is_before_today(),
-            Some(DueFilter::Week) => {
-                let end = laravel::now().start_of_day()?.plus(8.days());
-                condition &= !Card::due_at.is_before_today() & Card::due_at.lt(end);
-            }
-            Some(DueFilter::None) => condition &= Card::due_at.is_null(),
-            None => {}
+        if let Some(due) = self.due_condition()? {
+            condition &= due;
         }
 
         Ok(condition)
     }
 
-    fn assignee_id(&self, user: &User) -> Option<u64> {
-        match self.assignee.as_deref()? {
-            "me" => Some(user.id),
-            id => id.parse().ok(),
-        }
+    fn assignee_ids(&self, user: &User) -> Vec<u64> {
+        values(&self.assignee)
+            .filter_map(|assignee| match assignee {
+                "me" => Some(user.id),
+                id => id.parse().ok(),
+            })
+            .collect()
     }
+
+    fn due_condition(&self) -> laravel::Result<Option<Condition>> {
+        let today = laravel::now().start_of_day()?;
+        let mut any: Option<Condition> = None;
+        for due in values(&self.due) {
+            let range = match due {
+                "overdue" => Card::due_at.is_before_today(),
+                "today" => !Card::due_at.is_before_today() & Card::due_at.lt(today.plus(1.days())),
+                "week" => !Card::due_at.is_before_today() & Card::due_at.lt(today.plus(8.days())),
+                "none" => Card::due_at.is_null(),
+                _ => continue,
+            };
+            any = Some(match any {
+                Some(previous) => previous | range,
+                None => range,
+            });
+        }
+
+        Ok(any)
+    }
+}
+
+fn values(list: &Option<String>) -> impl Iterator<Item = &str> {
+    list.as_deref()
+        .unwrap_or_default()
+        .split(',')
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
 }
 
 #[laravel::input(fills = Board)]

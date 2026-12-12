@@ -269,3 +269,85 @@ async fn each_column_carries_its_total_of_active_cards_while_filtering(app: Appl
 
     Ok(())
 }
+
+#[laravel::test]
+async fn several_members_or_labels_match_any_of_them(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let todo = column(&board).await?;
+    let me = board_user(&board, BoardRole::Member).await?;
+    let teammate = board_user(&board, BoardRole::Member).await?;
+    let urgent = create!(Label::factory() { board: &board }).await?;
+    let bug = create!(Label::factory() { board: &board }).await?;
+    let mine = card(&todo).await?;
+    mine.assignees().attach(&me).await?;
+    mine.labels().attach(&urgent).await?;
+    let theirs = card(&todo).await?;
+    theirs.assignees().attach(&teammate).await?;
+    theirs.labels().attach(&bug).await?;
+    card(&todo).await?;
+
+    app.get(format!("/boards/{}?assignee=me,{}", board.id, teammate.id))
+        .acting_as(&me)
+        .await
+        .assert_inertia()
+        .has_count("cards", 2)
+        .equals("filters.assignee", format!("me,{}", teammate.id));
+
+    app.get(format!("/boards/{}?label={},{}", board.id, urgent.id, bug.id))
+        .acting_as(&me)
+        .await
+        .assert_inertia()
+        .has_count("cards", 2);
+
+    app.get(format!(
+        "/boards/{}?label={}&assignee=me,{}",
+        board.id, bug.id, teammate.id
+    ))
+    .acting_as(&me)
+    .await
+    .assert_inertia()
+    .has_count("cards", 1)
+    .equals("cards.0.id", theirs.id);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn cards_due_today_and_several_due_ranges(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let todo = column(&board).await?;
+    let overdue = create!(Card::factory() {
+        column: &todo,
+        due_at: laravel::now().start_of_day()?.minus(2.days()),
+    })
+    .await?;
+    let today = create!(Card::factory() {
+        column: &todo,
+        due_at: laravel::now().start_of_day()?,
+    })
+    .await?;
+    create!(Card::factory() {
+        column: &todo,
+        due_at: laravel::now().start_of_day()?.plus(3.days()),
+    })
+    .await?;
+    let undated = card(&todo).await?;
+    let viewer = board_user(&board, BoardRole::Observer).await?;
+
+    app.get(format!("/boards/{}?due=today", board.id))
+        .acting_as(&viewer)
+        .await
+        .assert_inertia()
+        .has_count("cards", 1)
+        .equals("cards.0.id", today.id);
+
+    app.get(format!("/boards/{}?due=overdue,none,ayer", board.id))
+        .acting_as(&viewer)
+        .await
+        .assert_inertia()
+        .has_count("cards", 2)
+        .equals("cards.0.id", overdue.id)
+        .equals("cards.1.id", undated.id);
+
+    Ok(())
+}

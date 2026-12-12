@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 import ArchivedDialog from '../../components/board/ArchivedDialog';
 import BoardColumn from '../../components/board/BoardColumn';
-import BoardFilters, { filterQuery, isFiltering } from '../../components/board/BoardFilters';
+import { ActiveFilters, BoardSearch, FilterMenu, filterQuery, isFiltering } from '../../components/board/BoardFilters';
 import BoardHeader from '../../components/board/BoardHeader';
 import BoardUpdates from '../../components/board/BoardUpdates';
 import { CardPreview, ColumnPreview } from '../../components/board/DragPreview';
@@ -93,15 +93,21 @@ export default function Show({
                 canConfigure={can_configure}
                 archivedCount={archivedCount}
                 onOpenArchived={() => setArchivedOpen(true)}
+                tools={
+                    columns.length > 0 && (
+                        <>
+                            <BoardSearch board={board} filters={filters} />
+                            <FilterMenu board={board} filters={filters} labels={labels} assignable={assignable} />
+                        </>
+                    )
+                }
             />
 
             {columns.length === 0 && !can_configure && (
                 <p className="mt-6 text-sm text-text-muted">Este tablero todavía no tiene columnas.</p>
             )}
 
-            {columns.length > 0 && (
-                <BoardFilters board={board} filters={filters} labels={labels} assignable={assignable} />
-            )}
+            <ActiveFilters board={board} filters={filters} labels={labels} assignable={assignable} />
 
             {filtering && cards.length === 0 && (
                 <p role="status" className="mt-4 text-sm text-text-muted">
