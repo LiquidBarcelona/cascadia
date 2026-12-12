@@ -39,6 +39,8 @@ interface BoardHeaderProps {
     onOpenShortcuts: () => void;
     /** Search and filters, placed first among the header actions. */
     tools?: ReactNode;
+    /** Who is looking at the board right now, beside its members. */
+    viewers?: ReactNode;
 }
 
 export default function BoardHeader({
@@ -53,6 +55,7 @@ export default function BoardHeader({
     onOpenArchived,
     onOpenShortcuts,
     tools,
+    viewers,
 }: BoardHeaderProps) {
     return (
         <div className="shrink-0">
@@ -83,6 +86,7 @@ export default function BoardHeader({
 
                 <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
                     {tools}
+                    {viewers}
                     <Members board={board} members={members} canConfigure={canConfigure} />
                     <FollowButton
                         href={`/boards/${board.id}/follow`}

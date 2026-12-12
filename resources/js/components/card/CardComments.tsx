@@ -2,6 +2,7 @@ import { Form, Link, usePage } from '@inertiajs/react';
 import { useId, useRef, useState } from 'react';
 
 import type { Card, Comment, SharedProps, User } from '../../types';
+import { usePausedLiveUpdates } from '../liveUpdates';
 import RelativeTime from '../RelativeTime';
 import Avatar from '../ui/Avatar';
 import Button from '../ui/Button';
@@ -157,6 +158,7 @@ function MentionTextarea({ id, mentionable, defaultValue = '', placeholder, auto
     const [value, setValue] = useState(defaultValue);
     const [query, setQuery] = useState<string | null>(null);
     const [active, setActive] = useState(0);
+    usePausedLiveUpdates(value.trim() !== '');
 
     const suggestions =
         query === null

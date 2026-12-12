@@ -22,6 +22,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { Card, ChecklistItem } from '../../types';
 import DragGrip from '../board/DragGrip';
+import { usePausedLiveUpdates } from '../liveUpdates';
 import useStoredFlag from '../useStoredFlag';
 import Button from '../ui/Button';
 import { iconButtonClasses } from '../ui/IconButton';
@@ -218,6 +219,7 @@ function ChecklistRow({ card, item, index, count, canEdit }: RowProps) {
 
 function ItemEditor({ card, item, onClose }: { card: Card; item: ChecklistItem; onClose: () => void }) {
     const [text, setText] = useState(item.text);
+    usePausedLiveUpdates();
     const closed = useRef(false);
 
     const save = () => {
@@ -351,6 +353,7 @@ function ItemMenu({ card, item, index, count, onEdit }: ItemMenuProps) {
 /** Stays open after Enter, so a list is typed in one go; Escape or «Cerrar» puts it away. */
 function ChecklistComposer({ card, onClose }: { card: Card; onClose: () => void }) {
     const field = useRef<HTMLInputElement>(null);
+    usePausedLiveUpdates();
     const [text, setText] = useState('');
 
     useEffect(() => field.current?.focus(), []);

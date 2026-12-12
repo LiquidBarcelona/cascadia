@@ -1,6 +1,18 @@
-import type { User } from '../../types';
-
 export type AvatarSize = 'xs' | 'sm' | 'md';
+
+/** Everything an avatar needs: anyone with a name. */
+export interface Person {
+    id: number;
+    name: string;
+}
+
+/** What separates a face from the one behind it, and whose attention it is asking for. */
+export type AvatarRing = 'surface' | 'accent';
+
+const rings: Record<AvatarRing, string> = {
+    surface: 'ring-surface-raised',
+    accent: 'ring-accent',
+};
 
 const sizes: Record<AvatarSize, string> = {
     xs: 'size-5 text-[0.625rem]',
@@ -39,7 +51,7 @@ export function tintOf(name: string): string {
 }
 
 interface AvatarProps {
-    user: User;
+    user: Person;
     size?: AvatarSize;
     /** The screen-reader text. Pass an empty string when the surround already names the person. */
     description?: string;
@@ -59,13 +71,15 @@ export default function Avatar({ user, size = 'sm', description, className = '' 
 }
 
 interface StackProps {
-    users: User[];
+    users: Person[];
     size?: AvatarSize;
     max?: number;
-    description?: (user: User) => string;
+    /** `accent` marks the stack as live, as the people watching the board do. */
+    ring?: AvatarRing;
+    description?: (user: Person) => string;
 }
 
-export function AvatarStack({ users, size = 'sm', max = 3, description }: StackProps) {
+export function AvatarStack({ users, size = 'sm', max = 3, ring = 'surface', description }: StackProps) {
     if (users.length === 0) {
         return null;
     }
@@ -81,13 +95,13 @@ export function AvatarStack({ users, size = 'sm', max = 3, description }: StackP
                     user={user}
                     size={size}
                     description={description?.(user)}
-                    className="ring-2 ring-surface-raised"
+                    className={`ring-2 ${rings[ring]}`}
                 />
             ))}
             {hidden.length > 0 && (
                 <span
                     className={`inline-flex items-center justify-center rounded-full bg-surface-active
-                        font-semibold text-text-muted ring-2 ring-surface-raised ${sizes[size]}`}
+                        font-semibold text-text-muted ring-2 ${rings[ring]} ${sizes[size]}`}
                 >
                     <span aria-hidden="true">+{hidden.length}</span>
                     <span className="sr-only">y {hidden.map((user) => user.name).join(', ')}</span>

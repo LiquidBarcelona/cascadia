@@ -9,6 +9,7 @@ import { DueDatePicker } from '../card/CardDueDateEditor';
 import { MoveMenu } from '../card/CardMoveMenu';
 import { changeCard } from '../card/changeCard';
 import DueDate from '../DueDate';
+import { usePausedLiveUpdates } from '../liveUpdates';
 import { AvatarStack } from '../ui/Avatar';
 import Button from '../ui/Button';
 import type { PopoverTrigger } from '../ui/Popover';
@@ -43,6 +44,7 @@ export default function QuickEdit({ card, board, columns, labels, assignable, ca
     const dialog = useRef<HTMLDialogElement>(null);
     const field = useRef<HTMLTextAreaElement>(null);
     const [title, setTitle] = useState(card.title);
+    usePausedLiveUpdates();
 
     useLayoutEffect(() => {
         const element = dialog.current;

@@ -11,6 +11,7 @@ use laravel::model::{create, joined};
 use laravel::storage;
 use laravel::testing::TestRequest;
 use laravel::testing::prelude::*;
+use serde_json::json;
 
 fn reverb_app() -> Application {
     app::testing::configure()
@@ -59,6 +60,41 @@ async fn people_who_cannot_view_the_board_cannot_listen_to_it(app: Application) 
         subscribe(&app, &board).acting_as(user).await.assert_forbidden();
     }
     subscribe(&app, &board).await.assert_forbidden();
+
+    Ok(())
+}
+
+#[laravel::test(app = reverb_app)]
+async fn board_members_can_join_the_board_presence_channel(app: Application) -> laravel::Result<()> {
+    let board = Board::factory().create().await?;
+    let observer = board_user(&board, Some(BoardRole::Observer)).await?;
+
+    let response = join(&app, &board).acting_as(&observer).await;
+
+    response.assert_ok();
+    // Reverb takes the member as a JSON string, so this is the whole payload the others see.
+    response.assert_json_path(
+        "channel_data",
+        json!({ "user_id": observer.id.to_string(), "user_info": { "id": observer.id, "name": observer.name } })
+            .to_string(),
+    );
+
+    Ok(())
+}
+
+#[laravel::test(app = reverb_app)]
+async fn people_who_cannot_view_the_board_cannot_join_its_presence_channel(app: Application) -> laravel::Result<()> {
+    let board = create!(Board::factory() {
+        visibility: BoardVisibility::Private,
+    })
+    .await?;
+    let colleague = board_user(&board, None).await?;
+    let outsider = User::factory().create().await?;
+
+    for user in [&colleague, &outsider] {
+        join(&app, &board).acting_as(user).await.assert_forbidden();
+    }
+    join(&app, &board).await.assert_forbidden();
 
     Ok(())
 }
@@ -219,6 +255,13 @@ fn subscribe(app: &Application, board: &Board) -> TestRequest {
     app.post("/broadcasting/auth").form([
         ("socket_id", "123.456".to_string()),
         ("channel_name", format!("private-boards.{}", board.id)),
+    ])
+}
+
+fn join(app: &Application, board: &Board) -> TestRequest {
+    app.post("/broadcasting/auth").form([
+        ("socket_id", "123.456".to_string()),
+        ("channel_name", format!("presence-boards.{}", board.id)),
     ])
 }
 

@@ -1,6 +1,7 @@
 import { Form } from '@inertiajs/react';
 import { useRef } from 'react';
 
+import { usePausedLiveUpdates } from './liveUpdates';
 import { compactInputClasses, errorClasses, headingInputClasses } from './ui/form';
 
 interface Props {
@@ -39,6 +40,7 @@ export default function InlineNameForm({
     onDone,
 }: Props) {
     const settled = useRef(false);
+    usePausedLiveUpdates();
 
     return (
         <Form
