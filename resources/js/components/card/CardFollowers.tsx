@@ -12,7 +12,8 @@ export default function CardFollowers({ card, following }: { card: Card; followi
                 Seguidores
             </h3>
             {followers.length === 0 ? (
-                <p className="mt-1 text-sm text-text-muted">Nadie sigue esta tarjeta.</p>
+                // «Nadie», as the other properties say «Ninguna» or «Sin fecha»: one word for an empty one.
+                <p className="mt-1 text-sm text-text-muted">Nadie</p>
             ) : (
                 <ul className="mt-1.5 flex flex-col gap-1">
                     {followers.map((follower) => (

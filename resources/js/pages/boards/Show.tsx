@@ -21,6 +21,7 @@ import ShortcutsDialog from '../../components/board/ShortcutsDialog';
 import useBoardDrag from '../../components/board/useBoardDrag';
 import useCardMotion from '../../components/board/useCardMotion';
 import useCollapsedColumns from '../../components/board/useCollapsedColumns';
+import useSteadyCards from '../../components/board/useSteadyCards';
 import useStripScroll from '../../components/board/useStripScroll';
 import CardPanel from '../../components/card/CardPanel';
 import AppLayout from '../../layouts/AppLayout';
@@ -70,7 +71,7 @@ export default function Show({
     can_delete_cards,
     columns,
     archived_columns,
-    cards,
+    cards: sent,
     archived_cards,
     card,
     following_board,
@@ -84,6 +85,7 @@ export default function Show({
     assignable,
     filters,
 }: Props) {
+    const cards = useSteadyCards(sent);
     const filtering = isFiltering(filters);
     const query = filterQuery(filters);
     const strip = useStripScroll<HTMLOListElement>();

@@ -273,9 +273,10 @@ function Members({ board, members, canConfigure }: { board: Board; members: User
         <Tooltip label={label} align="end">
             <Link
                 href={`/boards/${board.id}/edit`}
-                aria-label={`${label}: configurar`}
                 className="flex items-center rounded-full p-0.5 transition-colors hover:bg-surface-hover max-sm:min-h-11"
             >
+                {/* Named by its own text, not an `aria-label`: the initials beside it are no label a voice control could read. */}
+                <span className="sr-only">{label}: configurar</span>
                 {stack}
             </Link>
         </Tooltip>

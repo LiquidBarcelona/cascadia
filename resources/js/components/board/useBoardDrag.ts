@@ -35,6 +35,13 @@ import { cardListItemId, cardsOf, columnItemId, dataOf, gripId, placeCard, place
 
 const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 
+// @dnd-kit remembers a sensor by the identity of its options, and hands every draggable new
+// listeners when they change. Written inline they would be new on each render, which would
+// redraw all five hundred tiles every time the board redraws, so they are written once.
+const BY_MOUSE = { activationConstraint: { distance: 6 } };
+/** A long press picks the card up; a shorter touch still scrolls the board. */
+const BY_TOUCH = { activationConstraint: { delay: 250, tolerance: 8 } };
+
 interface Options {
     cards: Card[];
     columns: Column[];
@@ -307,11 +314,11 @@ export default function useBoardDrag({
         [],
     );
 
+    const byKeyboard = useMemo(() => ({ coordinateGetter }), [coordinateGetter]);
     const sensors = useSensors(
-        useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-        // A long press picks the card up; a shorter touch still scrolls the board.
-        useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
-        useSensor(KeyboardSensor, { coordinateGetter }),
+        useSensor(MouseSensor, BY_MOUSE),
+        useSensor(TouchSensor, BY_TOUCH),
+        useSensor(KeyboardSensor, byKeyboard),
     );
 
     return {

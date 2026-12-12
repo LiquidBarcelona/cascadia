@@ -25,8 +25,11 @@ export default function BoardTile({ board, showWorkspace = false }: { board: Til
             >
                 <span
                     aria-hidden="true"
-                    style={{ background: backgroundOf(board.background) }}
-                    className="h-16 shrink-0 border-b border-border sm:h-20"
+                    // A board with no colour reads as a missing image when its band is the page's own
+                    // surface, so it takes the sunken one: a deliberate blank instead of a hole.
+                    style={board.background === 'neutral' ? undefined : { background: backgroundOf(board.background) }}
+                    className={`h-16 shrink-0 border-b border-border sm:h-20
+                        ${board.background === 'neutral' ? 'bg-surface-sunken' : ''}`}
                 />
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5 px-3 py-2">
                     <span className="truncate text-sm font-medium">{board.name}</span>

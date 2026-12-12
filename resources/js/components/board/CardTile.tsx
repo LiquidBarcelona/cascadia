@@ -1,6 +1,6 @@
 import { Link, router } from '@inertiajs/react';
 import { AlignLeft, CalendarDays, Eye, ListChecks, MessageSquare, Paperclip, Pencil } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 
 import type { Card, Label } from '../../types';
 import { labelsOf } from '../card/CardLabels';
@@ -12,7 +12,7 @@ import IconButton from '../ui/IconButton';
 import Spinner from '../ui/Spinner';
 import Tooltip from '../ui/Tooltip';
 import { isPending } from './CardComposer';
-import { useBoardKeys } from './BoardKeyboard';
+import { useBoardKeys, useIsTabStop } from './BoardKeyboard';
 import { useCardViewers, type Viewer } from './BoardPresence';
 import useLabelNames from './useLabelNames';
 
@@ -27,8 +27,16 @@ interface CardTileProps {
 /** The look of a card on the board, shared with the ghost a leaving card leaves behind. */
 export const tileClasses = 'rounded-md border border-border bg-surface-raised px-2 py-1.5 text-sm shadow-xs';
 
-export default function CardTile({ card, labels, query, handle = null }: CardTileProps) {
+/**
+ * Memoised: a board of five hundred cards redraws this five hundred times, and
+ * a drag asks for a redraw every time the card under the pointer changes. Only
+ * the tiles whose own card changed do the work; the rest keep what they drew.
+ * Which means the props have to stay the same objects from one render to the
+ * next — see the grip `SortableCard` hands down.
+ */
+const CardTile = memo(function CardTile({ card, labels, query, handle = null }: CardTileProps) {
     const keys = useBoardKeys();
+    const tabStop = useIsTabStop(card.id);
 
     if (isPending(card)) {
         // Not stored yet: there is no card page to open until the server answers.
@@ -72,7 +80,7 @@ export default function CardTile({ card, labels, query, handle = null }: CardTil
                         preserveScroll
                         draggable={false}
                         data-card-link
-                        tabIndex={keys ? (keys.isTabStop(card.id) ? 0 : -1) : undefined}
+                        tabIndex={keys ? (tabStop ? 0 : -1) : undefined}
                         onFocus={() => keys?.focused(card.id)}
                         className="line-clamp-4 break-words text-text focus-visible:outline-none"
                     >
@@ -98,7 +106,9 @@ export default function CardTile({ card, labels, query, handle = null }: CardTil
             </span>
         </div>
     );
-}
+});
+
+export default CardTile;
 
 /** Bleeds over the tile's padding to its border, so the tile reads as topped by it. */
 function Cover({ card }: { card: Card }) {

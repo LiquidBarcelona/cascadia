@@ -43,7 +43,7 @@ export default function CardDescription({ card, canEdit }: { card: Card; canEdit
 }
 
 function Reader({ text, canEdit, onEdit }: { text: string; canEdit: boolean; onEdit: () => void }) {
-    const empty = canEdit ? EMPTY : 'Esta tarjeta no tiene descripción.';
+    const empty = canEdit ? EMPTY : 'Esta tarjeta todavía no tiene descripción.';
     const body = text.trim() === '' ? <p className="text-sm text-text-subtle">{empty}</p> : <Markdown text={text} />;
 
     if (!canEdit) {

@@ -1,8 +1,6 @@
 import type { Activity, Card, Comment, User } from '../../types';
-import { describe } from '../ActivityList';
-import RelativeTime from '../RelativeTime';
+import { ActivityItem } from '../ActivityList';
 import useStoredFlag from '../useStoredFlag';
-import Avatar from '../ui/Avatar';
 import Button from '../ui/Button';
 import { CommentComposer, CommentItem } from './CardComments';
 
@@ -60,18 +58,6 @@ export default function CardTimeline({ card, comments, activities, mentionable }
                 </ol>
             )}
         </section>
-    );
-}
-
-function ActivityItem({ activity }: { activity: Activity }) {
-    return (
-        <li className="flex items-start gap-2 text-sm">
-            <Avatar user={activity.user} size="sm" description="" className="mt-0.5 shrink-0" />
-            <p className="min-w-0 flex-1 pt-0.5 text-text-muted">
-                <span className="font-medium text-text">{activity.user.name}</span> {describe(activity)}{' '}
-                <RelativeTime timestamp={activity.created_at} className="text-xs text-text-subtle" />
-            </p>
-        </li>
     );
 }
 

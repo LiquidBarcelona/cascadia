@@ -1,5 +1,5 @@
 import { useSortable } from '@dnd-kit/sortable';
-import { useRef } from 'react';
+import { memo, useMemo, useRef } from 'react';
 
 import type { Card, Label } from '../../types';
 import CardTile from './CardTile';
@@ -22,8 +22,12 @@ interface Props {
  * the grip is the handle screen readers and the keyboard use. While the card
  * travels, what stays behind is this same element, emptied: the gap it leaves
  * is the placeholder, and it is always the right height.
+ *
+ * Memoised, and @dnd-kit redraws it anyway whenever a drag moves: what the memo
+ * saves is the board's own redraws, and the grip below keeps the tile's props
+ * identical so the tile sits those out too.
  */
-export default function SortableCard({ card, columnId, labels, query, enabled }: Props) {
+const SortableCard = memo(function SortableCard({ card, columnId, labels, query, enabled }: Props) {
     const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging, isSorting } = useSortable({
         id: card.id,
         data: { type: 'card', columnId } satisfies DragData,
@@ -33,6 +37,18 @@ export default function SortableCard({ card, columnId, labels, query, enabled }:
     const item = useRef<HTMLLIElement | null>(null);
     useFlip(item, isSorting && !isDragging);
     const { onKeyDown: _ignored, ...pointer } = listeners ?? {};
+    const handle = useMemo(
+        () =>
+            enabled ? (
+                <DragGrip
+                    id={gripId(card.id)}
+                    handle={{ setRef: setActivatorNodeRef, attributes, listeners }}
+                    label={`Mover la tarjeta ${card.title}`}
+                    className="mt-0.5"
+                />
+            ) : null,
+        [enabled, card.id, card.title, setActivatorNodeRef, attributes, listeners],
+    );
 
     return (
         <li
@@ -48,22 +64,10 @@ export default function SortableCard({ card, columnId, labels, query, enabled }:
         >
             {/* `opacity-0`, never `invisible`: a hidden subtree loses the focus a keyboard drag lives on. */}
             <div className={isDragging ? 'opacity-0' : ''}>
-                <CardTile
-                    card={card}
-                    labels={labels}
-                    query={query}
-                    handle={
-                        enabled ? (
-                            <DragGrip
-                                id={gripId(card.id)}
-                                handle={{ setRef: setActivatorNodeRef, attributes, listeners }}
-                                label={`Mover la tarjeta ${card.title}`}
-                                className="mt-0.5"
-                            />
-                        ) : null
-                    }
-                />
+                <CardTile card={card} labels={labels} query={query} handle={handle} />
             </div>
         </li>
     );
-}
+});
+
+export default SortableCard;

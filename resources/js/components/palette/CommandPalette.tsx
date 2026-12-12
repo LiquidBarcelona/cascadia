@@ -114,14 +114,15 @@ export default function CommandPalette({ user }: { user: User }) {
                 <button
                     type="button"
                     onClick={() => setOpen(true)}
-                    aria-label="Buscar tableros, tarjetas y acciones"
                     aria-keyshortcuts={keys[0] === '⌘' ? 'Meta+K' : 'Control+K'}
                     className="flex h-8 cursor-pointer items-center gap-2 rounded-md border border-border bg-surface
                         px-2 max-sm:min-h-11 max-sm:min-w-11 max-sm:justify-center text-sm text-text-subtle transition-colors hover:border-border-strong hover:text-text"
                 >
                     <Search aria-hidden="true" className="size-4" />
-                    <span className="hidden md:inline">Buscar…</span>
-                    <span className="hidden gap-0.5 md:flex">
+                    {/* Named by its own text, not an `aria-label`: a voice control then hears the word it can read. */}
+                    <span className="max-md:sr-only">Buscar…</span>
+                    <span className="sr-only">tableros y tarjetas</span>
+                    <span aria-hidden="true" className="hidden gap-0.5 md:flex">
                         {keys.map((key) => (
                             <Kbd key={key}>{key}</Kbd>
                         ))}

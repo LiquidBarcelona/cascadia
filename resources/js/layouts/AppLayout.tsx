@@ -104,12 +104,13 @@ function UserMenu({ user }: { user: User }) {
                     onClick={toggle}
                     aria-expanded={open}
                     aria-haspopup="true"
-                    aria-label={`Cuenta de ${user.name}`}
                     className="flex cursor-pointer items-center gap-1.5 rounded-md py-1 pr-1.5 pl-1 text-sm max-sm:min-h-11
                         font-medium text-text transition-colors hover:bg-surface-hover"
                 >
                     <Avatar user={user} size="sm" description="" />
-                    <span className="hidden max-w-32 truncate sm:block">{user.name}</span>
+                    {/* Named by its own text, not an `aria-label`: the initials beside it are no label a voice control could read. */}
+                    <span className="sr-only">Cuenta de</span>
+                    <span className="max-w-32 truncate max-sm:sr-only">{user.name}</span>
                     <ChevronDown aria-hidden="true" className="size-3.5 text-text-subtle" />
                 </button>
             )}

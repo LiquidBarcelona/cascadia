@@ -1,5 +1,16 @@
 import { usePage } from '@inertiajs/react';
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+    createContext,
+    type ReactNode,
+    useCallback,
+    useContext,
+    useEffect,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    useState,
+    useSyncExternalStore,
+} from 'react';
 
 import type { Board, Card, Column, Label, SharedProps, User } from '../../types';
 import { toggleAssignee } from '../card/CardAssigneesEditor';
@@ -10,8 +21,6 @@ import QuickEdit, { type QuickPicker } from './QuickEdit';
 
 interface BoardKeys {
     canEdit: boolean;
-    /** Whether this card's link is the board's one stop in the Tab order. */
-    isTabStop: (cardId: number) => boolean;
     focused: (cardId: number) => void;
     hovered: (cardId: number | null) => void;
     quickEdit: (cardId: number, picker?: QuickPicker) => void;
@@ -22,6 +31,34 @@ const BoardKeysContext = createContext<BoardKeys | null>(null);
 /** The board's keyboard, for a tile; null outside a board, as in a drag preview's own tree. */
 export function useBoardKeys(): BoardKeys | null {
     return useContext(BoardKeysContext);
+}
+
+/**
+ * Which card holds the board's single Tab stop.
+ *
+ * A context value would redraw every tile each time the focus moved, so the
+ * card is kept outside React and the tiles subscribe to it: only the two that
+ * change hands redraw.
+ */
+interface TabStop {
+    subscribe: (listener: () => void) => () => void;
+    current: () => number | null;
+}
+
+const TabStopContext = createContext<TabStop | null>(null);
+
+/** Outside a board there is nothing to subscribe to. */
+const never = () => () => {};
+
+/** Whether this card's link is the board's one stop in the Tab order. */
+export function useIsTabStop(cardId: number): boolean {
+    const stop = useContext(TabStopContext);
+
+    return useSyncExternalStore(
+        stop?.subscribe ?? never,
+        () => stop?.current() === cardId,
+        () => false,
+    );
 }
 
 interface Props {
@@ -75,10 +112,11 @@ export default function BoardKeyboard({
         [],
     );
 
+    // Everything the tiles read from here has to keep its identity, or the whole board
+    // redraws whenever the focus moves. The Tab stop travels through its own store below.
     const keys = useMemo<BoardKeys>(
         () => ({
             canEdit,
-            isTabStop: (cardId) => cardId === tabStop,
             focused: (cardId) => {
                 pointedLast.current = false;
                 setCurrent(cardId);
@@ -89,8 +127,31 @@ export default function BoardKeyboard({
             },
             quickEdit,
         }),
-        [canEdit, tabStop, quickEdit],
+        [canEdit, quickEdit],
     );
+
+    const held = useRef<number | null>(null);
+    const watchers = useRef(new Set<() => void>());
+    const stop = useMemo<TabStop>(
+        () => ({
+            subscribe: (listener) => {
+                watchers.current.add(listener);
+
+                return () => watchers.current.delete(listener);
+            },
+            current: () => held.current,
+        }),
+        [],
+    );
+    useLayoutEffect(() => {
+        if (held.current === tabStop) {
+            return;
+        }
+        held.current = tabStop;
+        for (const watcher of watchers.current) {
+            watcher();
+        }
+    });
 
     // The listener is added once; it reads what it needs from here.
     const latest = useRef({ stored, canEdit, dragging, me, assignable, onShortcuts });
@@ -174,7 +235,7 @@ export default function BoardKeyboard({
 
     return (
         <BoardKeysContext.Provider value={keys}>
-            {children}
+            <TabStopContext.Provider value={stop}>{children}</TabStopContext.Provider>
             {editing && editedCard && (
                 <QuickEdit
                     key={editing.cardId}
