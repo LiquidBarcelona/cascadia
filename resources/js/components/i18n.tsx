@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 
+import enAgents from '../../../lang/en/agents.json';
 import enActivity from '../../../lang/en/activity.json';
 import enAuth from '../../../lang/en/auth.json';
 import enBoard from '../../../lang/en/board.json';
@@ -11,6 +12,7 @@ import enLayout from '../../../lang/en/layout.json';
 import enPalette from '../../../lang/en/palette.json';
 import enStatus from '../../../lang/en/status.json';
 import enWorkspace from '../../../lang/en/workspace.json';
+import esAgents from '../../../lang/es/agents.json';
 import esActivity from '../../../lang/es/activity.json';
 import esAuth from '../../../lang/es/auth.json';
 import esBoard from '../../../lang/es/board.json';
@@ -31,6 +33,7 @@ import esWorkspace from '../../../lang/es/workspace.json';
  */
 const spanish = {
     activity: esActivity,
+    agents: esAgents,
     auth: esAuth,
     board: esBoard,
     card: esCard,
@@ -47,6 +50,7 @@ const catalogues: Record<Locale, Catalogue> = {
     es: spanish,
     en: {
         activity: enActivity,
+        agents: enAgents,
         auth: enAuth,
         board: enBoard,
         card: enCard,

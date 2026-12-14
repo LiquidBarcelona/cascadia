@@ -10,5 +10,6 @@
     "delete_boards": "Only workspace admins can delete boards.",
     "configure_board": "Only board admins can configure it.",
     "workspace": "You don't have access to this workspace.",
-    "manage_members": "Only workspace admins can manage its members."
+    "manage_members": "Only workspace admins can manage its members.",
+    "not_your_token": "This token is not yours."
 }

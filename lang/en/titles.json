@@ -8,5 +8,6 @@
     "workspace_members": ":workspace members",
     "board_settings": ":board settings",
     "new_board": "New board",
-    "board_activity": ":board activity"
+    "board_activity": ":board activity",
+    "agents": "AI agents"
 }

@@ -41,5 +41,8 @@
     "too_many_files": "You can upload at most 10 files at once.",
     "file_too_large": "Each file can be at most 10 MB.",
     "column_position_required": "Say which position to move the column to.",
-    "checklist_item_position_required": "Say which position to move the item to."
+    "checklist_item_position_required": "Say which position to move the item to.",
+    "token_name_required": "Give the token a name so you can recognise it later.",
+    "token_scope_required": "Choose a permission.",
+    "token_workspaces_required": "Choose at least one of your workspaces."
 }

@@ -10,5 +10,6 @@
     "delete_boards": "Solo los administradores del espacio pueden eliminar tableros.",
     "configure_board": "Solo los administradores del tablero pueden configurarlo.",
     "workspace": "No tienes acceso a este espacio de trabajo.",
-    "manage_members": "Solo los administradores del espacio pueden gestionar sus miembros."
+    "manage_members": "Solo los administradores del espacio pueden gestionar sus miembros.",
+    "not_your_token": "Este token no es tuyo."
 }

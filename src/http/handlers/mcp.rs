@@ -7,7 +7,6 @@ use crate::mcp::{Connection, protocol, tools};
 use crate::models::User;
 
 /// The setup page the person is really after when they open the server URL in a browser.
-/// It arrives with US-051; until then the redirect lands on a 404.
 const AGENTS_PAGE: &str = "/settings/agents";
 
 /// Everything an agent does goes through one `POST`. The endpoint keeps no state between calls

@@ -1,6 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import { echoIsConfigured } from '@laravel/echo-react';
-import { ChevronDown, LogOut } from 'lucide-react';
+import { Bot, ChevronDown, LogOut } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { t } from '../components/i18n';
@@ -124,7 +124,11 @@ function UserMenu({ user }: { user: User }) {
                     <ThemePicker />
                     <LanguagePicker />
                     <hr className="border-border" />
-                    <Link href="/logout" method="post" as="button" className={`${menuItemClasses} mt-1`}>
+                    <Link href="/settings/agents" className={`${menuItemClasses} mt-1`}>
+                        <Bot aria-hidden="true" className="size-4 text-text-subtle" />
+                        {t('agents.menu')}
+                    </Link>
+                    <Link href="/logout" method="post" as="button" className={menuItemClasses}>
                         <LogOut aria-hidden="true" className="size-4 text-text-subtle" />
                         {t('layout.logout')}
                     </Link>
