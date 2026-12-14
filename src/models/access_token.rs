@@ -6,7 +6,7 @@ use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::lang::t;
-use crate::models::{User, Workspace};
+use crate::models::{RefreshToken, User, Workspace};
 use crate::oauth;
 
 /// A bearer token an AI agent sends to `/mcp`. Only the hash is stored, so a leaked database
@@ -72,19 +72,37 @@ impl AccessToken {
         }
     }
 
-    /// Every live token one agent holds for one person. A fresh authorization replaces the
-    /// previous connection, and so does disconnecting it.
+    /// Every credential one agent holds for one person, access tokens and refresh tokens alike.
+    /// A fresh authorization replaces the previous connection, and so does disconnecting it.
     pub async fn revoke_connection(user_id: u64, oauth_client_id: u64) -> laravel::Result<()> {
-        update!(AccessToken::query().filter(
-            AccessToken::user_id.eq(user_id)
-                & AccessToken::oauth_client_id.eq(oauth_client_id)
-                & AccessToken::is_live()
-        ) {
+        let connections = Self::connections_of(user_id)
+            .filter(AccessToken::oauth_client_id.eq(oauth_client_id))
+            .get()
+            .await?;
+        let ids: Vec<u64> = connections.iter().map(|token| token.id).collect();
+
+        if ids.is_empty() {
+            return Ok(());
+        }
+
+        RefreshToken::revoke_all_of(&ids).await?;
+
+        update!(Self::query().filter(AccessToken::id.is_in(ids.as_slice())) {
             revoked_at: laravel::now()
         })
         .await?;
 
         Ok(())
+    }
+
+    /// The access token rows that stand for this person's OAuth connections: one per agent they
+    /// authorized, kept across refreshes so the page can say when each one started.
+    pub fn connections_of(user_id: u64) -> laravel::db::Builder<Self> {
+        Self::query().filter(
+            AccessToken::user_id.eq(user_id)
+                & AccessToken::kind.eq(TokenKind::Oauth)
+                & AccessToken::revoked_at.is_null(),
+        )
     }
 
     pub async fn touch_last_used(&mut self) -> laravel::Result<()> {

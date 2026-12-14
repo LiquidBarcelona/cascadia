@@ -18,6 +18,8 @@ interface AuthorizationRequest {
     code_challenge: string;
     state: string | null;
     resource: string | null;
+    /** Whether the agent asked to stay connected past the hour its access token lasts. */
+    offline_access: boolean;
 }
 
 interface Props {

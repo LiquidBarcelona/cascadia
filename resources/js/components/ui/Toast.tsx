@@ -236,15 +236,21 @@ export function Toasts() {
     }, [failure]);
 
     useEffect(() => {
+        // A page change can take the dialog the toasts were moved into away with it,
+        // and the top layer is closed to whatever is no longer in the document.
+        if (!host.current?.isConnected) {
+            return;
+        }
+
         if (current.length === 0) {
-            host.current?.hidePopover();
+            host.current.hidePopover();
 
             return;
         }
         // The top layer: toasts have to stay readable over the open card dialog,
         // and are raised again so they sit above a dialog opened after them.
-        host.current?.hidePopover();
-        host.current?.showPopover();
+        host.current.hidePopover();
+        host.current.showPopover();
         const timers = current.map((notice) =>
             setTimeout(() => dismiss(notice.id), Math.max(0, notice.expiresAt - Date.now())),
         );

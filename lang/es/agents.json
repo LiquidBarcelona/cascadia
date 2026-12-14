@@ -53,7 +53,22 @@
         "denied_question": "El agente dice que no tiene permiso",
         "denied_answer": "El agente nunca puede más que tú: revisa tu rol en ese tablero. Además, una conexión de solo lectura no puede cambiar nada, y solo llega a los espacios que autorizaste. Si necesitas más, crea un token nuevo con el permiso y los espacios que hagan falta.",
         "remove_question": "Quiero quitar el acceso",
-        "remove_answer": "Revoca su token en la lista de abajo: el agente pierde el acceso en su siguiente petición. Si lo conectaste iniciando sesión, quítalo también desde los ajustes de conectores del agente."
+        "remove_answer": "Si lo conectaste iniciando sesión, pulsa «Desconectar» en «Agentes conectados»: pierde el acceso en su siguiente petición. Si usa un token personal, revócalo en la lista de abajo."
+    },
+    "connections": {
+        "title": "Agentes conectados",
+        "intro": "Los agentes que has autorizado iniciando sesión. Desconectar uno le corta el acceso al instante.",
+        "none": "Todavía no has conectado ningún agente.",
+        "list_label": "Tus agentes conectados",
+        "every_workspace": "Todos los espacios",
+        "connected": "Conectado :when",
+        "last_used": "Último uso :when",
+        "never_used": "Sin usar todavía",
+        "disconnect": "Desconectar",
+        "disconnect_label": "Desconectar :name",
+        "disconnect_title": "¿Desconectar :name?",
+        "disconnect_message": "El agente perderá el acceso al instante. Para volver a usarlo tendrás que autorizarlo otra vez.",
+        "disconnect_failed": "No se ha podido desconectar :name"
     },
     "tokens": {
         "title": "Tokens personales",

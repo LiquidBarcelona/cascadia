@@ -18,6 +18,8 @@ pub struct AuthorizationCode {
     pub redirect_uri: String,
     pub code_challenge: String,
     pub scope: TokenScope,
+    /// Whether the agent asked to stay connected past the hour of its first access token.
+    pub offline_access: bool,
     /// `None` means every workspace the person belongs to, including the ones they join later.
     pub workspace_ids: Option<Json<Vec<u64>>>,
     pub expires_at: Timestamp,
@@ -74,6 +76,7 @@ impl AuthorizationCodeFactory {
             redirect_uri: "https://claude.ai/api/mcp/auth_callback",
             code_challenge: oauth::challenge_for("a-verifier"),
             scope: TokenScope::Write,
+            offline_access: false,
             expires_at: AuthorizationCode::expiry(),
         })
     }

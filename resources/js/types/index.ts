@@ -280,6 +280,18 @@ export interface PersonalToken {
     last_used_at: string | null;
 }
 
+/** An agent the person authorized by signing in, with what it reaches. */
+export interface AgentConnection {
+    id: number;
+    name: string;
+    logo_uri: string | null;
+    scope: TokenScope;
+    /** `null` reaches every workspace of the person, including future ones. */
+    workspaces: Pick<Workspace, 'id' | 'name'>[] | null;
+    created_at: string;
+    last_used_at: string | null;
+}
+
 /** A token just created: the only time its secret is shown. */
 export interface CreatedToken {
     name: string;

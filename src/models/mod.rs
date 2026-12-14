@@ -11,6 +11,7 @@ mod invitation;
 mod label;
 mod notification;
 mod oauth_client;
+mod refresh_token;
 mod user;
 mod workspace;
 
@@ -29,5 +30,6 @@ pub use invitation::{Invitation, InvitationFactory};
 pub use label::{Label, LabelColour, LabelFactory};
 pub use notification::{Notification, NotificationPolicy, NotificationType};
 pub use oauth_client::{OauthClient, OauthClientFactory};
+pub use refresh_token::{RefreshToken, RefreshTokenFactory};
 pub use user::{User, UserFactory};
 pub use workspace::{Membership, Workspace, WorkspaceFactory, WorkspacePolicy, WorkspaceRole};
