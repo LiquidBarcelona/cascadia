@@ -4,10 +4,10 @@ use laravel::model::{BelongsTo, Faker, IntoCreate, create, factory, model, updat
 use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 
 use crate::lang::t;
 use crate::models::{User, Workspace};
+use crate::oauth;
 
 /// A bearer token an AI agent sends to `/mcp`. Only the hash is stored, so a leaked database
 /// never yields a live credential.
@@ -15,6 +15,8 @@ use crate::models::{User, Workspace};
 pub struct AccessToken {
     pub id: u64,
     pub user_id: u64,
+    /// The agent an OAuth connection belongs to. A personal token has none.
+    pub oauth_client_id: Option<u64>,
     pub name: String,
     pub kind: TokenKind,
     pub scope: TokenScope,
@@ -23,6 +25,8 @@ pub struct AccessToken {
     pub workspace_ids: Option<Json<Vec<u64>>>,
     #[serde(skip)]
     pub token_hash: String,
+    /// When an OAuth access token dies of old age. A personal token never does.
+    pub expires_at: Option<Timestamp>,
     pub last_used_at: Option<Timestamp>,
     pub revoked_at: Option<Timestamp>,
     pub created_at: Timestamp,
@@ -47,11 +51,11 @@ impl AccessToken {
     }
 
     pub fn hash(secret: &str) -> String {
-        hex::encode(Sha256::digest(secret.as_bytes()))
+        oauth::fingerprint(secret)
     }
 
     pub fn is_live() -> Condition {
-        AccessToken::revoked_at.is_null()
+        AccessToken::revoked_at.is_null() & (AccessToken::expires_at.is_null() | AccessToken::expires_at.is_future())
     }
 
     pub fn allows_writing(&self) -> bool {
@@ -66,6 +70,21 @@ impl AccessToken {
             Some(ids) => workspaces.filter(Workspace::id.is_in(ids.as_slice())),
             None => workspaces,
         }
+    }
+
+    /// Every live token one agent holds for one person. A fresh authorization replaces the
+    /// previous connection, and so does disconnecting it.
+    pub async fn revoke_connection(user_id: u64, oauth_client_id: u64) -> laravel::Result<()> {
+        update!(AccessToken::query().filter(
+            AccessToken::user_id.eq(user_id)
+                & AccessToken::oauth_client_id.eq(oauth_client_id)
+                & AccessToken::is_live()
+        ) {
+            revoked_at: laravel::now()
+        })
+        .await?;
+
+        Ok(())
     }
 
     pub async fn touch_last_used(&mut self) -> laravel::Result<()> {
