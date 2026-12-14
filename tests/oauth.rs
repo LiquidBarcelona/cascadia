@@ -1047,3 +1047,36 @@ async fn a_metadata_document_that_does_not_answer_for_itself_is_refused(app: App
 
     Ok(())
 }
+
+#[laravel::test]
+async fn a_document_that_oversteps_is_cut_down_to_what_can_be_stored(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let _http = client::fake().with(
+        "203.0.113.10/*",
+        json!({
+            "client_id": DOCUMENT,
+            // No name of its own, and a logo too long for the column it would be kept in...
+            "logo_uri": format!("https://203.0.113.10/{}.png", "l".repeat(300)),
+            "redirect_uris": [CALLBACK],
+        }),
+    );
+
+    app.get(authorize_as(DOCUMENT, &[]))
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .equals("client.name", "203.0.113.10");
+
+    let client = OauthClient::registered(DOCUMENT).await?.expect("the client was kept");
+    assert_eq!(client.logo_uri, None, "an unstorable logo was kept anyway");
+
+    // A client_id longer than the column that holds it is nobody's agent, not a crash...
+    let overlong = format!("https://203.0.113.10/{}.json", "p".repeat(300));
+    app.get(authorize_as(&overlong, &[]))
+        .acting_as(&user)
+        .await
+        .assert_status(400);
+
+    Ok(())
+}

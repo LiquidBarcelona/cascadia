@@ -19,6 +19,9 @@ use crate::oauth;
 /// memory.
 const LIMIT_IN_BYTES: usize = 64 * 1024;
 const TIMEOUT_IN_SECONDS: i64 = 5;
+/// As long as a URL may be and still be stored: `oauth_clients` keeps the `client_id` and the
+/// logo in `varchar(255)` columns, and no honest agent publishes either any longer than that.
+const URL_LIMIT_IN_CHARS: usize = 255;
 
 /// What Cascadia reads out of the document: who the agent is and where it may be sent back to.
 #[derive(Debug, Deserialize)]
@@ -33,7 +36,9 @@ pub struct Document {
 /// Whether a `client_id` names a document to download, rather than one this server handed out
 /// through dynamic registration.
 pub fn is_document_url(client_id: &str) -> bool {
-    client_id.starts_with("https://") && Url::parse(client_id).is_ok_and(|url| url.host().is_some())
+    client_id.starts_with("https://")
+        && client_id.chars().count() <= URL_LIMIT_IN_CHARS
+        && Url::parse(client_id).is_ok_and(|url| url.host().is_some())
 }
 
 /// The agent's document, or nothing at all if it cannot be trusted or reached. Every refusal
@@ -72,14 +77,17 @@ impl Document {
             .as_deref()
             .map(str::trim)
             .filter(|name| !name.is_empty())
-            .unwrap_or_else(|| self.client_id.as_deref().unwrap_or_default())
+            .map(str::to_string)
+            .unwrap_or_else(|| oauth::host_of(self.client_id.as_deref().unwrap_or_default()))
             .chars()
             .take(100)
             .collect()
     }
 
     pub fn logo_uri(&self) -> Option<String> {
-        self.logo_uri.clone().filter(|uri| uri.starts_with("https://"))
+        self.logo_uri
+            .clone()
+            .filter(|uri| uri.starts_with("https://") && uri.chars().count() <= URL_LIMIT_IN_CHARS)
     }
 
     pub fn redirect_uris(&self) -> Vec<String> {
