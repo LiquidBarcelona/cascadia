@@ -2,6 +2,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { memo, useMemo, useRef } from 'react';
 
 import type { Card, Label } from '../../types';
+import { t } from '../i18n';
 import CardTile from './CardTile';
 import DragGrip from './DragGrip';
 import { type DragData, gripId } from './dragItems';
@@ -32,7 +33,7 @@ const SortableCard = memo(function SortableCard({ card, columnId, labels, query,
         id: card.id,
         data: { type: 'card', columnId } satisfies DragData,
         disabled: !enabled,
-        attributes: { roleDescription: 'tarjeta movible' },
+        attributes: { roleDescription: t('board.tile.role') },
     });
     const item = useRef<HTMLLIElement | null>(null);
     useFlip(item, isSorting && !isDragging);
@@ -43,7 +44,7 @@ const SortableCard = memo(function SortableCard({ card, columnId, labels, query,
                 <DragGrip
                     id={gripId(card.id)}
                     handle={{ setRef: setActivatorNodeRef, attributes, listeners }}
-                    label={`Mover la tarjeta ${card.title}`}
+                    label={t('board.tile.move', { card: card.title })}
                     className="mt-0.5"
                 />
             ) : null,

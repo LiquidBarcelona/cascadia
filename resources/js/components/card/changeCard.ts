@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 
 import type { Card, Label } from '../../types';
+import { t } from '../i18n';
 import { toast } from '../ui/Toast';
 
 interface CardProps {
@@ -30,7 +31,7 @@ interface Change {
  */
 export function changeCard(card: Card, { method, url, data = {}, apply, labels, failure, undo }: Change) {
     const withdraw = undo
-        ? toast(undo.message, 'success', { label: 'Deshacer', run: () => changeCard(card, undo.change) })
+        ? toast(undo.message, 'success', { label: t('common.undo'), run: () => changeCard(card, undo.change) })
         : () => {};
     const fail = (reason?: string) => {
         withdraw();
@@ -52,7 +53,7 @@ export function changeCard(card: Card, { method, url, data = {}, apply, labels, 
             return false;
         },
         onNetworkError: () => {
-            fail('no hay conexión');
+            fail(t('card.changes.offline'));
 
             return false;
         },

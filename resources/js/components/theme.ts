@@ -1,13 +1,15 @@
 import { type LucideIcon, Monitor, Moon, Sun } from 'lucide-react';
 import { useCallback, useSyncExternalStore } from 'react';
 
+import type { TranslationKey } from './i18n';
+
 /** What the person picked; `system` follows the operating system and changes with it. */
 export type ThemeChoice = 'system' | 'light' | 'dark';
 
-export const themeChoices: { value: ThemeChoice; label: string; icon: LucideIcon }[] = [
-    { value: 'system', label: 'Sistema', icon: Monitor },
-    { value: 'light', label: 'Claro', icon: Sun },
-    { value: 'dark', label: 'Oscuro', icon: Moon },
+export const themeChoices: { value: ThemeChoice; label: TranslationKey; icon: LucideIcon }[] = [
+    { value: 'system', label: 'layout.theme.system', icon: Monitor },
+    { value: 'light', label: 'layout.theme.light', icon: Sun },
+    { value: 'dark', label: 'layout.theme.dark', icon: Moon },
 ];
 
 /*

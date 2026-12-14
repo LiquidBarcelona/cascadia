@@ -2,17 +2,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
 
 import { isoDate, localToday, toDate } from '../DueDate';
+import { intlLocale, t } from '../i18n';
 import IconButton from '../ui/IconButton';
-
-const WEEKDAYS = [
-    ['L', 'lunes'],
-    ['M', 'martes'],
-    ['X', 'miércoles'],
-    ['J', 'jueves'],
-    ['V', 'viernes'],
-    ['S', 'sábado'],
-    ['D', 'domingo'],
-];
 
 /** Days to add for each key, as in the WAI-ARIA date picker grid. */
 const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
@@ -46,6 +37,7 @@ export default function Calendar({ value, onSelect }: Props) {
     const year = day.getFullYear();
     const month = day.getMonth();
     const today = localToday();
+    const weekdays = weekdayNames();
 
     const goTo = (date: Date, byKey: boolean) => {
         moved.current = byKey;
@@ -84,20 +76,25 @@ export default function Calendar({ value, onSelect }: Props) {
     return (
         <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between">
-                <IconButton label="Mes anterior" size="sm" align="start" onClick={() => shiftMonths(-1)}>
+                <IconButton
+                    label={t('card.calendar.previous_month')}
+                    size="sm"
+                    align="start"
+                    onClick={() => shiftMonths(-1)}
+                >
                     <ChevronLeft aria-hidden="true" className="size-4" />
                 </IconButton>
                 <h4 id={titleId} aria-live="polite" className="text-sm font-medium text-text first-letter:uppercase">
-                    {day.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}
+                    {day.toLocaleDateString(intlLocale(), { month: 'long', year: 'numeric' })}
                 </h4>
-                <IconButton label="Mes siguiente" size="sm" align="end" onClick={() => shiftMonths(1)}>
+                <IconButton label={t('card.calendar.next_month')} size="sm" align="end" onClick={() => shiftMonths(1)}>
                     <ChevronRight aria-hidden="true" className="size-4" />
                 </IconButton>
             </div>
             <table ref={grid} role="grid" aria-labelledby={titleId} onKeyDown={onKeyDown} className="w-full">
                 <thead>
                     <tr>
-                        {WEEKDAYS.map(([short, long]) => (
+                        {weekdays.map(([short, long]) => (
                             <th
                                 key={long}
                                 scope="col"
@@ -123,7 +120,7 @@ export default function Calendar({ value, onSelect }: Props) {
                                             type="button"
                                             data-date={iso}
                                             tabIndex={iso === focused ? 0 : -1}
-                                            aria-label={date.toLocaleDateString('es-ES', {
+                                            aria-label={date.toLocaleDateString(intlLocale(), {
                                                 weekday: 'long',
                                                 day: 'numeric',
                                                 month: 'long',
@@ -148,6 +145,19 @@ export default function Calendar({ value, onSelect }: Props) {
             </table>
         </div>
     );
+}
+
+/** Monday to Sunday, each as its initial and its full name. */
+function weekdayNames(): [string, string][] {
+    const narrow = new Intl.DateTimeFormat(intlLocale(), { weekday: 'narrow' });
+    const long = new Intl.DateTimeFormat(intlLocale(), { weekday: 'long' });
+
+    // 1 January 2024 was a Monday.
+    return Array.from({ length: 7 }, (_, offset) => {
+        const date = new Date(2024, 0, 1 + offset);
+
+        return [narrow.format(date), long.format(date)];
+    });
 }
 
 function dayClasses(selected: boolean, inMonth: boolean, today: boolean): string {

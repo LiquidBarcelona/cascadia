@@ -3,6 +3,7 @@ import { UserPlus } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import type { Card, SharedProps, User } from '../../types';
+import { t } from '../i18n';
 import Avatar from '../ui/Avatar';
 import Button from '../ui/Button';
 import type { PopoverTrigger } from '../ui/Popover';
@@ -30,7 +31,7 @@ export default function CardAssigneesEditor({
 
     const shown =
         assignees.length === 0 ? (
-            <span className="text-text-muted">Nadie</span>
+            <span className="text-text-muted">{t('card.nobody')}</span>
         ) : (
             <span className="flex min-w-0 flex-col gap-1">
                 {assignees.map((assignee) => (
@@ -45,7 +46,7 @@ export default function CardAssigneesEditor({
     return (
         <section aria-labelledby="card-assignees-title">
             <h3 id="card-assignees-title" className="text-sm font-medium text-text">
-                Responsables
+                {t('card.assignees.title')}
             </h3>
             {canEdit ? (
                 <>
@@ -53,7 +54,7 @@ export default function CardAssigneesEditor({
                         card={card}
                         assignable={assignable}
                         trigger={(trigger) => (
-                            <PropertyTrigger trigger={trigger} action="Cambiar responsables">
+                            <PropertyTrigger trigger={trigger} action={t('card.assignees.change')}>
                                 {shown}
                             </PropertyTrigger>
                         )}
@@ -61,7 +62,7 @@ export default function CardAssigneesEditor({
                     {canAssignMe && (
                         <Button variant="ghost" size="sm" className="mt-1" onClick={() => toggleAssignee(card, me)}>
                             <UserPlus aria-hidden="true" className="size-4" />
-                            Asignarme
+                            {t('card.assignees.assign_me')}
                         </Button>
                     )}
                 </>
@@ -83,7 +84,7 @@ export function toggleAssignee(card: Card, user: User) {
         url: `/cards/${card.id}/assignees`,
         data: { user_id: user.id },
         apply: (shown: Card) => ({ ...shown, assignees: [...(shown.assignees ?? []), user] }),
-        failure: `No se ha asignado a ${user.name}`,
+        failure: t('card.assignees.assign_failed', { name: user.name }),
     };
 
     changeCard(
@@ -96,8 +97,8 @@ export function toggleAssignee(card: Card, user: User) {
                       ...shown,
                       assignees: (shown.assignees ?? []).filter((assignee) => assignee.id !== user.id),
                   }),
-                  failure: `No se ha quitado a ${user.name}`,
-                  undo: { message: `Has quitado a ${user.name} de la tarjeta.`, change: assign },
+                  failure: t('card.assignees.unassign_failed', { name: user.name }),
+                  undo: { message: t('card.assignees.unassigned', { name: user.name }), change: assign },
               }
             : assign,
     );
@@ -122,9 +123,9 @@ export function AssigneesPicker({
 
     return (
         <SearchPicker
-            label="Responsables de la tarjeta"
-            placeholder="Buscar miembros"
-            empty="Ningún miembro coincide."
+            label={t('card.assignees.picker')}
+            placeholder={t('card.assignees.search')}
+            empty={t('card.assignees.no_match')}
             trigger={trigger}
             options={(query) =>
                 people

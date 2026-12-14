@@ -2,6 +2,7 @@ use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
+use crate::lang::t;
 use crate::models::{Board, Card, Column, User};
 
 pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {
@@ -16,7 +17,7 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
         .get()
         .await?;
 
-    head::merge(Head::new().title("Mis tareas"));
+    head::merge(Head::new().title(t("titles.my_tasks")));
 
     Ok(inertia::render("MyTasks", props! { cards }))
 }

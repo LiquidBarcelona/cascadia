@@ -3,6 +3,7 @@ use laravel::prelude::*;
 use laravel::time::Timestamp;
 
 use crate::http::handlers::workspaces::{self, boards};
+use crate::lang::t_with;
 use crate::models::{Board, BoardPolicy, User, Workspace};
 
 pub async fn store(Authenticated(user): Authenticated<User>, mut board: Board) -> laravel::Result<Redirect> {
@@ -17,7 +18,8 @@ pub async fn store(Authenticated(user): Authenticated<User>, mut board: Board) -
 
     let workspace = Workspace::find_or_fail(board.workspace_id).await?;
 
-    Ok(redirect!(workspaces::show, &workspace).with("status", format!("Has archivado el tablero {}.", board.name)))
+    Ok(redirect!(workspaces::show, &workspace)
+        .with("status", t_with("status.board_archived", &[("board", &board.name)])))
 }
 
 pub async fn destroy(Authenticated(user): Authenticated<User>, mut board: Board) -> laravel::Result<Redirect> {
@@ -28,5 +30,5 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, mut board: Board)
     })
     .await?;
 
-    Ok(redirect!(boards::show, &board).with("status", format!("Has restaurado el tablero {}.", board.name)))
+    Ok(redirect!(boards::show, &board).with("status", t_with("status.board_restored", &[("board", &board.name)])))
 }

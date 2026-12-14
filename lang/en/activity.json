@@ -1,0 +1,39 @@
+{
+    "deleted_card": ":card (deleted)",
+    "types": {
+        "card_created": "created the card in “:column”",
+        "card_moved": "moved the card from “:from” to “:to”",
+        "assignee_added": "assigned the card to :assignee",
+        "assignee_removed": "removed :assignee from the card",
+        "title_edited": "changed the title from “:from” to “:to”",
+        "description_edited": "edited the description",
+        "due_date_set": "set the due date to :date",
+        "due_date_removed": "removed the due date",
+        "label_added": "added the label “:label”",
+        "label_removed": "removed the label “:label”",
+        "card_archived": "archived the card",
+        "card_restored": "restored the card",
+        "comment_added": "commented on the card",
+        "checklist_item_added": "added “:item” to the checklist",
+        "checklist_item_renamed": "renamed “:from” to “:to” in the checklist",
+        "checklist_item_completed": "checked “:item” in the checklist",
+        "checklist_item_reopened": "unchecked “:item” in the checklist",
+        "checklist_item_removed": "removed “:item” from the checklist",
+        "attachment_added": "attached “:attachment”",
+        "attachment_removed": "deleted the attachment “:attachment”",
+        "cover_set_attachment": "set “:attachment” as the cover",
+        "cover_set_colour": "set a :colour cover",
+        "cover_removed": "removed the cover",
+        "column_added": "added the column “:column”",
+        "column_renamed": "renamed the column “:from” to “:to”",
+        "column_archived": "archived the column “:column”",
+        "column_restored": "restored the column “:column”"
+    },
+    "page": {
+        "title": "Board activity",
+        "empty": "There's no activity on this board yet.",
+        "pages": "Pages",
+        "previous": "Previous",
+        "next": "Next"
+    }
+}

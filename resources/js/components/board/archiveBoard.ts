@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 
 import type { Board } from '../../types';
+import { t } from '../i18n';
 import { onFailure, toast } from '../ui/Toast';
 
 /**
@@ -9,11 +10,18 @@ import { onFailure, toast } from '../ui/Toast';
  * follows is not shown twice.
  */
 export function archiveBoard(board: Board) {
-    const withdraw = toast(`Has archivado el tablero ${board.name}.`, 'success', {
-        label: 'Deshacer',
+    const withdraw = toast(t('status.board_archived', { board: board.name }), 'success', {
+        label: t('common.undo'),
         run: () =>
-            router.delete(`/boards/${board.id}/archive`, onFailure(`No se ha restaurado el tablero ${board.name}.`)),
+            router.delete(
+                `/boards/${board.id}/archive`,
+                onFailure(`${t('board.archive.board_not_restored', { board: board.name })}.`),
+            ),
     });
 
-    router.post(`/boards/${board.id}/archive`, {}, onFailure(`No se ha archivado el tablero ${board.name}.`, withdraw));
+    router.post(
+        `/boards/${board.id}/archive`,
+        {},
+        onFailure(t('board.archive.board_not_archived', { board: board.name }), withdraw),
+    );
 }

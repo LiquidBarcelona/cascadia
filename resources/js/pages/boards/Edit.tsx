@@ -2,6 +2,7 @@ import { Form, Link, router, usePage } from '@inertiajs/react';
 import { ArrowLeft, Plus, Trash2, UserMinus } from 'lucide-react';
 import { useState } from 'react';
 
+import { type TranslationKey, t } from '../../components/i18n';
 import LabelBadge, { labelColours } from '../../components/LabelBadge';
 import BackgroundPicker from '../../components/board/BackgroundPicker';
 import { backgroundOf } from '../../components/board/backgrounds';
@@ -15,10 +16,10 @@ import { compactInputClasses, errorClasses, inputClasses, labelClasses } from '.
 import AppLayout from '../../layouts/AppLayout';
 import type { Board, BoardBackground, BoardMember, BoardRole, Label, SharedProps, User, Workspace } from '../../types';
 
-const roleOptions: { value: BoardRole; label: string }[] = [
-    { value: 'admin', label: 'Administrador' },
-    { value: 'member', label: 'Miembro' },
-    { value: 'observer', label: 'Observador' },
+const roleOptions: { value: BoardRole; label: TranslationKey }[] = [
+    { value: 'admin', label: 'board.settings.roles.admin' },
+    { value: 'member', label: 'board.settings.roles.member' },
+    { value: 'observer', label: 'board.settings.roles.observer' },
 ];
 
 interface Props {
@@ -42,9 +43,9 @@ export default function Edit({ board, workspace, members, candidates, labels }: 
                 <ArrowLeft aria-hidden="true" className="size-3.5" />
                 {board.name}
             </Link>
-            <h1 className="mt-1 text-xl font-semibold tracking-tight">Configuración del tablero</h1>
+            <h1 className="mt-1 text-xl font-semibold tracking-tight">{t('board.settings.title')}</h1>
 
-            <h2 className="mt-7 text-sm font-semibold text-text-muted">Visibilidad</h2>
+            <h2 className="mt-7 text-sm font-semibold text-text-muted">{t('board.settings.visibility')}</h2>
             <Form
                 action={`/boards/${board.id}`}
                 method="put"
@@ -53,31 +54,31 @@ export default function Edit({ board, workspace, members, candidates, labels }: 
             >
                 {({ processing, submit }) => (
                     <fieldset disabled={processing} className="flex flex-col gap-2">
-                        <legend className="sr-only">Quién puede ver el tablero</legend>
+                        <legend className="sr-only">{t('board.settings.visibility_legend')}</legend>
                         <RadioCard
                             name="visibility"
                             value="private"
                             defaultChecked={board.visibility === 'private'}
                             onChange={() => submit()}
-                            title="Privado"
-                            description="Solo las personas añadidas al tablero."
+                            title={t('board.settings.private')}
+                            description={t('board.settings.private_description')}
                         />
                         <RadioCard
                             name="visibility"
                             value="workspace"
                             defaultChecked={board.visibility === 'workspace'}
                             onChange={() => submit()}
-                            title="Del espacio"
-                            description={`Todo ${workspace.name}. Quien no esté en el tablero puede verlo y comentar como observador.`}
+                            title={t('board.settings.workspace')}
+                            description={t('board.settings.workspace_description', { workspace: workspace.name })}
                         />
                     </fieldset>
                 )}
             </Form>
 
-            <h2 className="mt-8 text-sm font-semibold text-text-muted">Fondo</h2>
+            <h2 className="mt-8 text-sm font-semibold text-text-muted">{t('board.settings.background')}</h2>
             <BackgroundSettings board={board} />
 
-            <h2 className="mt-8 text-sm font-semibold text-text-muted">Miembros</h2>
+            <h2 className="mt-8 text-sm font-semibold text-text-muted">{t('board.settings.members')}</h2>
             <ul className="mt-3 max-w-xl divide-y divide-border rounded-lg border border-border bg-surface-raised">
                 {members.map((member) => (
                     <li key={member.id} className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5">
@@ -87,7 +88,7 @@ export default function Edit({ board, workspace, members, candidates, labels }: 
                                 <p className="text-sm font-medium">
                                     {member.name}
                                     {member.id === auth.user?.id && (
-                                        <span className="font-normal text-text-subtle"> (tú)</span>
+                                        <span className="font-normal text-text-subtle"> {t('board.settings.you')}</span>
                                     )}
                                 </p>
                                 <p className="truncate text-xs text-text-subtle">{member.email}</p>
@@ -98,22 +99,22 @@ export default function Edit({ board, workspace, members, candidates, labels }: 
                             <ActionButton
                                 href={`/boards/${board.id}/members/${member.id}`}
                                 method="delete"
-                                failure={`No se ha quitado a ${member.name} del tablero`}
+                                failure={t('board.settings.remove_failed', { name: member.name })}
                                 variant="danger"
                                 size="sm"
-                                aria-label={`Quitar a ${member.name} del tablero`}
+                                aria-label={t('board.settings.remove_label', { name: member.name })}
                             >
                                 <UserMinus aria-hidden="true" className="size-3.5" />
-                                Quitar
+                                {t('common.remove')}
                             </ActionButton>
                         </div>
                     </li>
                 ))}
             </ul>
 
-            <h2 className="mt-8 text-sm font-semibold text-text-muted">Añadir a una persona</h2>
+            <h2 className="mt-8 text-sm font-semibold text-text-muted">{t('board.settings.add_person')}</h2>
             {candidates.length === 0 ? (
-                <p className="mt-3 text-sm text-text-muted">Todas las personas del espacio ya están en el tablero.</p>
+                <p className="mt-3 text-sm text-text-muted">{t('board.settings.everyone_added')}</p>
             ) : (
                 <Form
                     action={`/boards/${board.id}/members`}
@@ -126,7 +127,7 @@ export default function Edit({ board, workspace, members, candidates, labels }: 
                         <>
                             <div className="flex flex-1 flex-col gap-1.5">
                                 <label htmlFor="user_id" className={labelClasses}>
-                                    Persona
+                                    {t('board.settings.person')}
                                 </label>
                                 <select
                                     id="user_id"
@@ -144,7 +145,7 @@ export default function Edit({ board, workspace, members, candidates, labels }: 
                             </div>
                             <div className="flex flex-col gap-1.5">
                                 <label htmlFor="role" className={labelClasses}>
-                                    Rol
+                                    {t('board.settings.role')}
                                 </label>
                                 <select
                                     id="role"
@@ -158,17 +159,15 @@ export default function Edit({ board, workspace, members, candidates, labels }: 
                             </div>
                             <Button type="submit" variant="primary" loading={processing} className="sm:mt-7">
                                 <Plus aria-hidden="true" className="size-4" />
-                                Añadir
+                                {t('common.add')}
                             </Button>
                         </>
                     )}
                 </Form>
             )}
 
-            <h2 className="mt-8 text-sm font-semibold text-text-muted">Etiquetas</h2>
-            <p className="mt-1 text-sm text-text-muted">
-                Los miembros pueden ponerlas en las tarjetas de este tablero.
-            </p>
+            <h2 className="mt-8 text-sm font-semibold text-text-muted">{t('board.settings.labels')}</h2>
+            <p className="mt-1 text-sm text-text-muted">{t('board.settings.labels_hint')}</p>
             {labels.length > 0 && (
                 <ul className="mt-3 max-w-xl divide-y divide-border rounded-lg border border-border bg-surface-raised">
                     {labels.map((label) => (
@@ -189,10 +188,10 @@ export default function Edit({ board, workspace, members, candidates, labels }: 
                 {({ errors, processing }) => (
                     <>
                         <input type="hidden" name="_form" value="new-label" />
-                        <h3 className="mb-2.5 text-sm font-medium">Nueva etiqueta</h3>
+                        <h3 className="mb-2.5 text-sm font-medium">{t('board.settings.new_label')}</h3>
                         <LabelFields formName="new-label" errors={errors} />
                         <Button type="submit" variant="primary" loading={processing} className="mt-3">
-                            Crear etiqueta
+                            {t('board.settings.create_label')}
                         </Button>
                     </>
                 )}
@@ -212,7 +211,7 @@ function RoleForm({ board, member }: { board: Board; member: BoardMember }) {
             {({ errors, processing, submit }) => (
                 <>
                     <label className="flex items-center gap-2 text-sm">
-                        <span className="sr-only">Rol de {member.name}</span>
+                        <span className="sr-only">{t('board.settings.role_of', { name: member.name })}</span>
                         <select
                             name="role"
                             defaultValue={member.join.role}
@@ -233,7 +232,7 @@ function RoleForm({ board, member }: { board: Board; member: BoardMember }) {
 function RoleOptions() {
     return roleOptions.map((option) => (
         <option key={option.value} value={option.value}>
-            {option.label}
+            {t(option.label)}
         </option>
     ));
 }
@@ -258,23 +257,23 @@ function LabelForm({ label }: { label: Label }) {
                     <LabelFields formName={formName} label={label} errors={errors} />
                     <div className="flex items-center gap-2">
                         <Button type="submit" size="sm" loading={processing}>
-                            Guardar
+                            {t('common.save')}
                         </Button>
                         <ConfirmDialog
-                            title="¿Eliminar la etiqueta?"
-                            message={`«${label.name}» se quitará de todas las tarjetas. No se puede deshacer.`}
-                            confirmLabel="Eliminar"
+                            title={t('board.settings.delete_label_title')}
+                            message={t('board.settings.delete_label_message', { label: label.name })}
+                            confirmLabel={t('common.delete')}
                             href={`/labels/${label.id}`}
-                            failure={`No se ha eliminado la etiqueta «${label.name}»`}
+                            failure={t('board.settings.delete_label_failed', { label: label.name })}
                             trigger={(open) => (
                                 <Button
                                     variant="danger"
                                     size="sm"
                                     onClick={open}
-                                    aria-label={`Eliminar la etiqueta ${label.name}`}
+                                    aria-label={t('board.settings.delete_label', { label: label.name })}
                                 >
                                     <Trash2 aria-hidden="true" className="size-3.5" />
-                                    Eliminar
+                                    {t('common.delete')}
                                 </Button>
                             )}
                         />
@@ -296,7 +295,7 @@ function LabelFields({ formName, label, errors }: LabelFieldsProps) {
         <div className="flex flex-col gap-2.5">
             <div className="flex flex-col gap-1.5">
                 <label htmlFor={`${formName}-name`} className={labelClasses}>
-                    Nombre
+                    {t('board.settings.name')}
                 </label>
                 <input
                     id={`${formName}-name`}
@@ -309,7 +308,7 @@ function LabelFields({ formName, label, errors }: LabelFieldsProps) {
                 {errors.name && <p className={errorClasses}>{errors.name}</p>}
             </div>
             <fieldset>
-                <legend className={labelClasses}>Color</legend>
+                <legend className={labelClasses}>{t('board.settings.colour')}</legend>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {labelColours.map((colour) => (
                         <label
@@ -354,7 +353,7 @@ function BackgroundSettings({ board }: { board: Board }) {
                 preserveScroll: true,
                 onError: () => {
                     setSelected(board.background);
-                    toast('No se ha podido cambiar el fondo.', 'danger');
+                    toast(t('board.background.failed'), 'danger');
                 },
             },
         );

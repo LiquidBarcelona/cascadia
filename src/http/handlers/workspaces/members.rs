@@ -5,12 +5,13 @@ use laravel::prelude::*;
 use laravel::validation::invalid;
 
 use crate::http::handlers::home;
+use crate::lang::{t, t_with};
 use crate::models::{Invitation, Membership, User, Workspace, WorkspacePolicy, WorkspaceRole};
 
 #[laravel::input(fills = Membership)]
 #[validate(authenticated)]
 pub struct EditMembership {
-    #[validate(required.message("Elige un rol."))]
+    #[validate(required.message("validation.role_required"))]
     role: WorkspaceRole,
 }
 
@@ -35,7 +36,7 @@ pub async fn index(Authenticated(user): Authenticated<User>, workspace: Workspac
         Vec::new()
     };
 
-    head::merge(Head::new().title(format!("Miembros de {}", workspace.name)));
+    head::merge(Head::new().title(t_with("titles.workspace_members", &[("workspace", &workspace.name)])));
 
     Ok(inertia::render(
         "workspaces/members/Index",
@@ -54,7 +55,7 @@ pub async fn update(
     let membership = workspace.members().joined().find(member.id).await?.or_abort(404)?;
     let is_demoting_an_admin = membership.join.role == WorkspaceRole::Admin && input.role != WorkspaceRole::Admin;
     if is_demoting_an_admin && workspace.admin_count().await? <= 1 {
-        invalid!(role => "El espacio necesita al menos un administrador.");
+        invalid!(role => t("errors.workspace_needs_admin"));
     }
 
     workspace
@@ -62,7 +63,7 @@ pub async fn update(
         .update_join_row(&member, joined!(Membership { ..input }))
         .await?;
 
-    Ok(redirect!(index, &workspace).with("status", format!("Has cambiado el rol de {}.", member.name)))
+    Ok(redirect!(index, &workspace).with("status", t_with("status.role_changed", &[("name", &member.name)])))
 }
 
 pub async fn destroy(
@@ -77,7 +78,7 @@ pub async fn destroy(
 
     let membership = workspace.members().joined().find(member.id).await?.or_abort(404)?;
     if membership.join.role == WorkspaceRole::Admin && workspace.admin_count().await? <= 1 {
-        invalid!(member => "El espacio necesita al menos un administrador.");
+        invalid!(member => t("errors.workspace_needs_admin"));
     }
     // Someone leaving can still name another board admin; someone removed cannot, so their boards pass to the admin removing them.
     if is_leaving {
@@ -88,17 +89,21 @@ pub async fn destroy(
                 .map(|board| board.name.as_str())
                 .collect::<Vec<_>>()
                 .join(", ");
-            invalid!(member => format!(
-                "Eres el único administrador de estos tableros: {names}. Antes nombra a otro administrador en ellos."
-            ));
+            invalid!(member => t_with("errors.sole_board_admin", &[("boards", &names)]));
         }
     }
 
     workspace.remove_member(&member, &user).await?;
 
     Ok(if is_leaving {
-        redirect!(home::show).with("status", format!("Has salido de {}.", workspace.name))
+        redirect!(home::show).with(
+            "status",
+            t_with("status.left_workspace", &[("workspace", &workspace.name)]),
+        )
     } else {
-        redirect!(index, &workspace).with("status", format!("Has quitado a {} del espacio.", member.name))
+        redirect!(index, &workspace).with(
+            "status",
+            t_with("status.removed_from_workspace", &[("name", &member.name)]),
+        )
     })
 }

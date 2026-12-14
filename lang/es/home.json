@@ -1,0 +1,19 @@
+{
+    "title": "Inicio",
+    "favourites": "Favoritos",
+    "recent": "Vistos recientemente",
+    "workspaces": "Espacios de trabajo",
+    "new_workspace": "Nuevo espacio",
+    "no_workspaces": "Todavía no perteneces a ningún espacio. Crea uno para empezar a organizar a tu equipo.",
+    "my_tasks": {
+        "title": "Mis tareas",
+        "empty": "No tienes tarjetas asignadas.",
+        "groups": {
+            "overdue": "Vencidas",
+            "today": "Hoy",
+            "week": "Esta semana",
+            "later": "Más adelante",
+            "none": "Sin fecha"
+        }
+    }
+}

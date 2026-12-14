@@ -1,0 +1,22 @@
+{
+    "joined_workspace": "You've joined :workspace.",
+    "role_changed": "You changed :name's role.",
+    "left_workspace": "You've left :workspace.",
+    "removed_from_workspace": "You removed :name from the workspace.",
+    "board_deleted": "You deleted the board :board.",
+    "visibility_changed": "You changed the board's visibility.",
+    "invitation_sent": "Invitation sent to :email.",
+    "invitation_revoked": "Invitation revoked.",
+    "board_archived": "You archived the board :board.",
+    "board_restored": "You restored the board :board.",
+    "card_deleted": "You deleted the card :card.",
+    "board_member_added": "You added :name to the board.",
+    "board_member_removed": "You removed :name from the board.",
+    "label_created": "You created the label “:label”.",
+    "label_saved": "You saved the label “:label”.",
+    "label_deleted": "You deleted the label “:label”.",
+    "card_archived": "You archived the card :card.",
+    "card_restored": "You restored the card :card.",
+    "column_archived": "You archived the column :column.",
+    "column_restored": "You restored the column :column."
+}

@@ -1,13 +1,14 @@
 import { ArchiveRestore } from 'lucide-react';
 
 import type { Column } from '../../types';
+import { t } from '../i18n';
 import ActionButton from '../ui/ActionButton';
 
 export default function ArchivedColumns({ columns }: { columns: Column[] }) {
     return (
         <section aria-labelledby="archived-columns">
             <h3 id="archived-columns" className="mb-2 text-sm font-semibold text-text">
-                Columnas archivadas ({columns.length})
+                {t('board.archived.columns', { count: columns.length })}
             </h3>
             <ul className="divide-y divide-border rounded-lg border border-border bg-surface-raised">
                 {columns.map((column) => (
@@ -16,12 +17,12 @@ export default function ArchivedColumns({ columns }: { columns: Column[] }) {
                         <ActionButton
                             href={`/columns/${column.id}/archive`}
                             method="delete"
-                            failure={`No se ha restaurado la columna ${column.name}`}
+                            failure={t('board.archive.column_not_restored', { column: column.name })}
                             size="sm"
-                            aria-label={`Restaurar: ${column.name}`}
+                            aria-label={t('board.archived.restore_label', { name: column.name })}
                         >
                             <ArchiveRestore aria-hidden="true" className="size-3.5" />
-                            Restaurar
+                            {t('common.restore')}
                         </ActionButton>
                     </li>
                 ))}

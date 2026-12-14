@@ -3,6 +3,7 @@ import { echoIsConfigured, usePresenceChannel } from '@laravel/echo-react';
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react';
 
 import type { Board, SharedProps } from '../../types';
+import { t } from '../i18n';
 import { AvatarStack, type Person } from '../ui/Avatar';
 import Tooltip from '../ui/Tooltip';
 
@@ -142,8 +143,8 @@ export function BoardViewers() {
     const names = viewers.map((viewer) => viewer.name).join(', ');
 
     return (
-        <Tooltip label={`Viendo ahora: ${names}`} align="end">
-            <span role="img" aria-label={`Viendo el tablero ahora: ${names}`} className="flex px-0.5">
+        <Tooltip label={t('board.presence.viewing', { names })} align="end">
+            <span role="img" aria-label={t('board.presence.viewing_label', { names })} className="flex px-0.5">
                 <AvatarStack users={viewers} max={4} ring="accent" description={() => ''} />
             </span>
         </Tooltip>

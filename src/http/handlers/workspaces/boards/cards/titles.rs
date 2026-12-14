@@ -9,8 +9,8 @@ use crate::models::{Activity, ActivityType, BoardPolicy, Card, User};
 #[validate(authenticated)]
 pub struct CardTitle {
     #[validate(
-        required.message("Introduce un título para la tarjeta."),
-        max_length(255).message("El título no puede tener más de :max caracteres."),
+        required.message("validation.card_title_required"),
+        max_length(255).message("validation.card_title_too_long"),
     )]
     title: String,
 }

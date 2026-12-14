@@ -1,0 +1,81 @@
+{
+    "roles": {
+        "admin": "Administrador",
+        "member": "Miembro"
+    },
+    "visibility": {
+        "workspace": "Del espacio",
+        "private": "Privado",
+        "private_hint": "(privado)"
+    },
+    "name": "Nombre",
+    "board_tile": {
+        "favourite": "Favorito: :board",
+        "new_board": "Nuevo tablero"
+    },
+    "show": {
+        "members": {
+            "one": "1 miembro",
+            "other": ":count miembros"
+        },
+        "members_label": "Miembros: :members",
+        "boards": "Tableros",
+        "no_boards": "Este espacio todavía no tiene tableros. Crea uno para cada proyecto.",
+        "archived": "Tableros archivados (:count)",
+        "restore_label": "Restaurar: :board",
+        "restore_failed": "No se ha restaurado el tablero :board",
+        "delete_title": "¿Eliminar el tablero para siempre?",
+        "delete_message": "«:board» se eliminará con todas sus columnas y tarjetas. No se puede deshacer.",
+        "delete_label": "Eliminar definitivamente: :board",
+        "delete_failed": "No se ha eliminado el tablero «:board»"
+    },
+    "create": {
+        "title": "Nuevo espacio de trabajo",
+        "intro": "Un lugar compartido para tu equipo y sus tableros.",
+        "description": "Descripción",
+        "optional": "(opcional)",
+        "submit": "Crear espacio"
+    },
+    "create_board": {
+        "title": "Nuevo tablero",
+        "intro": "Un tablero por proyecto. Empieza vacío o copia las columnas y etiquetas de otro tablero.",
+        "visibility": "Visibilidad",
+        "workspace_hint": "Lo ven todos los miembros de :workspace.",
+        "private_hint": "Solo lo ven los miembros del tablero.",
+        "start_from": "Empezar desde",
+        "empty_board": "Tablero vacío",
+        "copy_of": "Copia de :board",
+        "copy_help": "Se copian las columnas activas y las etiquetas, sin tarjetas.",
+        "submit": "Crear tablero"
+    },
+    "members": {
+        "title": "Miembros",
+        "you": "(tú)",
+        "leave": "Salir del espacio",
+        "leave_title": "¿Salir de «:workspace»?",
+        "leave_message": "Perderás el acceso a todos sus tableros. Para volver, alguien tendrá que invitarte de nuevo.",
+        "leave_failed": "No has salido del espacio",
+        "remove_title": "¿Quitar a :name del espacio?",
+        "remove_message": "Perderá el acceso a todos sus tableros; sus comentarios y su historial se conservan.",
+        "remove_failed": "No se ha quitado a :name",
+        "role": "Rol",
+        "role_of": "Rol de :name",
+        "invite": "Invitar a una persona",
+        "email": "Correo electrónico",
+        "send_invitation": "Enviar invitación",
+        "pending": "Invitaciones pendientes",
+        "no_pending": "No hay invitaciones pendientes.",
+        "revoke": "Revocar",
+        "revoke_failed": "No se ha revocado la invitación a :email"
+    },
+    "invitation": {
+        "title": "Invitación a :workspace",
+        "invited": {
+            "admin": "Te han invitado a unirte a :workspace como administrador. La invitación se envió a :email.",
+            "member": "Te han invitado a unirte a :workspace como miembro. La invitación se envió a :email."
+        },
+        "next": "Crea una cuenta o inicia sesión y entrarás en el espacio automáticamente.",
+        "register": "Crear cuenta",
+        "login": "Ya tengo cuenta, iniciar sesión"
+    }
+}

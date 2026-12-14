@@ -1,0 +1,81 @@
+{
+    "roles": {
+        "admin": "Admin",
+        "member": "Member"
+    },
+    "visibility": {
+        "workspace": "Workspace",
+        "private": "Private",
+        "private_hint": "(private)"
+    },
+    "name": "Name",
+    "board_tile": {
+        "favourite": "Favourite: :board",
+        "new_board": "New board"
+    },
+    "show": {
+        "members": {
+            "one": "1 member",
+            "other": ":count members"
+        },
+        "members_label": "Members: :members",
+        "boards": "Boards",
+        "no_boards": "This workspace has no boards yet. Create one for each project.",
+        "archived": "Archived boards (:count)",
+        "restore_label": "Restore: :board",
+        "restore_failed": "The board :board wasn't restored",
+        "delete_title": "Delete the board for good?",
+        "delete_message": "“:board” will be deleted with all its columns and cards. This can't be undone.",
+        "delete_label": "Delete for good: :board",
+        "delete_failed": "The board “:board” wasn't deleted"
+    },
+    "create": {
+        "title": "New workspace",
+        "intro": "A shared place for your team and its boards.",
+        "description": "Description",
+        "optional": "(optional)",
+        "submit": "Create workspace"
+    },
+    "create_board": {
+        "title": "New board",
+        "intro": "One board per project. Start empty or copy the columns and labels of another board.",
+        "visibility": "Visibility",
+        "workspace_hint": "Every member of :workspace can see it.",
+        "private_hint": "Only the board's members can see it.",
+        "start_from": "Start from",
+        "empty_board": "Empty board",
+        "copy_of": "Copy of :board",
+        "copy_help": "Active columns and labels are copied, without cards.",
+        "submit": "Create board"
+    },
+    "members": {
+        "title": "Members",
+        "you": "(you)",
+        "leave": "Leave workspace",
+        "leave_title": "Leave “:workspace”?",
+        "leave_message": "You'll lose access to all its boards. To come back, someone will have to invite you again.",
+        "leave_failed": "You haven't left the workspace",
+        "remove_title": "Remove :name from the workspace?",
+        "remove_message": "They'll lose access to all its boards; their comments and history are kept.",
+        "remove_failed": ":name wasn't removed",
+        "role": "Role",
+        "role_of": ":name's role",
+        "invite": "Invite someone",
+        "email": "Email",
+        "send_invitation": "Send invitation",
+        "pending": "Pending invitations",
+        "no_pending": "No pending invitations.",
+        "revoke": "Revoke",
+        "revoke_failed": "The invitation to :email wasn't revoked"
+    },
+    "invitation": {
+        "title": "Invitation to :workspace",
+        "invited": {
+            "admin": "You've been invited to join :workspace as an admin. The invitation was sent to :email.",
+            "member": "You've been invited to join :workspace as a member. The invitation was sent to :email."
+        },
+        "next": "Create an account or log in and you'll join the workspace automatically.",
+        "register": "Create account",
+        "login": "I already have an account, log in"
+    }
+}

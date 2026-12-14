@@ -1,7 +1,8 @@
 use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, inertia, model};
 
-use crate::http::middleware::{HandleInertiaRequests, example_middleware, keep_board_filters};
+use crate::http::middleware::{HandleInertiaRequests, example_middleware, keep_board_filters, set_locale};
+use crate::lang;
 use crate::models::User;
 use crate::routes;
 
@@ -21,9 +22,15 @@ pub fn configure() -> ApplicationBuilder {
                 .channels(routes::channels::routes)
                 .health("/up");
         })
+        .with_views(|views, _| {
+            views.minijinja(|environment| {
+                environment.add_function("t", lang::template_function);
+            });
+        })
         .with_middleware(|middleware, _| {
             middleware.web(|web| {
-                web.append(inertia::middleware(HandleInertiaRequests))
+                web.append(set_locale)
+                    .append(inertia::middleware(HandleInertiaRequests))
                     .append(example_middleware)
                     .append(keep_board_filters);
             });

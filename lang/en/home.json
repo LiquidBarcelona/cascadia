@@ -1,0 +1,19 @@
+{
+    "title": "Home",
+    "favourites": "Favourites",
+    "recent": "Recently viewed",
+    "workspaces": "Workspaces",
+    "new_workspace": "New workspace",
+    "no_workspaces": "You don't belong to any workspace yet. Create one to start organising your team.",
+    "my_tasks": {
+        "title": "My tasks",
+        "empty": "You have no cards assigned.",
+        "groups": {
+            "overdue": "Overdue",
+            "today": "Today",
+            "week": "This week",
+            "later": "Later",
+            "none": "No date"
+        }
+    }
+}

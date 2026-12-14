@@ -1,6 +1,7 @@
 import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
+import { LanguageLinks } from '../components/LanguagePicker';
 import Logo from '../components/Logo';
 import type { SharedProps } from '../types';
 
@@ -23,6 +24,8 @@ export default function AuthLayout({ title, children }: Props) {
                 <h1 className="mb-5 text-lg font-semibold">{title}</h1>
                 {children}
             </main>
+
+            <LanguageLinks />
         </div>
     );
 }

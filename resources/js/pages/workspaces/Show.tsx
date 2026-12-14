@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { ArchiveRestore, ArrowLeft, ChevronRight, Trash2, Users } from 'lucide-react';
 
 import BoardTile, { BoardGrid, NewBoardTile, type TileBoard } from '../../components/BoardTile';
+import { t, tc } from '../../components/i18n';
 import { AvatarStack } from '../../components/ui/Avatar';
 import Button from '../../components/ui/Button';
 import ActionButton from '../../components/ui/ActionButton';
@@ -25,7 +26,7 @@ export default function Show({
     archived_boards: ArchivedBoard[];
     members: User[];
 }) {
-    const membersLabel = members.length === 1 ? '1 miembro' : `${members.length} miembros`;
+    const membersLabel = tc('workspace.show.members', members.length);
 
     return (
         <AppLayout>
@@ -35,13 +36,13 @@ export default function Show({
                     hover:text-text"
             >
                 <ArrowLeft aria-hidden="true" className="size-3.5" />
-                Inicio
+                {t('home.title')}
             </Link>
             <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                 <h1 className="text-xl font-semibold tracking-tight">{workspace.name}</h1>
                 <Link
                     href={`/workspaces/${workspace.id}/members`}
-                    aria-label={`Miembros: ${membersLabel}`}
+                    aria-label={t('workspace.show.members_label', { members: membersLabel })}
                     className="flex min-h-9 items-center gap-2 rounded-md px-1.5 text-sm text-text-muted
                         transition-colors hover:bg-surface-hover hover:text-text max-sm:min-h-11"
                 >
@@ -54,7 +55,7 @@ export default function Show({
                 <p className="mt-2 max-w-2xl text-sm whitespace-pre-line text-text-muted">{workspace.description}</p>
             )}
 
-            <h2 className="mt-7 mb-3 text-sm font-semibold text-text-muted">Tableros</h2>
+            <h2 className="mt-7 mb-3 text-sm font-semibold text-text-muted">{t('workspace.show.boards')}</h2>
             <BoardGrid>
                 {boards.map((board) => (
                     <BoardTile key={board.id} board={board} />
@@ -62,9 +63,7 @@ export default function Show({
                 <NewBoardTile workspaceId={workspace.id} />
             </BoardGrid>
             {boards.length === 0 && (
-                <p className="mt-3 max-w-md text-sm text-text-muted">
-                    Este espacio todavía no tiene tableros. Crea uno para cada proyecto.
-                </p>
+                <p className="mt-3 max-w-md text-sm text-text-muted">{t('workspace.show.no_boards')}</p>
             )}
 
             {archived_boards.length > 0 && <ArchivedBoards boards={archived_boards} />}
@@ -80,7 +79,7 @@ function ArchivedBoards({ boards }: { boards: ArchivedBoard[] }) {
                     font-semibold text-text-muted transition-colors hover:text-text"
             >
                 <ChevronRight aria-hidden="true" className="size-3.5 transition-transform group-open:rotate-90" />
-                Tableros archivados ({boards.length})
+                {t('workspace.show.archived', { count: boards.length })}
             </summary>
             <ul className="mt-2 max-w-xl divide-y divide-border rounded-lg border border-border bg-surface-raised">
                 {boards.map((board) => (
@@ -96,30 +95,30 @@ function ArchivedBoards({ boards }: { boards: ArchivedBoard[] }) {
                                 <ActionButton
                                     href={`/boards/${board.id}/archive`}
                                     method="delete"
-                                    failure={`No se ha restaurado el tablero ${board.name}`}
+                                    failure={t('workspace.show.restore_failed', { board: board.name })}
                                     size="sm"
-                                    aria-label={`Restaurar: ${board.name}`}
+                                    aria-label={t('workspace.show.restore_label', { board: board.name })}
                                 >
                                     <ArchiveRestore aria-hidden="true" className="size-3.5" />
-                                    Restaurar
+                                    {t('common.restore')}
                                 </ActionButton>
                             )}
                             {board.can_delete && (
                                 <ConfirmDialog
-                                    title="¿Eliminar el tablero para siempre?"
-                                    message={`«${board.name}» se eliminará con todas sus columnas y tarjetas. No se puede deshacer.`}
-                                    confirmLabel="Eliminar"
+                                    title={t('workspace.show.delete_title')}
+                                    message={t('workspace.show.delete_message', { board: board.name })}
+                                    confirmLabel={t('common.delete')}
                                     href={`/boards/${board.id}`}
-                                    failure={`No se ha eliminado el tablero «${board.name}»`}
+                                    failure={t('workspace.show.delete_failed', { board: board.name })}
                                     trigger={(open) => (
                                         <Button
                                             variant="danger"
                                             size="sm"
                                             onClick={open}
-                                            aria-label={`Eliminar definitivamente: ${board.name}`}
+                                            aria-label={t('workspace.show.delete_label', { board: board.name })}
                                         >
                                             <Trash2 aria-hidden="true" className="size-3.5" />
-                                            Eliminar
+                                            {t('common.delete')}
                                         </Button>
                                     )}
                                 />

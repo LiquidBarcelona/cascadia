@@ -3,6 +3,7 @@ import type { KeyboardEvent, ReactNode } from 'react';
 
 import type { Card } from '../../types';
 import DueDate, { dueOn, isoDate, localToday, toDate } from '../DueDate';
+import { intlLocale, t, type TranslationKey } from '../i18n';
 import { menuItemClasses } from '../ui/Menu';
 import Popover, { type PopoverAlign, type PopoverTrigger } from '../ui/Popover';
 import Calendar from './Calendar';
@@ -16,18 +17,18 @@ export default function CardDueDateEditor({ card, canEdit }: { card: Card; canEd
         return null;
     }
 
-    const shown = date ? <DueDate card={card} /> : <span className="text-text-muted">Sin fecha</span>;
+    const shown = date ? <DueDate card={card} /> : <span className="text-text-muted">{t('card.due.none')}</span>;
 
     return (
         <section aria-labelledby="card-due-title">
             <h3 id="card-due-title" className="text-sm font-medium text-text">
-                Vencimiento
+                {t('card.due.title')}
             </h3>
             {canEdit ? (
                 <DueDatePicker
                     card={card}
                     trigger={(trigger) => (
-                        <PropertyTrigger trigger={trigger} action="Cambiar la fecha de vencimiento">
+                        <PropertyTrigger trigger={trigger} action={t('card.due.change')}>
                             {shown}
                         </PropertyTrigger>
                     )}
@@ -60,7 +61,7 @@ export function DueDatePicker({
             url: `/cards/${card.id}/due-date`,
             data: { due_on: day },
             apply: (shown) => ({ ...shown, due_at: `${day}T00:00:00Z` }),
-            failure: 'No se ha cambiado la fecha de vencimiento',
+            failure: t('card.due.change_failed'),
         });
     };
 
@@ -70,16 +71,16 @@ export function DueDatePicker({
             method: 'delete',
             url: `/cards/${card.id}/due-date`,
             apply: (shown) => ({ ...shown, due_at: null }),
-            failure: 'No se ha quitado la fecha de vencimiento',
+            failure: t('card.due.remove_failed'),
             undo: date
                 ? {
-                      message: 'Has quitado la fecha de vencimiento.',
+                      message: t('card.due.removed'),
                       change: {
                           method: 'put',
                           url: `/cards/${card.id}/due-date`,
                           data: { due_on: date },
                           apply: (shown) => ({ ...shown, due_at: dueAt }),
-                          failure: 'No se ha vuelto a poner la fecha de vencimiento',
+                          failure: t('card.due.restore_failed'),
                       },
                   }
                 : undefined,
@@ -88,7 +89,7 @@ export function DueDatePicker({
 
     return (
         <Popover
-            label="Fecha de vencimiento"
+            label={t('card.due.picker')}
             width="w-72"
             align={align}
             trigger={trigger}
@@ -97,7 +98,7 @@ export function DueDatePicker({
         >
             {({ close }) => (
                 <div className="flex flex-col">
-                    <ul aria-label="Fechas rápidas" className="border-b border-border py-1">
+                    <ul aria-label={t('card.due.quick')} className="border-b border-border py-1">
                         {quickOptions().map(({ name, day }) => (
                             <li key={name}>
                                 <button
@@ -110,7 +111,7 @@ export function DueDatePicker({
                                     }}
                                     className={menuItemClasses}
                                 >
-                                    <span className="flex-1">{name}</span>
+                                    <span className="flex-1">{t(name)}</span>
                                     <span className="text-xs text-text-subtle">{shortDay(day)}</span>
                                 </button>
                             </li>
@@ -138,7 +139,7 @@ export function DueDatePicker({
                                 className={menuItemClasses}
                             >
                                 <CalendarX aria-hidden="true" className="size-4 text-text-subtle" />
-                                Quitar fecha
+                                {t('card.due.remove')}
                             </button>
                         </div>
                     )}
@@ -148,22 +149,22 @@ export function DueDatePicker({
     );
 }
 
-function quickOptions(): { name: string; day: string }[] {
+function quickOptions(): { name: TranslationKey; day: string }[] {
     const today = toDate(localToday());
     // Monday is 1; on a Monday, the next one is a week away.
     const toMonday = (8 - today.getDay()) % 7 || 7;
     const later = (days: number) => isoDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() + days));
 
     return [
-        { name: 'Hoy', day: later(0) },
-        { name: 'Mañana', day: later(1) },
-        { name: 'Próximo lunes', day: later(toMonday) },
-        { name: 'En una semana', day: later(7) },
+        { name: 'card.due.today', day: later(0) },
+        { name: 'card.due.tomorrow', day: later(1) },
+        { name: 'card.due.next_monday', day: later(toMonday) },
+        { name: 'card.due.in_a_week', day: later(7) },
     ];
 }
 
 function shortDay(day: string): string {
-    return toDate(day).toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+    return toDate(day).toLocaleDateString(intlLocale(), { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
 /** Up and down walk the quick dates, as in a menu; the calendar has its own keys. */

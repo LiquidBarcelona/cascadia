@@ -14,6 +14,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 
 import type { Attachment, Card } from '../../types';
+import { intlLocale, t, tc } from '../i18n';
 import RelativeTime from '../RelativeTime';
 import Badge from '../ui/Badge';
 import Button from '../ui/Button';
@@ -81,15 +82,13 @@ export default function CardAttachments({ card, canEdit, upload }: Props) {
         <section aria-labelledby="card-attachments-title">
             <div className="flex items-center justify-between gap-2">
                 <h3 id="card-attachments-title" className="text-sm font-medium text-text">
-                    Adjuntos
+                    {t('card.attachments.title')}
                 </h3>
                 {canEdit && <FilePicker upload={upload} />}
             </div>
             {upload.progress && <UploadProgress progress={upload.progress} />}
             {attachments.length === 0 ? (
-                <p className="mt-1 text-sm text-text-muted">
-                    Esta tarjeta todavía no tiene archivos adjuntos. Arrastra archivos a la tarjeta o pega una imagen.
-                </p>
+                <p className="mt-1 text-sm text-text-muted">{t('card.attachments.empty')}</p>
             ) : (
                 <ul className="mt-1.5 flex flex-col gap-1">
                     {attachments.map((attachment) => (
@@ -125,7 +124,7 @@ function FilePicker({ upload }: { upload: AttachmentUpload }) {
                     event.target.value = '';
                 }}
             />
-            <Tooltip label="Imágenes, PDF, Office, texto, CSV o ZIP. Máximo 10 MB por archivo." align="end">
+            <Tooltip label={t('card.attachments.accepted')} align="end">
                 <Button
                     variant="ghost"
                     size="sm"
@@ -133,7 +132,7 @@ function FilePicker({ upload }: { upload: AttachmentUpload }) {
                     onClick={() => input.current?.click()}
                 >
                     <Upload aria-hidden="true" className="size-3.5" />
-                    Adjuntar archivos
+                    {t('card.attachments.attach')}
                 </Button>
             </Tooltip>
         </>
@@ -141,13 +140,12 @@ function FilePicker({ upload }: { upload: AttachmentUpload }) {
 }
 
 function UploadProgress({ progress }: { progress: NonNullable<AttachmentUpload['progress']> }) {
-    const label = progress.files === 1 ? 'Subiendo 1 archivo' : `Subiendo ${progress.files} archivos`;
+    const label = tc('card.attachments.uploading', progress.files);
+    const percentage = (progress.percentage / 100).toLocaleString(intlLocale(), { style: 'percent' });
 
     return (
         <div className="mt-1.5 flex items-center gap-2 text-xs text-text-muted" role="status">
-            <span className="shrink-0">
-                {label}… {progress.percentage} %
-            </span>
+            <span className="shrink-0">{t('card.attachments.progress', { label, percentage })}</span>
             <progress value={progress.percentage} max={100} aria-label={label} className={progressClasses('accent')} />
         </div>
     );
@@ -170,7 +168,7 @@ function AttachmentRow({ card, attachment, canEdit, onView }: RowProps) {
                 <button
                     type="button"
                     onClick={onView}
-                    aria-label={`Ver ${attachment.name}`}
+                    aria-label={t('card.attachments.view', { name: attachment.name })}
                     className="h-12 w-16 shrink-0 cursor-zoom-in overflow-hidden rounded-md border border-border
                         bg-surface-sunken"
                 >
@@ -195,27 +193,27 @@ function AttachmentRow({ card, attachment, canEdit, onView }: RowProps) {
             </span>
             {isImage(attachment) &&
                 (card.cover_attachment_id === attachment.id ? (
-                    <Badge tone="accent">Portada</Badge>
+                    <Badge tone="accent">{t('card.attachments.cover')}</Badge>
                 ) : (
                     canEdit && (
                         <Button variant="ghost" size="sm" onClick={() => setImageCover(card, attachment)}>
-                            Usar como portada
+                            {t('card.attachments.use_as_cover')}
                         </Button>
                     )
                 ))}
             {canEdit && (
                 <ConfirmDialog
-                    title="¿Eliminar el adjunto?"
-                    message={`«${attachment.name}» se eliminará para siempre. No se puede deshacer.`}
-                    confirmLabel="Eliminar"
+                    title={t('card.attachments.delete_title')}
+                    message={t('card.attachments.delete_message', { name: attachment.name })}
+                    confirmLabel={t('common.delete')}
                     href={href}
-                    failure={`No se ha eliminado el adjunto «${attachment.name}»`}
+                    failure={t('card.attachments.delete_failed', { name: attachment.name })}
                     trigger={(open) => (
-                        <Tooltip label={`Eliminar el adjunto ${attachment.name}`} align="end">
+                        <Tooltip label={t('card.attachments.delete', { name: attachment.name })} align="end">
                             <button
                                 type="button"
                                 onClick={open}
-                                aria-label={`Eliminar el adjunto ${attachment.name}`}
+                                aria-label={t('card.attachments.delete', { name: attachment.name })}
                                 className={iconButtonClasses({ variant: 'danger', size: 'sm' })}
                             >
                                 <Trash2 aria-hidden="true" className="size-3.5" />
@@ -257,12 +255,17 @@ function Lightbox({ attachment, onClose }: { attachment: Attachment; onClose: ()
             <div className="flex max-h-dvh flex-col items-center gap-2 p-4">
                 <div className="flex w-full items-center gap-2 rounded-lg bg-surface-overlay py-1 pr-1 pl-3 shadow-md">
                     <p className="min-w-0 flex-1 truncate text-sm font-medium">{attachment.name}</p>
-                    <Tooltip label="Descargar" align="end">
-                        <a href={href} download aria-label="Descargar" className={iconButtonClasses({ size: 'sm' })}>
+                    <Tooltip label={t('card.attachments.download')} align="end">
+                        <a
+                            href={href}
+                            download
+                            aria-label={t('card.attachments.download')}
+                            className={iconButtonClasses({ size: 'sm' })}
+                        >
                             <Download aria-hidden="true" className="size-4" />
                         </a>
                     </Tooltip>
-                    <IconButton label="Cerrar" size="sm" align="end" onClick={onClose}>
+                    <IconButton label={t('common.close')} size="sm" align="end" onClick={onClose}>
                         <X aria-hidden="true" className="size-4" />
                     </IconButton>
                 </div>
@@ -293,7 +296,7 @@ export function DropOverlay() {
                 rounded-lg border-2 border-dashed border-accent bg-accent-soft/90 text-accent-text"
         >
             <Paperclip className="size-6" />
-            <p className="text-sm font-medium">Suelta los archivos para adjuntarlos a la tarjeta</p>
+            <p className="text-sm font-medium">{t('card.attachments.drop')}</p>
         </div>
     );
 }
@@ -306,5 +309,5 @@ function formatSize(bytes: number): string {
         return `${Math.round(bytes / 1024)} KB`;
     }
 
-    return `${(bytes / (1024 * 1024)).toLocaleString('es', { maximumFractionDigits: 1 })} MB`;
+    return `${(bytes / (1024 * 1024)).toLocaleString(intlLocale(), { maximumFractionDigits: 1 })} MB`;
 }

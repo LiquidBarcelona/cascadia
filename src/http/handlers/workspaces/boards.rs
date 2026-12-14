@@ -17,6 +17,7 @@ use laravel::prelude::*;
 use laravel::validation::invalid;
 use serde::Serialize;
 
+use crate::lang::{t, t_with};
 use crate::models::{
     Activity, Attachment, Board, BoardBackground, BoardMembership, BoardPolicy, BoardRole, BoardVisibility, Card,
     ChecklistItem, Column, Comment, Label, User, Workspace, WorkspacePolicy,
@@ -26,11 +27,11 @@ use crate::models::{
 #[validate(authenticated)]
 pub struct NewBoard {
     #[validate(
-        required.message("Introduce un nombre para el tablero."),
-        max_length(255).message("El nombre no puede tener más de :max caracteres."),
+        required.message("validation.board_name_required"),
+        max_length(255).message("validation.name_too_long"),
     )]
     name: String,
-    #[validate(required.message("Elige quién puede ver el tablero."))]
+    #[validate(required.message("validation.visibility_required"))]
     visibility: BoardVisibility,
     #[fill(skip)]
     source_board_id: Option<u64>,
@@ -112,7 +113,7 @@ fn values(list: &Option<String>) -> impl Iterator<Item = &str> {
 #[laravel::input(fills = Board)]
 #[validate(authenticated)]
 pub struct EditBoard {
-    #[validate(required.message("Elige quién puede ver el tablero."))]
+    #[validate(required.message("validation.visibility_required"))]
     visibility: BoardVisibility,
 }
 
@@ -126,7 +127,7 @@ pub async fn create(Authenticated(user): Authenticated<User>, workspace: Workspa
         .get()
         .await?;
 
-    head::merge(Head::new().title("Nuevo tablero"));
+    head::merge(Head::new().title(t("titles.new_board")));
 
     Ok(inertia::render(
         "workspaces/boards/Create",
@@ -177,11 +178,11 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, board: Board) -> 
 
     // A stale archived list must not destroy a board that someone has restored meanwhile...
     if board.archived_at.is_none() {
-        invalid!(board => "Archiva el tablero antes de eliminarlo.");
+        invalid!(board => t("errors.archive_board_first"));
     }
 
     let workspace = Workspace::find_or_fail(board.workspace_id).await?;
-    let status = format!("Has eliminado el tablero {}.", board.name);
+    let status = t_with("status.board_deleted", &[("board", &board.name)]);
     let column_ids: Vec<u64> = board.columns().get().await?.iter().map(|column| column.id).collect();
     let card_ids: Vec<u64> = Card::query()
         .filter(Card::column_id.is_in(&column_ids))
@@ -209,7 +210,7 @@ async fn copyable_board(user: &User, workspace: &Workspace, id: u64) -> laravel:
 
     match source {
         Some(source) => Ok(source),
-        None => invalid!(source_board_id => "Elige un tablero de este espacio que puedas ver."),
+        None => invalid!(source_board_id => t("errors.pick_visible_board")),
     }
 }
 
@@ -363,7 +364,7 @@ pub async fn edit(Authenticated(user): Authenticated<User>, board: Board) -> lar
 
     let labels = board.ordered_labels().get().await?;
 
-    head::merge(Head::new().title(format!("Configuración de {}", board.name)));
+    head::merge(Head::new().title(t_with("titles.board_settings", &[("board", &board.name)])));
 
     Ok(inertia::render(
         "boards/Edit",
@@ -380,5 +381,5 @@ pub async fn update(
 
     update!(board { ..input }).await?;
 
-    Ok(redirect!(edit, &board).with("status", "Has cambiado la visibilidad del tablero."))
+    Ok(redirect!(edit, &board).with("status", t("status.visibility_changed")))
 }

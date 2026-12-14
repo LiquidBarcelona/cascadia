@@ -7,7 +7,7 @@ use crate::models::{Board, BoardBackground, BoardPolicy, User};
 #[laravel::input(fills = Board)]
 #[validate(authenticated)]
 pub struct NewBackground {
-    #[validate(required.message("Elige un fondo de la lista."))]
+    #[validate(required.message("validation.background_required"))]
     background: BoardBackground,
 }
 

@@ -2,10 +2,12 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    home, invitation_acceptances, my_tasks, notifications, registrations, search, sessions, workspaces,
+    home, invitation_acceptances, locale, my_tasks, notifications, registrations, search, sessions, workspaces,
 };
 
 pub fn routes(route: &mut Router) {
+    route.put("/locale", locale::update);
+
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/register", registrations::create);
         route.post("/register", registrations::store);

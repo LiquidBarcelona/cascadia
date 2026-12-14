@@ -2,6 +2,7 @@ import { Pencil } from 'lucide-react';
 import { useState } from 'react';
 
 import type { Card } from '../../types';
+import { t } from '../i18n';
 import InlineNameForm from '../InlineNameForm';
 import Tooltip from '../ui/Tooltip';
 
@@ -31,7 +32,7 @@ export default function CardTitle({ card, canEdit }: { card: Card; canEdit: bool
                     field="title"
                     errorBag="card-title"
                     id="card-title-input"
-                    label="Título de la tarjeta"
+                    label={t('card.title.label')}
                     name={card.title}
                     size="heading"
                     inputClassName="w-full"
@@ -43,7 +44,7 @@ export default function CardTitle({ card, canEdit }: { card: Card; canEdit: bool
     }
 
     return (
-        <Tooltip label="Cambiar el título" align="start" className="min-w-0 flex-1">
+        <Tooltip label={t('card.title.rename')} align="start" className="min-w-0 flex-1">
             <h2 id="card-title" className="flex min-w-0">
                 <button
                     type="button"

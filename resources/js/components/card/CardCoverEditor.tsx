@@ -1,6 +1,7 @@
 import { Check, ImageOff } from 'lucide-react';
 
 import type { Attachment, Card } from '../../types';
+import { t } from '../i18n';
 import { barClass, colourName, labelColours } from '../LabelBadge';
 import { menuItemClasses } from '../ui/Menu';
 import Popover from '../ui/Popover';
@@ -19,14 +20,14 @@ export default function CardCoverEditor({ card, canEdit }: { card: Card; canEdit
     return (
         <section aria-labelledby="card-cover-title">
             <h3 id="card-cover-title" className="text-sm font-medium text-text">
-                Portada
+                {t('card.cover.title')}
             </h3>
             {canEdit ? (
                 <Popover
-                    label="Portada"
+                    label={t('card.cover.title')}
                     width="w-72"
                     trigger={(trigger) => (
-                        <PropertyTrigger trigger={trigger} action="Cambiar la portada">
+                        <PropertyTrigger trigger={trigger} action={t('card.cover.change')}>
                             {shown}
                         </PropertyTrigger>
                     )}
@@ -40,7 +41,9 @@ export default function CardCoverEditor({ card, canEdit }: { card: Card; canEdit
                     {({ close }) => (
                         <div className="flex flex-col">
                             <fieldset className="border-b border-border p-3">
-                                <legend className="float-left mb-2 text-xs font-medium text-text-muted">Color</legend>
+                                <legend className="float-left mb-2 text-xs font-medium text-text-muted">
+                                    {t('card.cover.colour')}
+                                </legend>
                                 <div className="clear-left grid grid-cols-4 gap-2">
                                     {labelColours.map((colour) => {
                                         const chosen = card.cover_colour === colour.value;
@@ -72,11 +75,11 @@ export default function CardCoverEditor({ card, canEdit }: { card: Card; canEdit
                                 </div>
                             </fieldset>
                             <fieldset className="border-b border-border p-3">
-                                <legend className="float-left mb-2 text-xs font-medium text-text-muted">Imagen</legend>
+                                <legend className="float-left mb-2 text-xs font-medium text-text-muted">
+                                    {t('card.cover.image')}
+                                </legend>
                                 {images.length === 0 ? (
-                                    <p className="clear-left text-sm text-text-muted">
-                                        Adjunta una imagen a la tarjeta para usarla como portada.
-                                    </p>
+                                    <p className="clear-left text-sm text-text-muted">{t('card.cover.no_images')}</p>
                                 ) : (
                                     <div className="clear-left grid grid-cols-3 gap-2">
                                         {images.map((image) => {
@@ -123,7 +126,7 @@ export default function CardCoverEditor({ card, canEdit }: { card: Card; canEdit
                                     className={menuItemClasses}
                                 >
                                     <ImageOff aria-hidden="true" className="size-4 text-text-subtle" />
-                                    Sin portada
+                                    {t('card.cover.none')}
                                 </button>
                             </div>
                         </div>
@@ -161,5 +164,5 @@ function CurrentCover({ card, images }: { card: Card; images: Attachment[] }) {
         );
     }
 
-    return <span className="text-text-muted">Sin portada</span>;
+    return <span className="text-text-muted">{t('card.cover.none')}</span>;
 }

@@ -4,6 +4,7 @@ import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState 
 
 import type { Board, Card, SharedProps, User, Workspace } from '../../types';
 import ShortcutsDialog from '../board/ShortcutsDialog';
+import { t } from '../i18n';
 import { nextChoice, useTheme } from '../theme';
 import Kbd from '../ui/Kbd';
 import { fold, matches } from '../ui/SearchPicker';
@@ -89,28 +90,40 @@ export default function CommandPalette({ user }: { user: User }) {
     }, [open]);
 
     const actions: Option[] = [
-        { key: 'my-tasks', icon: CheckSquare, text: 'Ir a Mis tareas', run: () => router.visit('/my-tasks') },
+        {
+            key: 'my-tasks',
+            icon: CheckSquare,
+            text: t('palette.actions.my_tasks'),
+            run: () => router.visit('/my-tasks'),
+        },
         {
             key: 'new-board',
             icon: Plus,
-            text: 'Crear tablero',
-            hint: workspace ? `en ${workspace.name}` : 'Elige un espacio',
+            text: t('palette.actions.new_board'),
+            hint: workspace
+                ? t('palette.actions.new_board_in', { workspace: workspace.name })
+                : t('palette.actions.pick_workspace'),
             run: () => router.visit(workspace ? `/workspaces/${workspace.id}/boards/create` : '/'),
         },
-        { key: 'new-workspace', icon: Plus, text: 'Crear espacio', run: () => router.visit('/workspaces/create') },
+        {
+            key: 'new-workspace',
+            icon: Plus,
+            text: t('palette.actions.new_workspace'),
+            run: () => router.visit('/workspaces/create'),
+        },
         {
             key: 'theme',
             icon: followingTheme.icon,
-            text: 'Cambiar tema',
-            hint: `a ${followingTheme.label}`,
+            text: t('palette.actions.theme'),
+            hint: t('palette.actions.theme_hint', { theme: t(followingTheme.label).toLowerCase() }),
             run: () => theme.choose(followingTheme.value),
         },
-        { key: 'shortcuts', icon: Keyboard, text: 'Atajos de teclado', run: () => setShortcuts(true) },
+        { key: 'shortcuts', icon: Keyboard, text: t('palette.actions.shortcuts'), run: () => setShortcuts(true) },
     ];
 
     return (
         <>
-            <Tooltip label={`Buscar (${keys.join(' ')})`}>
+            <Tooltip label={t('palette.trigger.tooltip', { keys: keys.join(' ') })}>
                 <button
                     type="button"
                     onClick={() => setOpen(true)}
@@ -120,8 +133,8 @@ export default function CommandPalette({ user }: { user: User }) {
                 >
                     <Search aria-hidden="true" className="size-4" />
                     {/* Named by its own text, not an `aria-label`: a voice control then hears the word it can read. */}
-                    <span className="max-md:sr-only">Buscar…</span>
-                    <span className="sr-only">tableros y tarjetas</span>
+                    <span className="max-md:sr-only">{t('palette.trigger.label')}</span>
+                    <span className="sr-only">{t('palette.trigger.description')}</span>
                     <span aria-hidden="true" className="hidden gap-0.5 md:flex">
                         {keys.map((key) => (
                             <Kbd key={key}>{key}</Kbd>
@@ -132,7 +145,7 @@ export default function CommandPalette({ user }: { user: User }) {
 
             <dialog
                 ref={dialog}
-                aria-label="Paleta de comandos"
+                aria-label={t('palette.dialog')}
                 onClose={() => setOpen(false)}
                 onClick={(event) => {
                     if (event.target === dialog.current) {
@@ -205,7 +218,7 @@ function Palette({ userId, actions, onRun }: { userId: number; actions: Option[]
         q
             ? [
                   {
-                      title: 'Tableros',
+                      title: t('palette.sections.boards'),
                       options: (results?.boards ?? []).map((board) => ({
                           key: `board-${board.id}`,
                           icon: SquareKanban,
@@ -215,7 +228,7 @@ function Palette({ userId, actions, onRun }: { userId: number; actions: Option[]
                       })),
                   },
                   {
-                      title: 'Tarjetas',
+                      title: t('palette.sections.cards'),
                       options: (results?.cards ?? []).map((card) => ({
                           key: `card-${card.id}`,
                           icon: LayoutGrid,
@@ -224,11 +237,14 @@ function Palette({ userId, actions, onRun }: { userId: number; actions: Option[]
                           run: () => router.visit(`/cards/${card.id}`),
                       })),
                   },
-                  { title: 'Acciones', options: actions.filter((action) => matches(action.text, q)) },
+                  {
+                      title: t('palette.sections.actions'),
+                      options: actions.filter((action) => matches(action.text, q)),
+                  },
               ]
             : [
-                  { title: 'Recientes', options: recent.map(recentOption) },
-                  { title: 'Acciones', options: actions },
+                  { title: t('palette.sections.recent'), options: recent.map(recentOption) },
+                  { title: t('palette.sections.actions'), options: actions },
               ]
     ).filter((section) => section.options.length > 0);
 
@@ -264,12 +280,12 @@ function Palette({ userId, actions, onRun }: { userId: number; actions: Option[]
                     // Not `search`: Chrome spends the first Escape clearing it, and the palette stays open.
                     type="text"
                     role="combobox"
-                    aria-label="Buscar tableros, tarjetas y acciones"
+                    aria-label={t('palette.input.label')}
                     aria-expanded="true"
                     aria-controls={`${id}-list`}
                     aria-autocomplete="list"
                     aria-activedescendant={current >= 0 ? optionId(current) : undefined}
-                    placeholder="Buscar tableros, tarjetas y acciones…"
+                    placeholder={t('palette.input.placeholder')}
                     value={query}
                     onChange={(event) => {
                         setQuery(event.target.value);
@@ -279,14 +295,25 @@ function Palette({ userId, actions, onRun }: { userId: number; actions: Option[]
                     className="h-12 min-w-0 flex-1 bg-transparent text-base text-text outline-none
                         placeholder:text-text-subtle"
                 />
-                {loading && <Spinner label="Buscando" className="size-4 text-text-subtle" />}
+                {loading && <Spinner label={t('palette.searching')} className="size-4 text-text-subtle" />}
             </div>
 
-            <div ref={list} id={`${id}-list`} role="listbox" aria-label="Resultados" className="overflow-y-auto py-1">
-                {sections.map((section) => (
-                    <div key={section.title} role="group" aria-labelledby={`${id}-${section.title}`} className="py-1">
+            <div
+                ref={list}
+                id={`${id}-list`}
+                role="listbox"
+                aria-label={t('palette.results')}
+                className="overflow-y-auto py-1"
+            >
+                {sections.map((section, sectionIndex) => (
+                    <div
+                        key={section.title}
+                        role="group"
+                        aria-labelledby={`${id}-section-${sectionIndex}`}
+                        className="py-1"
+                    >
                         <div
-                            id={`${id}-${section.title}`}
+                            id={`${id}-section-${sectionIndex}`}
                             role="presentation"
                             className="px-3 pt-1 pb-1 text-xs font-semibold text-text-muted"
                         >
@@ -327,20 +354,20 @@ function Palette({ userId, actions, onRun }: { userId: number; actions: Option[]
 
             {options.length === 0 && (
                 <p role="status" className="px-3 pt-2 pb-4 text-sm text-text-muted">
-                    {loading ? 'Buscando…' : 'No hay resultados.'}
+                    {loading ? t('palette.searching_ellipsis') : t('palette.no_results')}
                 </p>
             )}
 
             <footer className="flex items-center gap-3 border-t border-border px-3 py-2 text-xs text-text-subtle">
                 <span className="flex items-center gap-1">
                     <Kbd>↑</Kbd>
-                    <Kbd>↓</Kbd> moverse
+                    <Kbd>↓</Kbd> {t('palette.footer.move')}
                 </span>
                 <span className="flex items-center gap-1">
-                    <Kbd>Intro</Kbd> abrir
+                    <Kbd>{t('palette.footer.enter_key')}</Kbd> {t('palette.footer.open')}
                 </span>
                 <span className="flex items-center gap-1">
-                    <Kbd>Esc</Kbd> cerrar
+                    <Kbd>Esc</Kbd> {t('palette.footer.close')}
                 </span>
             </footer>
         </div>
@@ -353,7 +380,7 @@ function recentOption(item: RecentItem): Option {
               key: `board-${item.id}`,
               icon: Clock,
               text: item.name,
-              hint: 'Tablero',
+              hint: t('palette.board_hint'),
               run: () => router.visit(`/boards/${item.id}`),
           }
         : {

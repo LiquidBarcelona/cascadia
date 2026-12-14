@@ -5,6 +5,7 @@ use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
+use crate::lang::t;
 use crate::models::{Activity, Column, Label, User, Workspace};
 
 #[model]
@@ -171,21 +172,21 @@ impl BoardPolicy {
     pub async fn view(user: &User, board: &Board) -> laravel::Result<Access> {
         Ok(match board.role_of(user).await? {
             Some(_) => Access::allow(),
-            None => Access::deny("No tienes acceso a este tablero."),
+            None => Access::deny(t("access.board")),
         })
     }
 
     pub async fn comment(user: &User, board: &Board) -> laravel::Result<Access> {
         Ok(match board.role_of(user).await? {
             Some(_) => Access::allow(),
-            None => Access::deny("No puedes comentar en este tablero."),
+            None => Access::deny(t("access.comment")),
         })
     }
 
     pub async fn manage_cards(user: &User, board: &Board) -> laravel::Result<Access> {
         Ok(match board.role_of(user).await? {
             Some(BoardRole::Admin | BoardRole::Member) => Access::allow(),
-            _ => Access::deny("Solo los miembros del tablero pueden modificar sus tarjetas."),
+            _ => Access::deny(t("access.edit_cards")),
         })
     }
 
@@ -193,7 +194,7 @@ impl BoardPolicy {
         Ok(if is_visible_to_workspace_admin(user, board).await? {
             Access::allow()
         } else {
-            Access::deny("Solo los administradores del espacio pueden eliminar tarjetas.")
+            Access::deny(t("access.delete_cards"))
         })
     }
 
@@ -212,7 +213,7 @@ impl BoardPolicy {
         Ok(if allowed {
             Access::allow()
         } else {
-            Access::deny("Solo los administradores del tablero o del espacio pueden archivarlo.")
+            Access::deny(t("access.archive_board"))
         })
     }
 
@@ -220,14 +221,14 @@ impl BoardPolicy {
         Ok(if is_visible_to_workspace_admin(user, board).await? {
             Access::allow()
         } else {
-            Access::deny("Solo los administradores del espacio pueden eliminar tableros.")
+            Access::deny(t("access.delete_boards"))
         })
     }
 
     pub async fn configure(user: &User, board: &Board) -> laravel::Result<Access> {
         Ok(match board.role_of(user).await? {
             Some(BoardRole::Admin) => Access::allow(),
-            _ => Access::deny("Solo los administradores del tablero pueden configurarlo."),
+            _ => Access::deny(t("access.configure_board")),
         })
     }
 }

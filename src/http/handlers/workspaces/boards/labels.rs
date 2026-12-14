@@ -6,17 +6,18 @@ use laravel::validation::invalid;
 use crate::events;
 use crate::http::handlers::workspaces::boards;
 use crate::http::handlers::workspaces::boards::cards;
+use crate::lang::{t, t_with};
 use crate::models::{Board, BoardPolicy, Card, Label, LabelColour, User};
 
 #[laravel::input(fills = Label)]
 #[validate(authenticated)]
 pub struct LabelDetails {
     #[validate(
-        required.message("Introduce un nombre para la etiqueta."),
-        max_length(50).message("El nombre no puede tener más de :max caracteres."),
+        required.message("validation.label_name_required"),
+        max_length(50).message("validation.label_name_too_long"),
     )]
     name: String,
-    #[validate(required.message("Elige un color de la paleta."))]
+    #[validate(required.message("validation.label_colour_required"))]
     colour: LabelColour,
 }
 
@@ -24,11 +25,11 @@ pub struct LabelDetails {
 #[validate(authenticated)]
 pub struct NewLabel {
     #[validate(
-        required.message("Introduce un nombre para la etiqueta."),
-        max_length(50).message("El nombre no puede tener más de :max caracteres."),
+        required.message("validation.label_name_required"),
+        max_length(50).message("validation.label_name_too_long"),
     )]
     name: String,
-    #[validate(required.message("Elige un color de la paleta."))]
+    #[validate(required.message("validation.label_colour_required"))]
     colour: LabelColour,
     /// Set by a card's label picker: the new label goes straight onto that card.
     #[fill(skip)]
@@ -49,12 +50,14 @@ pub async fn store(
         })
         .await?;
 
-        return Ok(redirect!(boards::edit, &board).with("status", format!("Has creado la etiqueta «{}».", label.name)));
+        return Ok(
+            redirect!(boards::edit, &board).with("status", t_with("status.label_created", &[("label", &label.name)]))
+        );
     };
 
     let card = match Card::find(card_id).await? {
         Some(card) if cards::board_of(&card).await?.id == board.id => card,
-        _ => invalid!(card_id => "Esa tarjeta no es de este tablero."),
+        _ => invalid!(card_id => t("errors.card_not_in_board")),
     };
     db::transaction(async |_| {
         let label = create!(Label {
@@ -80,7 +83,7 @@ pub async fn update(
 
     update!(label { ..input }).await?;
 
-    Ok(redirect!(boards::edit, &board).with("status", format!("Has guardado la etiqueta «{}».", label.name)))
+    Ok(redirect!(boards::edit, &board).with("status", t_with("status.label_saved", &[("label", &label.name)])))
 }
 
 pub async fn destroy(Authenticated(user): Authenticated<User>, label: Label) -> laravel::Result<Redirect> {
@@ -90,5 +93,5 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, label: Label) -> 
     let name = label.name.clone();
     label.delete().await?;
 
-    Ok(redirect!(boards::edit, &board).with("status", format!("Has eliminado la etiqueta «{name}».")))
+    Ok(redirect!(boards::edit, &board).with("status", t_with("status.label_deleted", &[("label", &name)])))
 }

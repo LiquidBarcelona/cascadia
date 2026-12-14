@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 
 import type { Card } from '../../types';
+import { t } from '../i18n';
 import { onFailure, toast } from '../ui/Toast';
 
 /**
@@ -11,8 +12,8 @@ export function archiveCard(card: Card) {
     // The move API wants an index among the column's active cards, and positions keep the gaps
     // archived cards leave, so the index is taken from the board as the card leaves it.
     let index = card.position;
-    const withdraw = toast(`Has archivado la tarjeta ${card.title}.`, 'success', {
-        label: 'Deshacer',
+    const withdraw = toast(t('status.card_archived', { card: card.title }), 'success', {
+        label: t('common.undo'),
         run: () => restore(card, index),
     });
 
@@ -27,13 +28,13 @@ export function archiveCard(card: Card) {
         .post(
             `/cards/${card.id}/archive`,
             {},
-            { preserveScroll: true, ...onFailure('No se ha archivado la tarjeta.', withdraw) },
+            { preserveScroll: true, ...onFailure(t('board.archive.card_not_archived'), withdraw) },
         );
 }
 
 /** A restored card goes to the bottom of its column: put it back where it was. */
 function restore(card: Card, index: number) {
-    const failed = onFailure(`No se ha restaurado la tarjeta ${card.title}.`);
+    const failed = onFailure(`${t('board.archive.card_not_restored', { card: card.title })}.`);
 
     router.delete(`/cards/${card.id}/archive`, {
         preserveScroll: true,

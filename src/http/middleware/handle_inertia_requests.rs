@@ -2,6 +2,8 @@ use laravel::inertia::{self, Props, props};
 use laravel::prelude::*;
 use serde_json::json;
 
+use super::preference_of;
+use crate::lang::Locale;
 use crate::models::{Notification, User};
 
 pub struct HandleInertiaRequests;
@@ -17,6 +19,8 @@ impl inertia::Middleware for HandleInertiaRequests {
 
         Ok(props! {
             name => laravel::config().app.name.clone(),
+            locale => Locale::current().code(),
+            locale_preference => preference_of(request).await.map(Locale::code),
             auth => json!({ "user": user }),
             notifications => notifications,
             status => request.session().ok().and_then(|session| session.get::<String>("status")),

@@ -14,8 +14,8 @@ use crate::models::{Activity, ActivityType, Board, BoardPolicy, Card, ChecklistI
 #[validate(authenticated)]
 pub struct ItemText {
     #[validate(
-        required.message("Escribe el texto del elemento."),
-        max_length(255).message("El texto no puede tener más de :max caracteres."),
+        required.message("validation.checklist_item_required"),
+        max_length(255).message("validation.checklist_item_too_long"),
     )]
     text: String,
 }
@@ -25,8 +25,8 @@ pub struct ItemText {
 #[validate(authenticated)]
 pub struct NewItem {
     #[validate(
-        required.message("Escribe el texto del elemento."),
-        max_length(255).message("El texto no puede tener más de :max caracteres."),
+        required.message("validation.checklist_item_required"),
+        max_length(255).message("validation.checklist_item_too_long"),
     )]
     text: String,
     /// Index among the card's items to insert at; the end when left out.

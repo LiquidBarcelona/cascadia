@@ -24,6 +24,7 @@ import useCollapsedColumns from '../../components/board/useCollapsedColumns';
 import useSteadyCards from '../../components/board/useSteadyCards';
 import useStripScroll from '../../components/board/useStripScroll';
 import CardPanel from '../../components/card/CardPanel';
+import { t } from '../../components/i18n';
 import AppLayout from '../../layouts/AppLayout';
 import type {
     Activity,
@@ -148,20 +149,18 @@ export default function Show({
                     />
 
                     {columns.length === 0 && !can_configure && (
-                        <p className="mt-6 text-sm text-text-muted">Este tablero todavía no tiene columnas.</p>
+                        <p className="mt-6 text-sm text-text-muted">{t('board.show.no_columns')}</p>
                     )}
 
                     <ActiveFilters board={board} filters={filters} labels={labels} assignable={assignable} />
 
                     {filtering && cards.length === 0 && (
                         <p role="status" className="mt-4 text-sm text-text-muted">
-                            Ninguna tarjeta coincide con la búsqueda y los filtros.
+                            {t('board.show.no_matches')}
                         </p>
                     )}
                     {filtering && can_manage_cards && cards.length > 0 && (
-                        <p className="mt-2 text-xs text-text-subtle">
-                            Quita los filtros para mover tarjetas arrastrándolas.
-                        </p>
+                        <p className="mt-2 text-xs text-text-subtle">{t('board.show.filters_block_drag')}</p>
                     )}
                 </div>
 
@@ -186,7 +185,7 @@ export default function Show({
                             className={`-mx-3 mt-2 flex min-h-0 flex-1 items-start gap-3 overflow-x-auto overscroll-x-contain
                                 scroll-px-3 px-3 pb-3 sm:-mx-4 sm:mt-3 sm:snap-none sm:px-4
                                 ${dragging ? 'snap-none' : 'snap-x snap-mandatory'}`}
-                            aria-label="Columnas"
+                            aria-label={t('board.show.columns')}
                         >
                             <SortableContext
                                 items={drag.columns.map((column) => columnItemId(column.id))}

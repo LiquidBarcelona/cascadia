@@ -3,6 +3,7 @@ import { Check, ChevronDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import type { Card, Column } from '../../types';
+import { t } from '../i18n';
 import Menu, { MenuItem } from '../ui/Menu';
 import type { PopoverAlign, PopoverTrigger } from '../ui/Popover';
 import { onFailure } from '../ui/Toast';
@@ -36,7 +37,7 @@ export default function CardMoveMenu({ card, columns, canEdit }: Props) {
             columns={columns}
             align="start"
             trigger={({ ref, open, toggle }) => (
-                <Tooltip label="Mover a otra columna" align="start">
+                <Tooltip label={t('card.move.tooltip')} align="start">
                     <button
                         ref={ref}
                         type="button"
@@ -74,13 +75,13 @@ export function MoveMenu({
             `/cards/${card.id}/position`,
             // The bottom of the target column, where a card dropped by hand would land.
             { column_id: column.id, position: column.cards_count ?? 0 },
-            { preserveScroll: true, ...onFailure(`No se ha movido «${card.title}» a ${column.name}.`) },
+            { preserveScroll: true, ...onFailure(t('card.move.failed', { card: card.title, column: column.name })) },
         );
         onMove?.();
     };
 
     return (
-        <Menu label={`Mover «${card.title}» a otra columna`} align={align} trigger={trigger}>
+        <Menu label={t('card.move.menu', { card: card.title })} align={align} trigger={trigger}>
             {({ close }) => (
                 <>
                     {columns.map((column) => (

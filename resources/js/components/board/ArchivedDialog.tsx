@@ -2,6 +2,7 @@ import { X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
 import type { Card, Column } from '../../types';
+import { t } from '../i18n';
 import IconButton from '../ui/IconButton';
 import ArchivedCards from './ArchivedCards';
 import ArchivedColumns from './ArchivedColumns';
@@ -39,9 +40,9 @@ export default function ArchivedDialog({ open, onClose, cards, columns, canResto
             <div className="flex max-h-[88vh] flex-col">
                 <header className="flex items-center gap-2 border-b border-border px-4 py-2.5">
                     <h2 id="archived-title" className="min-w-0 flex-1 font-semibold">
-                        Archivados
+                        {t('board.archived.title')}
                     </h2>
-                    <IconButton label="Cerrar" size="sm" align="end" onClick={onClose}>
+                    <IconButton label={t('common.close')} size="sm" align="end" onClick={onClose}>
                         <X aria-hidden="true" className="size-4" />
                     </IconButton>
                 </header>
@@ -51,7 +52,7 @@ export default function ArchivedDialog({ open, onClose, cards, columns, canResto
                     )}
                     {columns.length > 0 && <ArchivedColumns columns={columns} />}
                     {cards.length === 0 && columns.length === 0 && (
-                        <p className="text-sm text-text-muted">No queda nada archivado en este tablero.</p>
+                        <p className="text-sm text-text-muted">{t('board.archived.empty')}</p>
                     )}
                 </div>
             </div>

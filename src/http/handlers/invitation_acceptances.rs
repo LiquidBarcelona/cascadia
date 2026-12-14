@@ -5,13 +5,14 @@ use laravel::model::{joined, update};
 use laravel::prelude::*;
 
 use crate::http::handlers::workspaces;
+use crate::lang::{t, t_with};
 use crate::models::{Invitation, Membership, User, Workspace};
 
 const INTENDED_URL: &str = "url.intended";
 
 pub async fn show(invitation: Invitation, request: Request) -> laravel::Result<Response> {
     if !request.has_valid_signature() {
-        laravel::abort!(403, "Este enlace de invitación no es válido o ha caducado.");
+        laravel::abort!(403, t("errors.invalid_invitation"));
     }
 
     let workspace = Workspace::find_or_fail(invitation.workspace_id).await?;
@@ -22,7 +23,7 @@ pub async fn show(invitation: Invitation, request: Request) -> laravel::Result<R
         // Login and registration redirect back here once the guest has an account...
         request.session()?.put(INTENDED_URL, request.full_url());
 
-        head::merge(Head::new().title(format!("Invitación a {}", workspace.name)));
+        head::merge(Head::new().title(t_with("titles.invitation", &[("workspace", &workspace.name)])));
 
         return Ok(inertia::render("invitations/Show", props! { invitation, workspace }).into_response());
     };
@@ -33,7 +34,10 @@ pub async fn show(invitation: Invitation, request: Request) -> laravel::Result<R
     }
 
     Ok(redirect!(workspaces::show, &workspace)
-        .with("status", format!("Te has unido a {}.", workspace.name))
+        .with(
+            "status",
+            t_with("status.joined_workspace", &[("workspace", &workspace.name)]),
+        )
         .into_response())
 }
 

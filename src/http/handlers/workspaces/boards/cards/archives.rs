@@ -7,6 +7,7 @@ use serde_json::json;
 
 use crate::events::{CardArchived, CardRestored};
 use crate::http::handlers::workspaces::boards;
+use crate::lang::t_with;
 use crate::models::{Activity, ActivityType, BoardPolicy, Card, Column, User};
 
 pub async fn store(Authenticated(user): Authenticated<User>, mut card: Card) -> laravel::Result<Redirect> {
@@ -28,7 +29,7 @@ pub async fn store(Authenticated(user): Authenticated<User>, mut card: Card) -> 
         .await?;
     }
 
-    Ok(redirect!(boards::show, &board).with("status", format!("Has archivado la tarjeta {}.", card.title)))
+    Ok(redirect!(boards::show, &board).with("status", t_with("status.card_archived", &[("card", &card.title)])))
 }
 
 pub async fn destroy(Authenticated(user): Authenticated<User>, mut card: Card) -> laravel::Result<Redirect> {
@@ -38,7 +39,7 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, mut card: Card) -
     if card.archived_at.is_some() {
         let column = Column::find_or_fail(card.column_id).await?;
         if column.archived_at.is_some() {
-            invalid!(card => format!("Restaura antes la columna {}.", column.name));
+            invalid!(card => t_with("errors.restore_column_first", &[("column", &column.name)]));
         }
 
         let last: Option<i32> = column.cards().filter(Card::is_active()).max(Card::position).await?;
@@ -57,5 +58,5 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, mut card: Card) -
         .await?;
     }
 
-    Ok(redirect!(boards::show, &board).with("status", format!("Has restaurado la tarjeta {}.", card.title)))
+    Ok(redirect!(boards::show, &board).with("status", t_with("status.card_restored", &[("card", &card.title)])))
 }

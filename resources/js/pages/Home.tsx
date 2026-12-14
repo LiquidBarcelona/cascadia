@@ -3,11 +3,10 @@ import { Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import BoardTile, { BoardGrid, NewBoardTile, type TileBoard } from '../components/BoardTile';
+import { t } from '../components/i18n';
 import { buttonClasses } from '../components/ui/Button';
 import AppLayout from '../layouts/AppLayout';
 import type { WorkspaceMembership } from '../types';
-
-const roleLabels = { admin: 'Administrador', member: 'Miembro' };
 
 interface WorkspaceBoards extends WorkspaceMembership {
     boards: TileBoard[];
@@ -22,10 +21,10 @@ interface Props {
 export default function Home({ favourites, recent, workspaces }: Props) {
     return (
         <AppLayout>
-            <h1 className="sr-only">Inicio</h1>
+            <h1 className="sr-only">{t('home.title')}</h1>
             <div className="space-y-8">
                 {favourites.length > 0 && (
-                    <Section title="Favoritos">
+                    <Section title={t('home.favourites')}>
                         <BoardGrid>
                             {favourites.map((board) => (
                                 <BoardTile key={board.id} board={board} showWorkspace />
@@ -35,7 +34,7 @@ export default function Home({ favourites, recent, workspaces }: Props) {
                 )}
 
                 {recent.length > 0 && (
-                    <Section title="Vistos recientemente">
+                    <Section title={t('home.recent')}>
                         <BoardGrid>
                             {recent.map((board) => (
                                 <BoardTile key={board.id} board={board} showWorkspace />
@@ -46,17 +45,15 @@ export default function Home({ favourites, recent, workspaces }: Props) {
 
                 <section>
                     <div className="flex items-center justify-between gap-4">
-                        <h2 className="text-base font-semibold tracking-tight">Espacios de trabajo</h2>
+                        <h2 className="text-base font-semibold tracking-tight">{t('home.workspaces')}</h2>
                         <Link href="/workspaces/create" className={buttonClasses({ size: 'sm' })}>
                             <Plus aria-hidden="true" className="size-3.5" />
-                            Nuevo espacio
+                            {t('home.new_workspace')}
                         </Link>
                     </div>
 
                     {workspaces.length === 0 ? (
-                        <p className="mt-6 max-w-md text-sm text-text-muted">
-                            Todavía no perteneces a ningún espacio. Crea uno para empezar a organizar a tu equipo.
-                        </p>
+                        <p className="mt-6 max-w-md text-sm text-text-muted">{t('home.no_workspaces')}</p>
                     ) : (
                         workspaces.map((workspace) => (
                             <section key={workspace.id} aria-labelledby={`workspace-${workspace.id}`} className="mt-5">
@@ -69,7 +66,9 @@ export default function Home({ favourites, recent, workspaces }: Props) {
                                             {workspace.name}
                                         </Link>
                                     </h3>
-                                    <span className="text-xs text-text-subtle">{roleLabels[workspace.join.role]}</span>
+                                    <span className="text-xs text-text-subtle">
+                                        {t(`workspace.roles.${workspace.join.role}`)}
+                                    </span>
                                 </div>
                                 <BoardGrid>
                                     {workspace.boards.map((board) => (
@@ -86,7 +85,7 @@ export default function Home({ favourites, recent, workspaces }: Props) {
     );
 }
 
-/** The same heading as the 'Espacios de trabajo' one below, so the three sections read as one list. */
+/** The same heading as the workspaces one below, so the three sections read as one list. */
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
         <section>

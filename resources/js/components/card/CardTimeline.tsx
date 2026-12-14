@@ -1,5 +1,6 @@
 import type { Activity, Card, Comment, User } from '../../types';
 import { ActivityItem } from '../ActivityList';
+import { t } from '../i18n';
 import useStoredFlag from '../useStoredFlag';
 import Button from '../ui/Button';
 import { CommentComposer, CommentItem } from './CardComments';
@@ -27,11 +28,11 @@ export default function CardTimeline({ card, comments, activities, mentionable }
         <section aria-labelledby="card-timeline-title" className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-2">
                 <h3 id="card-timeline-title" className="text-sm font-medium text-text">
-                    Actividad
+                    {t('card.timeline.title')}
                 </h3>
                 {history.length > 0 && (
                     <Button variant="ghost" size="sm" aria-pressed={details.on} onClick={details.toggle}>
-                        {details.on ? 'Ocultar detalles' : 'Mostrar detalles'}
+                        {details.on ? t('card.timeline.hide_details') : t('card.timeline.show_details')}
                     </Button>
                 )}
             </div>
@@ -39,8 +40,8 @@ export default function CardTimeline({ card, comments, activities, mentionable }
             {entries.length === 0 ? (
                 <p className="text-sm text-text-muted">
                     {comments.length === 0 && history.length > 0
-                        ? 'Todavía no hay comentarios.'
-                        : 'Todavía no hay actividad en esta tarjeta.'}
+                        ? t('card.timeline.no_comments')
+                        : t('card.timeline.empty')}
                 </p>
             ) : (
                 <ol className="flex flex-col gap-3.5">

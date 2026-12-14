@@ -4,18 +4,19 @@ import { CalendarDays } from 'lucide-react';
 import { swatchOf } from '../components/board/backgrounds';
 import { dueOn, formatShortDueDate, localToday } from '../components/DueDate';
 import LabelBadge from '../components/LabelBadge';
+import { t, type TranslationKey } from '../components/i18n';
 import Badge from '../components/ui/Badge';
 import AppLayout from '../layouts/AppLayout';
 import type { Card } from '../types';
 
 type Group = 'overdue' | 'today' | 'week' | 'later' | 'none';
 
-const groups: { key: Group; title: string }[] = [
-    { key: 'overdue', title: 'Vencidas' },
-    { key: 'today', title: 'Hoy' },
-    { key: 'week', title: 'Esta semana' },
-    { key: 'later', title: 'Más adelante' },
-    { key: 'none', title: 'Sin fecha' },
+const groups: { key: Group; title: TranslationKey }[] = [
+    { key: 'overdue', title: 'home.my_tasks.groups.overdue' },
+    { key: 'today', title: 'home.my_tasks.groups.today' },
+    { key: 'week', title: 'home.my_tasks.groups.week' },
+    { key: 'later', title: 'home.my_tasks.groups.later' },
+    { key: 'none', title: 'home.my_tasks.groups.none' },
 ];
 
 /** Which group a card falls in, by the browser's calendar; a week ends on Sunday. */
@@ -42,10 +43,10 @@ export default function MyTasks({ cards }: { cards: Card[] }) {
 
     return (
         <AppLayout>
-            <h1 className="text-xl font-semibold tracking-tight">Mis tareas</h1>
+            <h1 className="text-xl font-semibold tracking-tight">{t('home.my_tasks.title')}</h1>
 
             {cards.length === 0 ? (
-                <p className="mt-10 text-sm text-text-muted">No tienes tarjetas asignadas.</p>
+                <p className="mt-10 text-sm text-text-muted">{t('home.my_tasks.empty')}</p>
             ) : (
                 <div className="mt-5 space-y-6">
                     {grouped.map((group) => (
@@ -56,7 +57,7 @@ export default function MyTasks({ cards }: { cards: Card[] }) {
                                     group.key === 'overdue' ? 'text-danger-text' : 'text-text-muted'
                                 }`}
                             >
-                                {group.title}
+                                {t(group.title)}
                                 <span className="text-xs font-normal text-text-subtle">{group.cards.length}</span>
                             </h2>
                             <ul className="divide-y divide-border rounded-lg border border-border bg-surface-raised">

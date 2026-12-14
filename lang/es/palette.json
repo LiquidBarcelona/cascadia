@@ -1,0 +1,39 @@
+{
+    "trigger": {
+        "label": "Buscar…",
+        "description": "tableros y tarjetas",
+        "tooltip": "Buscar (:keys)"
+    },
+    "dialog": "Paleta de comandos",
+    "input": {
+        "label": "Buscar tableros, tarjetas y acciones",
+        "placeholder": "Buscar tableros, tarjetas y acciones…"
+    },
+    "searching": "Buscando",
+    "searching_ellipsis": "Buscando…",
+    "results": "Resultados",
+    "no_results": "No hay resultados.",
+    "sections": {
+        "boards": "Tableros",
+        "cards": "Tarjetas",
+        "actions": "Acciones",
+        "recent": "Recientes"
+    },
+    "actions": {
+        "my_tasks": "Ir a Mis tareas",
+        "new_board": "Crear tablero",
+        "new_board_in": "en :workspace",
+        "pick_workspace": "Elige un espacio",
+        "new_workspace": "Crear espacio",
+        "theme": "Cambiar tema",
+        "theme_hint": "a :theme",
+        "shortcuts": "Atajos de teclado"
+    },
+    "board_hint": "Tablero",
+    "footer": {
+        "move": "moverse",
+        "open": "abrir",
+        "close": "cerrar",
+        "enter_key": "Intro"
+    }
+}

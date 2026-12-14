@@ -6,6 +6,7 @@ use laravel::prelude::*;
 use serde::Serialize;
 
 use crate::http::handlers::workspaces::FavouritableBoard;
+use crate::lang::t;
 use crate::models::{Board, BoardVisit, Membership, User, Workspace};
 
 const RECENT_BOARDS: u64 = 4;
@@ -60,7 +61,7 @@ pub async fn show(Authenticated(user): Authenticated<User>) -> laravel::Result<P
         })
         .collect();
 
-    head::merge(Head::new().title("Inicio"));
+    head::merge(Head::new().title(t("titles.home")));
 
     Ok(inertia::render(
         "Home",

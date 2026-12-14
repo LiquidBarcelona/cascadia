@@ -3,6 +3,8 @@ import { echoIsConfigured } from '@laravel/echo-react';
 import { ChevronDown, LogOut } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import { t } from '../components/i18n';
+import LanguagePicker from '../components/LanguagePicker';
 import Logo from '../components/Logo';
 import NotificationBell, { NotificationUpdates } from '../components/NotificationBell';
 import CommandPalette from '../components/palette/CommandPalette';
@@ -60,7 +62,7 @@ export default function AppLayout({
                     </Link>
 
                     {auth.user && (
-                        <nav aria-label="Principal" className="flex items-center">
+                        <nav aria-label={t('layout.main_navigation')} className="flex items-center">
                             <Link
                                 href="/my-tasks"
                                 aria-current={url.startsWith('/my-tasks') ? 'page' : undefined}
@@ -68,7 +70,7 @@ export default function AppLayout({
                                     hover:bg-surface-hover hover:text-text aria-[current=page]:bg-surface-active
                                     aria-[current=page]:text-text"
                             >
-                                Mis tareas
+                                {t('layout.my_tasks')}
                             </Link>
                         </nav>
                     )}
@@ -96,7 +98,7 @@ export default function AppLayout({
 function UserMenu({ user }: { user: User }) {
     return (
         <Menu
-            label={`Cuenta de ${user.name}`}
+            label={t('layout.account_of', { name: user.name })}
             trigger={({ ref, open, toggle }) => (
                 <button
                     ref={ref}
@@ -109,7 +111,7 @@ function UserMenu({ user }: { user: User }) {
                 >
                     <Avatar user={user} size="sm" description="" />
                     {/* Named by its own text, not an `aria-label`: the initials beside it are no label a voice control could read. */}
-                    <span className="sr-only">Cuenta de</span>
+                    <span className="sr-only">{t('layout.account_of_prefix')}</span>
                     <span className="max-w-32 truncate max-sm:sr-only">{user.name}</span>
                     <ChevronDown aria-hidden="true" className="size-3.5 text-text-subtle" />
                 </button>
@@ -120,10 +122,11 @@ function UserMenu({ user }: { user: User }) {
                     <p className="truncate px-3 py-2 text-sm text-text-muted">{user.email}</p>
                     <hr className="border-border" />
                     <ThemePicker />
+                    <LanguagePicker />
                     <hr className="border-border" />
                     <Link href="/logout" method="post" as="button" className={`${menuItemClasses} mt-1`}>
                         <LogOut aria-hidden="true" className="size-4 text-text-subtle" />
-                        Cerrar sesión
+                        {t('layout.logout')}
                     </Link>
                 </>
             )}
@@ -138,7 +141,7 @@ function ThemePicker() {
     return (
         <div role="group" aria-labelledby="theme-picker-label" className="px-3 py-2">
             <p id="theme-picker-label" className="mb-1.5 text-xs font-medium text-text-muted">
-                Tema
+                {t('layout.theme.label')}
             </p>
             <div className="grid grid-cols-3 gap-1 rounded-md bg-surface-sunken p-0.5">
                 {themeChoices.map(({ value, label, icon: Icon }) => (
@@ -153,7 +156,7 @@ function ThemePicker() {
                                 aria-pressed:ring-1 aria-pressed:ring-border-strong"
                     >
                         <Icon aria-hidden="true" className="size-4" />
-                        {label}
+                        {t(label)}
                     </button>
                 ))}
             </div>

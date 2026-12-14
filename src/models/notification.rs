@@ -6,6 +6,7 @@ use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::lang::t;
 use crate::models::{Card, User};
 
 /// An in-app notice for one user, written by the `Database` notification channel.
@@ -53,7 +54,7 @@ impl NotificationPolicy {
         if user.id == notification.user_id {
             Access::allow()
         } else {
-            Access::deny("Este aviso no es tuyo.")
+            Access::deny(t("access.not_your_notification"))
         }
     }
 }

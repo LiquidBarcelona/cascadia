@@ -13,8 +13,8 @@ use crate::models::{Activity, ActivityType, Board, BoardPolicy, Column, User};
 #[validate(authenticated)]
 pub struct ColumnName {
     #[validate(
-        required.message("Introduce un nombre para la columna."),
-        max_length(255).message("El nombre no puede tener más de :max caracteres."),
+        required.message("validation.column_name_required"),
+        max_length(255).message("validation.name_too_long"),
     )]
     name: String,
 }

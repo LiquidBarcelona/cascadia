@@ -2,6 +2,7 @@ use laravel::auth::{Access, policy};
 use laravel::model::{BelongsTo, BelongsToMany, Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
+use crate::lang::t;
 use crate::models::{Card, User};
 
 #[model]
@@ -58,7 +59,7 @@ impl CommentPolicy {
         if user.id == comment.user_id {
             Access::allow()
         } else {
-            Access::deny("Solo puedes editar tus propios comentarios.")
+            Access::deny(t("access.edit_own_comments"))
         }
     }
 
@@ -66,7 +67,7 @@ impl CommentPolicy {
         if user.id == comment.user_id {
             Access::allow()
         } else {
-            Access::deny("Solo puedes eliminar tus propios comentarios.")
+            Access::deny(t("access.delete_own_comments"))
         }
     }
 }

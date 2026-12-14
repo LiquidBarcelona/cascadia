@@ -22,6 +22,7 @@ use serde_json::json;
 
 use crate::events::{CardCreated, CardDeleted};
 use crate::http::handlers::workspaces::boards::{self, CardFilters};
+use crate::lang::{t, t_with};
 use crate::models::{Activity, ActivityType, Attachment, Board, BoardPolicy, Card, Column, User};
 
 /// One card per title, in order: the composer sends several when a list is pasted into it.
@@ -30,11 +31,11 @@ use crate::models::{Activity, ActivityType, Attachment, Board, BoardPolicy, Card
 pub struct NewCards {
     #[validate(
         bail,
-        required.message("Introduce un título para la tarjeta."),
-        max_items(50).message("No se pueden crear más de :max tarjetas a la vez."),
+        required.message("validation.card_title_required"),
+        max_items(50).message("validation.too_many_cards"),
         each(
-            required.message("Introduce un título para la tarjeta."),
-            max_length(255).message("El título no puede tener más de :max caracteres."),
+            required.message("validation.card_title_required"),
+            max_length(255).message("validation.card_title_too_long"),
         ),
     )]
     titles: Vec<String>,
@@ -51,7 +52,7 @@ pub async fn store(
     user.authorize(BoardPolicy::manage_cards, &board).await?;
 
     if column.archived_at.is_some() {
-        invalid!(titles => "Restaura la columna antes de añadirle tarjetas.");
+        invalid!(titles => t("errors.restore_column_before_adding"));
     }
 
     let cards = db::transaction(async |tx| {
@@ -140,10 +141,10 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, card: Card) -> la
 
     // A stale archived list must not destroy a card that someone has restored meanwhile.
     if card.archived_at.is_none() {
-        invalid!(card => "Archiva la tarjeta antes de eliminarla.");
+        invalid!(card => t("errors.archive_card_first"));
     }
 
-    let status = format!("Has eliminado la tarjeta {}.", card.title);
+    let status = t_with("status.card_deleted", &[("card", &card.title)]);
     let card_id = card.id;
     let attachments = card.attachments().get().await?;
     card.delete().await?;

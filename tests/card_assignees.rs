@@ -127,7 +127,7 @@ async fn the_due_date_must_be_a_calendar_date(app: Application) -> laravel::Resu
         .acting_as(&member)
         .form([("due_on", "2026-02-30")])
         .await
-        .assert_invalid_messages(&[("due_on", "Elige una fecha de vencimiento válida.")]);
+        .assert_invalid_messages(&[("due_on", "validation.due_date_invalid")]);
     app.put(format!("/cards/{}/due-date", task.id))
         .acting_as(&member)
         .form([("due_on", "")])

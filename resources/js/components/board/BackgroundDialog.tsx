@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import type { Board, BoardBackground } from '../../types';
+import { t } from '../i18n';
 import Button from '../ui/Button';
 import IconButton from '../ui/IconButton';
 import { toast } from '../ui/Toast';
@@ -50,7 +51,7 @@ export default function BackgroundDialog({ board, preview, onPreview }: Props) {
                 onStart: () => setSaving(true),
                 onFinish: () => setSaving(false),
                 onSuccess: () => onPreview(null),
-                onError: () => toast('No se ha podido cambiar el fondo.', 'danger'),
+                onError: () => toast(t('board.background.failed'), 'danger'),
             },
         );
     };
@@ -66,9 +67,9 @@ export default function BackgroundDialog({ board, preview, onPreview }: Props) {
             <div className="flex flex-col">
                 <header className="flex items-center gap-2 border-b border-border px-4 py-2.5">
                     <h2 id="background-title" className="min-w-0 flex-1 font-semibold">
-                        Cambiar fondo
+                        {t('board.background.title')}
                     </h2>
-                    <IconButton label="Cancelar" size="sm" align="end" onClick={() => onPreview(null)}>
+                    <IconButton label={t('common.cancel')} size="sm" align="end" onClick={() => onPreview(null)}>
                         <X aria-hidden="true" className="size-4" />
                     </IconButton>
                 </header>
@@ -77,10 +78,10 @@ export default function BackgroundDialog({ board, preview, onPreview }: Props) {
                 </div>
                 <footer className="flex justify-end gap-2 border-t border-border px-4 py-2.5">
                     <Button size="sm" variant="ghost" onClick={() => onPreview(null)}>
-                        Cancelar
+                        {t('common.cancel')}
                     </Button>
                     <Button size="sm" variant="primary" onClick={save} loading={saving}>
-                        Guardar
+                        {t('common.save')}
                     </Button>
                 </footer>
             </div>

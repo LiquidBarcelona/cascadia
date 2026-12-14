@@ -3,6 +3,7 @@ import { Archive, ArrowLeft, ArrowRight, Minimize2, MoreHorizontal, Pencil, Plus
 import { useState } from 'react';
 
 import type { Column } from '../../types';
+import { t, tc } from '../i18n';
 import InlineNameForm from '../InlineNameForm';
 import { iconButtonClasses } from '../ui/IconButton';
 import Menu, { MenuItem, MenuSeparator, menuItemClasses } from '../ui/Menu';
@@ -48,7 +49,7 @@ export default function ColumnHeader({
                 <DragGrip
                     id={gripId(columnItemId(column.id))}
                     handle={drag}
-                    label={`Mover la columna ${column.name}`}
+                    label={t('board.column.move', { column: column.name })}
                     className="mt-1"
                 />
             )}
@@ -57,7 +58,7 @@ export default function ColumnHeader({
                     action={`/columns/${column.id}`}
                     errorBag={`column-${column.id}`}
                     id={`column-${column.id}-name`}
-                    label="Nombre de la columna"
+                    label={t('board.column.name')}
                     name={column.name}
                     inputClassName="w-full font-semibold"
                     className="flex-1"
@@ -70,16 +71,16 @@ export default function ColumnHeader({
                 </>
             )}
             <Menu
-                label={`Acciones de ${column.name}`}
+                label={t('board.column.actions_menu', { column: column.name })}
                 trigger={({ ref, open, toggle }) => (
-                    <Tooltip label="Acciones de la columna" align="end">
+                    <Tooltip label={t('board.column.actions')} align="end">
                         <button
                             ref={ref}
                             type="button"
                             onClick={toggle}
                             aria-expanded={open}
                             aria-haspopup="true"
-                            aria-label={`Acciones de la columna ${column.name}`}
+                            aria-label={t('board.column.actions_label', { column: column.name })}
                             className={iconButtonClasses({ size: 'sm' })}
                         >
                             <MoreHorizontal aria-hidden="true" className="size-4" />
@@ -97,7 +98,7 @@ export default function ColumnHeader({
                                 }}
                             >
                                 <Plus aria-hidden="true" className="size-4 text-text-subtle" />
-                                Añadir tarjeta
+                                {t('board.column.add_card')}
                             </MenuItem>
                         )}
                         {canConfigure && (
@@ -106,7 +107,8 @@ export default function ColumnHeader({
                                     column={column}
                                     position={index - 1}
                                     disabled={index === 0}
-                                    label="Mover a la izquierda"
+                                    label={t('board.column.move_left')}
+                                    ariaLabel={t('board.column.move_left_label', { column: column.name })}
                                 >
                                     <ArrowLeft aria-hidden="true" className="size-4 text-text-subtle" />
                                 </MoveItem>
@@ -114,7 +116,8 @@ export default function ColumnHeader({
                                     column={column}
                                     position={index + 1}
                                     disabled={isLast}
-                                    label="Mover a la derecha"
+                                    label={t('board.column.move_right')}
+                                    ariaLabel={t('board.column.move_right_label', { column: column.name })}
                                 >
                                     <ArrowRight aria-hidden="true" className="size-4 text-text-subtle" />
                                 </MoveItem>
@@ -127,7 +130,7 @@ export default function ColumnHeader({
                             }}
                         >
                             <Minimize2 aria-hidden="true" className="size-4 text-text-subtle" />
-                            Contraer columna
+                            {t('board.column.collapse')}
                         </MenuItem>
                         {canConfigure && (
                             <>
@@ -139,7 +142,7 @@ export default function ColumnHeader({
                                     }}
                                 >
                                     <Archive aria-hidden="true" className="size-4 text-text-subtle" />
-                                    Archivar columna
+                                    {t('board.column.archive')}
                                 </MenuItem>
                             </>
                         )}
@@ -162,7 +165,7 @@ function ColumnName({ column, canRename, onRename }: { column: Column; canRename
             <button
                 type="button"
                 onClick={onRename}
-                aria-label={`${column.name}: cambiar el nombre`}
+                aria-label={t('board.column.rename', { column: column.name })}
                 className="group/name -ml-1 flex min-w-0 cursor-text items-center gap-1.5 rounded-md px-1 py-1 text-left
                     max-sm:min-h-11
                     transition-colors hover:bg-surface-hover"
@@ -186,8 +189,8 @@ interface CardCountProps {
 
 /** The cards a column holds; while filtering, how many of them match ("3 de 12"). */
 export function CardCount({ visible, total, filtering, className = '' }: CardCountProps) {
-    const text = filtering ? `${visible} de ${total}` : `${visible}`;
-    const noun = (filtering ? total : visible) === 1 ? 'tarjeta' : 'tarjetas';
+    const text = filtering ? t('board.column.count_filtered', { visible, total }) : `${visible}`;
+    const noun = tc('board.column.cards_noun', filtering ? total : visible);
 
     return (
         <span className={`shrink-0 text-xs tabular-nums text-text-subtle ${className}`}>
@@ -202,10 +205,11 @@ interface MoveItemProps {
     position: number;
     disabled: boolean;
     label: string;
+    ariaLabel: string;
     children: React.ReactNode;
 }
 
-function MoveItem({ column, position, disabled, label, children }: MoveItemProps) {
+function MoveItem({ column, position, disabled, label, ariaLabel, children }: MoveItemProps) {
     return (
         <Link
             href={`/columns/${column.id}/position`}
@@ -214,7 +218,7 @@ function MoveItem({ column, position, disabled, label, children }: MoveItemProps
             as="button"
             preserveScroll
             disabled={disabled}
-            aria-label={`${label}: ${column.name}`}
+            aria-label={ariaLabel}
             className={`${menuItemClasses} disabled:pointer-events-none disabled:opacity-40`}
         >
             {children}

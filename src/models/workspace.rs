@@ -5,6 +5,7 @@ use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
+use crate::lang::t;
 use crate::models::{Board, BoardMembership, BoardRole, Invitation, User};
 
 #[model]
@@ -136,7 +137,7 @@ impl WorkspacePolicy {
         Ok(if workspace.has_member(user).await? {
             Access::allow()
         } else {
-            Access::deny("No tienes acceso a este espacio de trabajo.")
+            Access::deny(t("access.workspace"))
         })
     }
 
@@ -144,7 +145,7 @@ impl WorkspacePolicy {
         Ok(if workspace.has_admin(user).await? {
             Access::allow()
         } else {
-            Access::deny("Solo los administradores del espacio pueden gestionar sus miembros.")
+            Access::deny(t("access.manage_members"))
         })
     }
 }

@@ -1,3 +1,4 @@
+use app::lang::Locale;
 use app::models::{
     Board, BoardMembership, BoardRole, BoardVisibility, Card, Column, Comment, Membership, User, Workspace,
     WorkspaceRole,
@@ -90,6 +91,24 @@ async fn outsiders_cannot_see_the_members_page(app: Application) -> laravel::Res
         .acting_as(&outsider)
         .await
         .assert_forbidden();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn members_do_not_see_each_others_language(app: Application) -> laravel::Result<()> {
+    let admin = User::factory().create().await?;
+    let member = create!(User::factory() { locale: Locale::En }).await?;
+    let workspace = workspace_with(&admin, WorkspaceRole::Admin).await?;
+    add_member(&workspace, &member, WorkspaceRole::Member).await?;
+
+    app.get(format!("/workspaces/{}/members", workspace.id))
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .has_count("members", 2)
+        .missing("members.0.locale")
+        .missing("members.1.locale");
 
     Ok(())
 }

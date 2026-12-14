@@ -1,4 +1,5 @@
 import type { Attachment, Card, LabelColour } from '../../types';
+import { t } from '../i18n';
 import { changeCard } from './changeCard';
 
 export function hasCover(card: Card): boolean {
@@ -14,7 +15,7 @@ export function setColourCover(card: Card, colour: LabelColour) {
         url: `/cards/${card.id}/cover`,
         data: { colour },
         apply: (shown) => ({ ...shown, cover_colour: colour, cover_attachment_id: null }),
-        failure: 'No se ha cambiado la portada',
+        failure: t('card.cover.change_failed'),
     });
 }
 
@@ -27,7 +28,7 @@ export function setImageCover(card: Card, image: Attachment) {
         url: `/cards/${card.id}/cover`,
         data: { attachment_id: image.id },
         apply: (shown) => ({ ...shown, cover_colour: null, cover_attachment_id: image.id }),
-        failure: 'No se ha cambiado la portada',
+        failure: t('card.cover.change_failed'),
     });
 }
 
@@ -36,6 +37,6 @@ export function removeCover(card: Card) {
         method: 'delete',
         url: `/cards/${card.id}/cover`,
         apply: (shown) => ({ ...shown, cover_colour: null, cover_attachment_id: null }),
-        failure: 'No se ha quitado la portada',
+        failure: t('card.cover.remove_failed'),
     });
 }

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 
 import type { SharedProps } from '../../types';
+import { t } from '../i18n';
 import { isTyping } from '../isTyping';
 import Button from './Button';
 import IconButton from './IconButton';
@@ -154,7 +155,7 @@ export default function Toast({
                     {action.label}
                 </Button>
             )}
-            <IconButton label="Cerrar aviso" size="sm" onClick={onDismiss}>
+            <IconButton label={t('layout.ui.dismiss_toast')} size="sm" onClick={onDismiss}>
                 <X aria-hidden="true" className="size-4" />
             </IconButton>
         </div>
