@@ -15,6 +15,13 @@ async fn a_call_without_a_token_is_challenged(app: Application) -> laravel::Resu
         .assert_unauthorized()
         .assert_header_contains("www-authenticate", "Bearer");
 
+    app.post("/mcp")
+        .header("accept", "text/html")
+        .json(discover())
+        .await
+        .assert_unauthorized()
+        .assert_header_contains("www-authenticate", "Bearer");
+
     Ok(())
 }
 
@@ -312,6 +319,33 @@ async fn get_my_context_lists_only_what_the_connection_reaches(app: Application)
         .assert_json_path_where("result.content.0.text", |text: String| text.contains(&user.email));
 
     assert!(AccessToken::find_or_fail(token.id).await?.last_used_at.is_some());
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_read_only_connection_says_so_and_still_reads(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let (secret, hash) = AccessToken::generate();
+    create!(AccessToken::factory().read_only() { user: &user, token_hash: &hash }).await?;
+
+    app.post("/mcp")
+        .token(&secret)
+        .json(call(1, "tools/list", json!({})))
+        .await
+        .assert_ok()
+        .assert_json_path("result.tools.0.name", "get_my_context");
+
+    app.post("/mcp")
+        .token(&secret)
+        .json(call(
+            2,
+            "tools/call",
+            json!({ "name": "get_my_context", "arguments": {} }),
+        ))
+        .await
+        .assert_ok()
+        .assert_json_path("result.structuredContent.scope", "read");
 
     Ok(())
 }

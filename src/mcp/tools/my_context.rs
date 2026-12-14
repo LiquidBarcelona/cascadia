@@ -4,7 +4,7 @@ use laravel::prelude::*;
 use serde::Serialize;
 use serde_json::{Value, json};
 
-use crate::http::handlers::workspaces;
+use crate::http::handlers::workspaces::{self, FavouritableBoard};
 use crate::mcp::Connection;
 use crate::mcp::tools::{Annotations, Tool, output};
 use crate::models::{Board, BoardVisit, TokenScope, User, Workspace};
@@ -117,13 +117,7 @@ struct Ranking {
 
 impl Ranking {
     async fn for_user(user: &User) -> laravel::Result<Self> {
-        let favourites = user
-            .favourite_boards()
-            .get()
-            .await?
-            .iter()
-            .map(|board| board.id)
-            .collect();
+        let favourites = FavouritableBoard::ids_of(user).await?;
         let visits = user
             .visited_boards()
             .query()
