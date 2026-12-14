@@ -5,6 +5,7 @@ pub mod locale;
 pub mod mcp;
 pub mod my_tasks;
 pub mod notifications;
+pub mod oauth;
 pub mod registrations;
 pub mod search;
 pub mod sessions;

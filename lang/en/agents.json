@@ -87,5 +87,21 @@
         "revoke_label": "Revoke the token :name",
         "not_revoked": "The token :name could not be revoked",
         "not_restored": "The token :name could not be restored"
+    },
+    "consent": {
+        "title": ":client wants to connect to your account",
+        "lead": "It acts as you: it sees what you see and can only do what your role allows.",
+        "returns_to": "When you allow it, you go back to :host",
+        "local_warning": "This application runs on your computer. Only authorize it if you started it yourself.",
+        "permission": "Permission",
+        "workspaces": "Workspaces",
+        "future_workspaces": "Also the ones I create or am invited to in the future",
+        "no_workspaces": "You aren't in any workspace yet.",
+        "allow": "Allow",
+        "cancel": "Cancel",
+        "signed_in_as": "Signed in as :name",
+        "unknown_client": "This agent is not registered with Cascadia. Add the connector again from the agent.",
+        "unknown_callback": "The return address does not match any this agent registered.",
+        "tampered": "The agent’s request arrived incomplete. Try again from the agent."
     }
 }

@@ -818,6 +818,7 @@ dependencies = [
 name = "cascadia-rs"
 version = "0.1.0"
 dependencies = [
+ "base64 0.23.1",
  "hex",
  "laravel-rust",
  "mimalloc",
@@ -827,6 +828,7 @@ dependencies = [
  "thiserror",
  "tokio",
  "tracing",
+ "url",
 ]
 
 [[package]]

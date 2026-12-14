@@ -87,5 +87,21 @@
         "revoke_label": "Revocar el token :name",
         "not_revoked": "No se ha podido revocar el token :name",
         "not_restored": "No se ha podido restaurar el token :name"
+    },
+    "consent": {
+        "title": ":client quiere conectarse a tu cuenta",
+        "lead": "Actuará en tu nombre: verá lo que tú ves y solo podrá hacer lo que tu rol permita.",
+        "returns_to": "Al autorizar volverás a :host",
+        "local_warning": "Esta aplicación se ejecuta en tu ordenador. Autorízala solo si la has iniciado tú.",
+        "permission": "Permiso",
+        "workspaces": "Espacios de trabajo",
+        "future_workspaces": "También los que cree o a los que me inviten en el futuro",
+        "no_workspaces": "Todavía no estás en ningún espacio de trabajo.",
+        "allow": "Permitir",
+        "cancel": "Cancelar",
+        "signed_in_as": "Has iniciado sesión como :name",
+        "unknown_client": "Este agente no está registrado en Cascadia. Vuelve a añadir el conector desde el agente.",
+        "unknown_callback": "La dirección de vuelta no coincide con ninguna de las que registró este agente.",
+        "tampered": "La petición del agente ha llegado incompleta. Vuelve a intentarlo desde el agente."
     }
 }

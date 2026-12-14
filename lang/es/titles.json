@@ -9,5 +9,6 @@
     "board_settings": "Configuración de :board",
     "new_board": "Nuevo tablero",
     "board_activity": "Actividad de :board",
-    "agents": "Agentes de IA"
+    "agents": "Agentes de IA",
+    "authorize": "Autorizar un agente"
 }

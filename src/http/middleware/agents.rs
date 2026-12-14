@@ -6,6 +6,7 @@ use serde_json::json;
 
 use crate::http::guards::{AccessTokens, presented_token};
 use crate::http::handlers::mcp;
+use crate::oauth;
 
 /// Calls a connection may make in a minute, counted per token rather than per person, so one
 /// runaway agent cannot starve the others.
@@ -64,7 +65,13 @@ fn challenge() -> Response {
         "error_description": "Send a Cascadia access token in the Authorization: Bearer header.",
     }))
     .with_status(StatusCode::UNAUTHORIZED)
-    .with_header("www-authenticate", r#"Bearer scope="read write""#)
+    .with_header(
+        "www-authenticate",
+        format!(
+            r#"Bearer resource_metadata="{}", scope="read write""#,
+            oauth::resource_metadata_url()
+        ),
+    )
     .into_response()
 }
 

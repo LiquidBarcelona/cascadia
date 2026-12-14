@@ -9,5 +9,6 @@
     "board_settings": ":board settings",
     "new_board": "New board",
     "board_activity": ":board activity",
-    "agents": "AI agents"
+    "agents": "AI agents",
+    "authorize": "Authorize an agent"
 }
