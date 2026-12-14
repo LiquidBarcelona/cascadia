@@ -35,7 +35,9 @@ pub async fn store(
     let workspace_ids = if input.all_workspaces {
         None
     } else {
-        let chosen = input.workspace_ids.unwrap_or_default();
+        let mut chosen = input.workspace_ids.unwrap_or_default();
+        chosen.sort_unstable();
+        chosen.dedup();
         let reachable = user
             .workspaces()
             .query()

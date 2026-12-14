@@ -6,7 +6,6 @@
         "title": "Conectar un agente",
         "url_label": "URL del servidor",
         "agents_label": "Agente",
-        "copy": "Copiar",
         "copy_label": "Copiar :what",
         "copied": "Copiado.",
         "copy_failed": "No se ha podido copiar. Selecciónalo y cópialo a mano.",

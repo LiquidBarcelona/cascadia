@@ -25,7 +25,7 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
         "settings/Agents",
         props! {
             mcp_url => laravel::url::to("/mcp"),
-            workspaces => workspaces.iter().map(|workspace| json!({ "id": workspace.id, "name": workspace.name })).collect::<Vec<_>>(),
+            workspaces => workspaces.iter().map(summary).collect::<Vec<_>>(),
             tokens,
         },
     ))
@@ -38,7 +38,7 @@ fn listed(token: &AccessToken, workspaces: &[Workspace]) -> Value {
         workspaces
             .iter()
             .filter(|workspace| ids.contains(&workspace.id))
-            .map(|workspace| json!({ "id": workspace.id, "name": workspace.name }))
+            .map(summary)
             .collect::<Vec<_>>()
     });
 
@@ -50,4 +50,8 @@ fn listed(token: &AccessToken, workspaces: &[Workspace]) -> Value {
         "created_at": token.created_at,
         "last_used_at": token.last_used_at,
     })
+}
+
+fn summary(workspace: &Workspace) -> Value {
+    json!({ "id": workspace.id, "name": workspace.name })
 }

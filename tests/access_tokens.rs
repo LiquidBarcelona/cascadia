@@ -67,7 +67,7 @@ async fn a_person_creates_a_token_for_chosen_workspaces_and_sees_it_once(app: Ap
             "name": "Script de informes",
             "scope": "read",
             "all_workspaces": "0",
-            "workspace_ids": [studio.id.to_string()],
+            "workspace_ids": [studio.id.to_string(), studio.id.to_string()],
         }))
         .follow_redirects()
         .await;
