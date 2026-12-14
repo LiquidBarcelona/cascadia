@@ -4,6 +4,8 @@
 //! application's own URL and the only resource is the MCP endpoint, written exactly as the person
 //! pastes it into their agent.
 
+pub mod client_metadata;
+
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use sha2::{Digest, Sha256};
@@ -12,7 +14,7 @@ use url::{Host, Url};
 /// Granted together with `write`, which includes it.
 pub const READ: &str = "read";
 pub const WRITE: &str = "write";
-/// Asked for by clients that want a refresh token. Accepted, ignored for now.
+/// Asked for by clients that want a refresh token, so they outlive the access token's hour.
 pub const OFFLINE_ACCESS: &str = "offline_access";
 
 pub fn issuer() -> String {

@@ -1,9 +1,11 @@
 use app::models::{
-    AccessToken, AuthorizationCode, Membership, OauthClient, TokenKind, TokenScope, User, Workspace, WorkspaceRole,
+    AccessToken, AuthorizationCode, Membership, OauthClient, RefreshToken, TokenKind, TokenScope, User, Workspace,
+    WorkspaceRole,
 };
 use app::oauth;
 use laravel::db::Json;
-use laravel::model::{create, joined};
+use laravel::http::client;
+use laravel::model::{create, joined, update};
 use laravel::testing::TestResponse;
 use laravel::testing::prelude::*;
 use laravel::time::{Dates, ToSpan};
@@ -466,7 +468,13 @@ async fn a_code_only_works_for_the_client_and_the_callback_it_was_issued_for(app
     .assert_status(400)
     .assert_json_path("error", "invalid_grant");
 
+    // A code is not a refresh token, and neither is anything else this server does not grant...
     exchange(&app, &client, &[("code", &code), ("grant_type", "refresh_token")])
+        .await
+        .assert_status(400)
+        .assert_json_path("error", "invalid_grant");
+
+    exchange(&app, &client, &[("code", &code), ("grant_type", "password")])
         .await
         .assert_status(400)
         .assert_json_path("error", "unsupported_grant_type");
@@ -667,6 +675,10 @@ async fn a_callback_that_hides_a_fragment_or_credentials_is_not_the_registered_o
 }
 
 const CALLBACK: &str = "https://claude.ai/api/mcp/auth_callback";
+/// A `client_id` that is a Client ID Metadata Document, which Cascadia downloads to learn who the
+/// agent is. It is an address and not a name so that no test ever waits on DNS; 203.0.113.0/24 is
+/// the range reserved for documentation, so it is public and belongs to nobody.
+const DOCUMENT: &str = "https://203.0.113.10/client-metadata.json";
 const VERIFIER: &str = "a-verifier-long-enough-to-be-a-real-one-0123456789";
 
 async fn claude() -> laravel::Result<OauthClient> {
@@ -696,11 +708,15 @@ async fn workspace_of(user: &User, name: &str) -> laravel::Result<Workspace> {
 /// The address an agent sends a person to, with the given parameters replaced. An empty value
 /// drops the parameter.
 fn authorize(client: &OauthClient, changes: &[(&str, &str)]) -> String {
+    authorize_as(&client.client_id, changes)
+}
+
+fn authorize_as(client_id: &str, changes: &[(&str, &str)]) -> String {
     let challenge = oauth::challenge_for(VERIFIER);
     let resource = url::to("/mcp");
     let mut query = vec![
         ("response_type", "code"),
-        ("client_id", client.client_id.as_str()),
+        ("client_id", client_id),
         ("redirect_uri", CALLBACK),
         ("code_challenge", challenge.as_str()),
         ("code_challenge_method", "S256"),
@@ -800,4 +816,234 @@ fn token_in(response: &TestResponse) -> String {
 
 fn discovery() -> Value {
     json!({ "jsonrpc": "2.0", "id": 1, "method": "server/discover" })
+}
+
+#[laravel::test]
+async fn an_agent_that_asks_to_stay_connected_also_gets_a_refresh_token(app: Application) -> laravel::Result<()> {
+    let client = claude().await?;
+    let user = User::factory().create().await?;
+    let code = approved(&app, &user, &client, json!({ "offline_access": true })).await?;
+
+    let issued = exchange(&app, &client, &[("code", &code)]).await;
+    issued
+        .assert_ok()
+        .assert_json_path("scope", "read write offline_access");
+    assert!(
+        issued.json()["refresh_token"]
+            .as_str()
+            .is_some_and(|secret| secret.len() > 20),
+        "no refresh token in {}",
+        issued.json()
+    );
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_refresh_token_rotates_on_every_use(app: Application) -> laravel::Result<()> {
+    let client = claude().await?;
+    let user = User::factory().create().await?;
+    let connected = connected(&app, &user, &client).await?;
+
+    let refreshed = refresh(&app, &client, &connected.1).await;
+    refreshed.assert_ok().assert_json_path("expires_in", 3600);
+    let (token, rotated) = credentials_in(&refreshed);
+    assert_ne!(rotated, connected.1, "the refresh token did not rotate");
+
+    app.post("/mcp").token(&token).json(discovery()).await.assert_ok();
+    refresh(&app, &client, &rotated).await.assert_ok();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn reusing_a_rotated_refresh_token_cuts_the_whole_connection(app: Application) -> laravel::Result<()> {
+    let client = claude().await?;
+    let user = User::factory().create().await?;
+    let (_, refresh_token) = connected(&app, &user, &client).await?;
+
+    let (token, rotated) = credentials_in(&refresh(&app, &client, &refresh_token).await);
+    app.post("/mcp").token(&token).json(discovery()).await.assert_ok();
+
+    refresh(&app, &client, &refresh_token)
+        .await
+        .assert_status(400)
+        .assert_json_path("error", "invalid_grant");
+
+    app.post("/mcp")
+        .token(&token)
+        .json(discovery())
+        .await
+        .assert_unauthorized();
+    refresh(&app, &client, &rotated)
+        .await
+        .assert_status(400)
+        .assert_json_path("error", "invalid_grant");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_dead_refresh_token_is_refused(app: Application) -> laravel::Result<()> {
+    let client = claude().await?;
+    let stranger = create!(OauthClient::factory() { name: "Otro" }).await?;
+    let user = User::factory().create().await?;
+    let (_, refresh_token) = connected(&app, &user, &client).await?;
+
+    refresh(&app, &client, "cas_rt_nothing-like-a-real-one")
+        .await
+        .assert_status(400)
+        .assert_json_path("error", "invalid_grant");
+
+    refresh(&app, &stranger, &refresh_token)
+        .await
+        .assert_status(400)
+        .assert_json_path("error", "invalid_grant");
+
+    let mut stored = RefreshToken::query().first().await?.expect("the refresh token");
+    update!(stored {
+        expires_at: laravel::now().minus(1.seconds())
+    })
+    .await?;
+
+    refresh(&app, &client, &refresh_token)
+        .await
+        .assert_status(400)
+        .assert_json_path("error", "invalid_grant");
+
+    Ok(())
+}
+
+/// Walks the whole flow with `offline_access` and returns the access and refresh tokens the
+/// agent ends up holding.
+async fn connected(app: &Application, user: &User, client: &OauthClient) -> laravel::Result<(String, String)> {
+    let code = approved(app, user, client, json!({ "offline_access": true })).await?;
+
+    Ok(credentials_in(&exchange(app, client, &[("code", &code)]).await))
+}
+
+/// The refresh an agent sends when its hour is up.
+async fn refresh(app: &Application, client: &OauthClient, refresh_token: &str) -> TestResponse {
+    app.post("/oauth/token")
+        .form([
+            ("grant_type", "refresh_token"),
+            ("refresh_token", refresh_token),
+            ("client_id", client.client_id.as_str()),
+            ("resource", &url::to("/mcp")),
+        ])
+        .await
+}
+
+fn credentials_in(response: &TestResponse) -> (String, String) {
+    let answer = response.assert_ok().json();
+
+    (
+        answer["access_token"].as_str().expect("an access token").to_string(),
+        answer["refresh_token"].as_str().expect("a refresh token").to_string(),
+    )
+}
+
+#[laravel::test]
+async fn an_agent_identified_by_its_metadata_document_is_fetched_and_remembered(
+    app: Application,
+) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let http = client::fake().with(
+        "203.0.113.10/client-metadata.json",
+        json!({
+            "client_id": DOCUMENT,
+            "client_name": "Claude",
+            "logo_uri": "https://203.0.113.10/logo.png",
+            "redirect_uris": [CALLBACK],
+        }),
+    );
+
+    app.get(authorize_as(DOCUMENT, &[]))
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("oauth/Authorize")
+        .equals("client.name", "Claude")
+        .equals("client.logo_uri", "https://203.0.113.10/logo.png");
+
+    // The document is kept, so the next person to authorize this agent does not wait for it...
+    app.get(authorize_as(DOCUMENT, &[])).acting_as(&user).await.assert_ok();
+    http.assert_sent_count(1);
+
+    let client = OauthClient::registered(DOCUMENT).await?.expect("the client was kept");
+    assert_eq!(client.name, "Claude");
+    assert_eq!(client.redirect_uris.as_slice(), [CALLBACK.to_string()]);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_metadata_document_only_allows_the_callbacks_it_names(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let _http = client::fake().with(
+        "203.0.113.10/*",
+        json!({ "client_id": DOCUMENT, "client_name": "Claude", "redirect_uris": [CALLBACK] }),
+    );
+
+    app.get(authorize_as(
+        DOCUMENT,
+        &[("redirect_uri", "https://evil.example.com/callback")],
+    ))
+    .acting_as(&user)
+    .await
+    .assert_status(400);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_metadata_document_on_a_private_address_is_never_fetched(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let http = client::fake().with("*", json!({ "client_id": "x", "redirect_uris": [CALLBACK] }));
+
+    for client_id in [
+        "https://192.168.10.5/client-metadata.json",
+        "https://127.0.0.1/client-metadata.json",
+        "https://[::1]/client-metadata.json",
+        "https://169.254.169.254/latest/meta-data",
+        // A name, resolved before anything is sent...
+        "https://localhost/client-metadata.json",
+        "https://10.0.0.1/client-metadata.json",
+        "http://203.0.113.10/client-metadata.json",
+    ] {
+        app.get(authorize_as(client_id, &[]))
+            .acting_as(&user)
+            .await
+            .assert_status(400);
+    }
+
+    http.assert_nothing_sent();
+    assert_eq!(OauthClient::query().count().await?, 0);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_metadata_document_that_does_not_answer_for_itself_is_refused(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    for document in [
+        json!({ "client_id": "https://203.0.113.11/other", "redirect_uris": [CALLBACK] }),
+        json!({ "client_id": DOCUMENT, "redirect_uris": [] }),
+        json!({ "client_id": DOCUMENT, "redirect_uris": ["http://203.0.113.10/callback"] }),
+        json!({ "client_id": DOCUMENT }),
+        json!("not a document at all"),
+    ] {
+        let _http = client::fake().with("203.0.113.10/*", document);
+
+        app.get(authorize_as(DOCUMENT, &[]))
+            .acting_as(&user)
+            .await
+            .assert_status(400);
+    }
+
+    assert_eq!(OauthClient::query().count().await?, 0);
+
+    Ok(())
 }

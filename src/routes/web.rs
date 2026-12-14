@@ -35,6 +35,7 @@ pub fn routes(route: &mut Router) {
             "/access-tokens/{access_token}/revocation",
             agents::tokens::revocations::destroy,
         );
+        route.delete("/connections/{access_token}", agents::connections::destroy);
 
         route.put("/notifications/{notification}", notifications::update);
         route.post("/notifications/read", notifications::reads::store);

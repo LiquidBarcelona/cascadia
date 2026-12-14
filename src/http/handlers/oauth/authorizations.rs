@@ -60,6 +60,7 @@ pub async fn create(
                 "code_challenge": asked.code_challenge,
                 "state": asked.state,
                 "resource": asked.resource,
+                "offline_access": asked.wants_offline_access(),
             }),
         },
     )
@@ -79,6 +80,8 @@ pub struct Decision {
     resource: Option<String>,
     decision: Option<String>,
     scope: Option<TokenScope>,
+    #[serde(default)]
+    offline_access: bool,
     #[serde(default)]
     include_future: bool,
     #[serde(default)]
@@ -125,6 +128,7 @@ pub async fn store(
         redirect_uri: &redirect_uri,
         code_challenge: challenge,
         scope: decision.scope.unwrap_or(TokenScope::Write),
+        offline_access: decision.offline_access,
         workspace_ids: reached_workspaces(&user, &decision.workspace_ids, decision.include_future).await?,
         expires_at: AuthorizationCode::expiry(),
     })
@@ -162,6 +166,15 @@ async fn reached_workspaces(
 }
 
 impl Authorization {
+    /// Whether the agent asked to stay connected past the hour its access token lasts.
+    fn wants_offline_access(&self) -> bool {
+        self.scope
+            .as_deref()
+            .unwrap_or_default()
+            .split_whitespace()
+            .any(|asked| asked == oauth::OFFLINE_ACCESS)
+    }
+
     /// What is wrong with the request: the code the agent reads and the sentence it shows.
     fn fault(&self) -> Option<(&'static str, &'static str)> {
         if self.response_type.as_deref() != Some("code") {
@@ -217,7 +230,7 @@ fn permission_asked(scope: Option<&str>) -> TokenScope {
 /// an agent nor one of its registered callbacks is shown as a page: sending the person on would
 /// mean trusting an address nobody registered.
 async fn agent_of(client_id: Option<&str>, asked_uri: Option<&str>) -> laravel::Result<(OauthClient, String)> {
-    let Some(client) = OauthClient::registered(client_id.unwrap_or_default()).await? else {
+    let Some(client) = OauthClient::connecting(client_id.unwrap_or_default()).await? else {
         laravel::abort!(400, t("agents.consent.unknown_client"));
     };
 

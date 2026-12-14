@@ -20,5 +20,6 @@
     "column_archived": "You archived the column :column.",
     "column_restored": "You restored the column :column.",
     "token_revoked": "You revoked the token :token.",
-    "token_restored": "You restored the token :token."
+    "token_restored": "You restored the token :token.",
+    "agent_disconnected": "You disconnected :agent."
 }

@@ -53,7 +53,22 @@
         "denied_question": "The agent says it has no permission",
         "denied_answer": "The agent can never do more than you: check your role on that board. Also, a read-only connection cannot change anything, and it only reaches the workspaces you authorized. If you need more, create a new token with the permission and workspaces you need.",
         "remove_question": "I want to remove access",
-        "remove_answer": "Revoke its token in the list below: the agent loses access on its next request. If you connected it by signing in, also remove it from the agent's connector settings."
+        "remove_answer": "If you connected it by signing in, press “Disconnect” in “Connected agents”: it loses access on its next request. If it uses a personal token, revoke it in the list below."
+    },
+    "connections": {
+        "title": "Connected agents",
+        "intro": "The agents you authorized by signing in. Disconnecting one cuts its access at once.",
+        "none": "You have not connected any agent yet.",
+        "list_label": "Your connected agents",
+        "every_workspace": "All workspaces",
+        "connected": "Connected :when",
+        "last_used": "Last used :when",
+        "never_used": "Not used yet",
+        "disconnect": "Disconnect",
+        "disconnect_label": "Disconnect :name",
+        "disconnect_title": "Disconnect :name?",
+        "disconnect_message": "The agent loses access at once. To use it again you will have to authorize it one more time.",
+        "disconnect_failed": ":name could not be disconnected"
     },
     "tokens": {
         "title": "Personal tokens",

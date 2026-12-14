@@ -1,7 +1,10 @@
-use app::models::{AccessToken, Membership, TokenKind, TokenScope, User, Workspace, WorkspaceRole};
+use app::models::{
+    AccessToken, Membership, OauthClient, RefreshToken, TokenKind, TokenScope, User, Workspace, WorkspaceRole,
+};
 use laravel::db::Json;
 use laravel::model::{create, joined};
 use laravel::testing::prelude::*;
+use laravel::time::ToSpan;
 use laravel::url;
 use serde_json::json;
 
@@ -218,4 +221,134 @@ fn secret_in(page: &str) -> String {
         .chars()
         .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
         .collect()
+}
+
+#[laravel::test]
+async fn the_agents_page_lists_the_connections_i_authorized(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let studio = workspace_of(&user, "Estudio").await?;
+    let (claude, connection, _) = connection_of(&user, Some(studio.id)).await?;
+    // A connection whose hour ran out with nothing left to refresh it is over...
+    let (_, expired, _) = connection_of(&user, None).await?;
+    let mut expired = expired;
+    laravel::model::update!(expired {
+        expires_at: Some(laravel::now().minus(1.hours()))
+    })
+    .await?;
+    let mut spent = RefreshToken::first_where(RefreshToken::access_token_id.eq(expired.id))
+        .await?
+        .expect("its refresh token");
+    laravel::model::update!(spent {
+        used_at: laravel::now()
+    })
+    .await?;
+    AccessToken::factory().create().await?;
+
+    app.get("/settings/agents")
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("settings/Agents")
+        .has_count("connections", 1)
+        .equals("connections.0.id", connection.id)
+        .equals("connections.0.name", claude.name)
+        .equals("connections.0.logo_uri", "https://claude.ai/logo.png")
+        .equals("connections.0.scope", "write")
+        .equals("connections.0.workspaces.0.name", "Estudio")
+        .has_count("tokens", 0)
+        .missing("connections.0.token_hash");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn disconnecting_an_agent_cuts_it_off_at_once(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let (_, connection, secret) = connection_of(&user, None).await?;
+
+    app.post("/mcp")
+        .token(&secret)
+        .json(json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                      "params": { "name": "get_my_context", "arguments": {} } }))
+        .await
+        .assert_ok();
+
+    app.delete(format!("/connections/{}", connection.id))
+        .acting_as(&user)
+        .await
+        .assert_redirect_to("/settings/agents");
+
+    app.post("/mcp")
+        .token(&secret)
+        .json(json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                      "params": { "name": "get_my_context", "arguments": {} } }))
+        .await
+        .assert_unauthorized();
+
+    let refresh = RefreshToken::query().first().await?.expect("the refresh token");
+    assert!(
+        refresh.revoked_at.is_some(),
+        "the refresh token outlived the connection"
+    );
+
+    app.get("/settings/agents")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .has_count("connections", 0);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn nobody_else_can_disconnect_my_agent(app: Application) -> laravel::Result<()> {
+    let owner = User::factory().create().await?;
+    let stranger = User::factory().create().await?;
+    let (_, connection, _) = connection_of(&owner, None).await?;
+    let personal = create!(AccessToken::factory() { user: &owner }).await?;
+
+    app.delete(format!("/connections/{}", connection.id))
+        .acting_as(&stranger)
+        .await
+        .assert_forbidden();
+
+    // A personal token is revoked from its own list, not disconnected as an agent...
+    app.delete(format!("/connections/{}", personal.id))
+        .acting_as(&owner)
+        .await
+        .assert_not_found();
+
+    app.post(format!("/access-tokens/{}/revocation", connection.id))
+        .acting_as(&owner)
+        .await
+        .assert_not_found();
+
+    assert_eq!(AccessToken::find_or_fail(connection.id).await?.revoked_at, None);
+
+    Ok(())
+}
+
+/// An agent the person authorized through OAuth: the client, the connection it holds and the
+/// secret it calls `/mcp` with.
+async fn connection_of(user: &User, workspace: Option<u64>) -> laravel::Result<(OauthClient, AccessToken, String)> {
+    let client = create!(OauthClient::factory() {
+        name: "Claude",
+        logo_uri: Some("https://claude.ai/logo.png".to_string()),
+    })
+    .await?;
+    let (secret, token_hash) = AccessToken::generate();
+    let connection = create!(AccessToken::factory() {
+        user: user,
+        oauth_client_id: Some(client.id),
+        name: &client.name,
+        kind: TokenKind::Oauth,
+        token_hash,
+        workspace_ids: workspace.map(|id| Json(vec![id])),
+        expires_at: Some(laravel::now().plus(1.hours())),
+    })
+    .await?;
+    create!(RefreshToken::factory() { access_token_id: connection.id }).await?;
+
+    Ok((client, connection, secret))
 }
