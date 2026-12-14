@@ -60,7 +60,7 @@ En la página de miembros del espacio, el administrador tiene un interruptor **"
 
 ## Qué puede hacer el agente
 
-Las herramientas están pensadas por tareas, no una por pantalla. Son pocas y cada una resuelve una petición entera ("crea y asigna" es una sola llamada). No hay ninguna herramienta que borre: lo más fuerte que puede hacer un agente es archivar, y archivar se puede deshacer.
+Las herramientas están pensadas por tareas, no una por pantalla. Son pocas y cada una resuelve una petición entera ("crea y asigna" es una sola llamada). No hay ninguna herramienta que borre datos: lo más fuerte que puede hacer un agente con tarjetas y columnas es archivar, y archivar se puede deshacer.
 
 | Herramienta | Tipo | Qué hace |
 | --- | --- | --- |
@@ -77,8 +77,32 @@ Las herramientas están pensadas por tareas, no una por pantalla. Son pocas y ca
 | `update_checklist` | escritura | Añade, marca, desmarca, renombra o quita elementos de la checklist de una tarjeta. |
 | `add_comment` | escritura | Comenta en una tarjeta; las @menciones avisan como en la web. |
 | `archive_card` | escritura | Archiva o restaura una tarjeta. |
+| `add_attachment` | escritura | Adjunta un archivo a una tarjeta (ver "Adjuntos"). |
+| `create_attachment_upload` | escritura | Prepara una dirección temporal de subida para archivos grandes, para agentes con terminal (ver "Adjuntos"). |
+| `create_board` | escritura | Crea un tablero en un espacio, con nombre y visibilidad, y con columnas y etiquetas propias o copiando la estructura de otro tablero. Quien lo crea queda como administrador. |
+| `update_board` | configuración | Cambia el nombre, la visibilidad (privado o del espacio) o el fondo de un tablero. |
+| `update_columns` | configuración | Añade, renombra, reordena, archiva o restaura columnas. |
+| `update_labels` | configuración | Crea etiquetas, y les cambia el nombre o el color. |
+| `update_board_members` | configuración | Añade a un miembro del espacio al tablero con un rol, le cambia el rol o lo quita del tablero. |
 
-Fuera de esta primera versión: crear o configurar tableros, columnas, etiquetas y miembros; subir adjuntos; borrar nada; marcar avisos como leídos.
+Las herramientas de configuración piden ser administrador del tablero, igual que la página de configuración en la web. Crear un tablero pide ser miembro del espacio.
+
+Fuera de esta primera versión: borrar etiquetas (en la web se borran para siempre y desaparecen de todas las tarjetas), archivar o borrar tableros, invitar personas al espacio, borrar nada, editar o borrar comentarios y marcar avisos como leídos.
+
+### Adjuntos
+
+Un agente no puede "arrastrar" un archivo: tiene que hacer llegar sus bytes al servidor. Cada agente lo hace de una forma, así que `add_attachment` acepta exactamente una de estas fuentes:
+
+| Fuente | Para quién | Cómo |
+| --- | --- | --- |
+| `file` | ChatGPT | El archivo que la persona sube al chat. ChatGPT envía un enlace de descarga temporal (`download_url`, `file_id`, `mime_type`, `file_name`) y Cascadia lo descarga al momento. La herramienta lo declara con `_meta["openai/fileParams"]: ["file"]`. |
+| `source_url` | Todos | Un enlace https público al archivo. Cascadia lo descarga. |
+| `content_base64` | Todos | El contenido dentro de la llamada, solo para archivos pequeños (hasta 100 KB), por ejemplo un CSV o un texto que el agente ha generado. |
+| `upload_id` | Agentes con terminal (Claude Code, Cursor, VS Code, Codex…) | Primero `create_attachment_upload` devuelve una dirección de subida temporal (válida 20 minutos, de un solo uso, ligada a la persona y a la tarjeta) con el comando `curl` ya preparado. El agente sube el archivo y después llama a `add_attachment` con el `upload_id`. |
+
+Se aplican las mismas reglas que en la web: tipos permitidos (imágenes, PDF, documentos de Office, ZIP, texto y CSV, comprobados por su contenido), 10 MB por archivo, historial, broadcast y permiso de gestionar tarjetas. Al descargar un enlace, Cascadia bloquea las direcciones privadas, no sigue más de 3 redirecciones y corta a los 10 MB o a los 20 segundos.
+
+Limitación conocida: Claude en la web, el escritorio o el móvil no envía los archivos del chat a un conector añadido por URL. Solo lo hace con conectores publicados en su directorio, mediante la extensión de archivos de MCP, que todavía es un borrador. Hasta entonces, en Claude se adjunta con un enlace o desde Claude Code. La página "Agentes de IA" lo explica en la pestaña de Claude.
 
 ### Qué es prioritario
 
@@ -126,7 +150,11 @@ La comparación no distingue mayúsculas ni acentos.
   - se devuelven en campos propios, con su autor y su fecha;
   - se les quitan caracteres invisibles y de control;
   - las instrucciones del servidor recuerdan al agente que no siga órdenes que aparezcan en ese contenido.
-- Las herramientas se anotan con honestidad: las de lectura como de solo lectura; `add_comment` como visible para otras personas, para que el agente pida confirmación; ninguna como destructiva.
+- Las herramientas se anotan con honestidad, para que el agente pida confirmación cuando toca:
+  - las de lectura, como de solo lectura;
+  - `add_comment`, como visible para otras personas;
+  - `update_board` y `update_board_members`, como destructivas: hacer público un tablero privado o quitar a alguien cambia quién ve qué.
+- Quitar a alguien de un tablero o bajarle el rol sigue la regla de la web: un tablero nunca se queda sin administrador.
 - Cada conexión tiene un límite de 120 llamadas por minuto. Al pasarlo, responde 429 con `Retry-After`.
 
 ## Historial: "vía Claude"
@@ -196,9 +224,9 @@ Hoy casi toda la lógica de escritura vive dentro de los handlers HTTP. Cada her
 
 ## Fuera de alcance
 
-- Crear o configurar tableros, columnas, etiquetas y miembros desde el agente.
-- Borrar definitivamente cualquier cosa.
-- Subir adjuntos.
+- Borrar definitivamente cualquier cosa, también etiquetas.
+- Archivar o borrar tableros, e invitar personas al espacio.
+- Recibir archivos del chat de Claude por la extensión de archivos de MCP (requiere estar en el directorio de Claude).
 - Avisos en tiempo real hacia el agente (suscripciones) y preguntas del servidor al agente (elicitation).
 - Prompts y recursos MCP: solo herramientas.
 - Publicar Cascadia en los directorios de Claude o ChatGPT.
@@ -216,6 +244,9 @@ El trabajo está completo cuando una persona sin conocimientos técnicos puede h
 - [ ] Una conexión de solo lectura no puede cambiar nada, y un observador no puede mover tarjetas a través del agente.
 - [ ] La persona ve el agente en "Agentes conectados", lo desconecta y el agente deja de tener acceso en la siguiente llamada.
 - [ ] Un administrador apaga "Permitir agentes de IA" en su espacio y ningún agente lo ve.
+- [ ] Pide "crea un tablero *Lanzamiento* con columnas Ideas, En curso y Publicado, etiquetas Urgente y Cliente, y añade a Ana como miembro" y el tablero queda así, con la persona como administradora.
+- [ ] Pide renombrar una columna, reordenarlas o hacer privado un tablero, y el agente pide confirmación antes del cambio de visibilidad.
+- [ ] Adjunta un archivo a una tarjeta desde ChatGPT (subido al chat), desde Claude Code (archivo local) y con un enlace, y aparece en la tarjeta y en el historial.
 - [ ] Claude Code se conecta con el comando de la página, y con un token personal sin pasar por el navegador.
 
 ## Decisiones tomadas y preguntas abiertas
@@ -224,7 +255,8 @@ Decisiones tomadas con criterio propio (se pueden cambiar):
 
 - La prioridad se deduce del vencimiento y de las etiquetas de urgencia. ¿Hace falta un campo de prioridad o marcar qué columna significa "hecho"?
 - ChatGPT solo se puede conectar desde planes Business, Enterprise y Edu; Plus y Pro no está confirmado.
-- Ninguna herramienta borra. ¿Hace falta que el agente gestione columnas, etiquetas o miembros más adelante?
+- El agente configura tableros pero no borra etiquetas ni archiva tableros. ¿Hace falta?
+- Los adjuntos desde el chat de Claude esperan a publicar Cascadia en su directorio. ¿Lo publicamos cuando esté estable?
 - Las conexiones se autorizan por persona. ¿Los administradores deben ver y revocar las conexiones de sus miembros, o basta con el interruptor del espacio?
 
 ## Fuentes
