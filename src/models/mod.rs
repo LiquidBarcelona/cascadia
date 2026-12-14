@@ -1,3 +1,4 @@
+mod access_token;
 mod activity;
 mod attachment;
 mod board;
@@ -11,6 +12,7 @@ mod notification;
 mod user;
 mod workspace;
 
+pub use access_token::{AccessToken, AccessTokenFactory, TokenKind, TokenScope};
 pub use activity::{Activity, ActivityFactory, ActivityType};
 pub use attachment::{Attachment, AttachmentFactory};
 pub use board::{
