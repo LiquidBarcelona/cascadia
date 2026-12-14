@@ -35,7 +35,7 @@ pub fn is_allowed_redirect(uri: &str) -> bool {
         return false;
     };
 
-    if url.fragment().is_some() || !url.username().is_empty() || url.password().is_some() {
+    if !carries_nothing_else(&url) {
         return false;
     }
 
@@ -57,7 +57,8 @@ pub fn redirect_matches(registered: &str, asked: &str) -> bool {
         return false;
     };
 
-    is_loopback(&registered)
+    carries_nothing_else(&asked)
+        && is_loopback(&registered)
         && is_loopback(&asked)
         && registered.scheme() == asked.scheme()
         && registered.host() == asked.host()
@@ -75,6 +76,12 @@ pub fn host_of(uri: &str) -> String {
 
 pub fn is_loopback_uri(uri: &str) -> bool {
     Url::parse(uri).is_ok_and(|url| is_loopback(&url))
+}
+
+/// A callback is an address to come back to, nothing more: a fragment or credentials smuggled
+/// into it would be carried along without ever being compared with the registered one.
+fn carries_nothing_else(url: &Url) -> bool {
+    url.fragment().is_none() && url.username().is_empty() && url.password().is_none()
 }
 
 fn is_loopback(url: &Url) -> bool {

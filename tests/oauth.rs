@@ -573,6 +573,99 @@ async fn an_expired_connection_is_challenged_again(app: Application) -> laravel:
     Ok(())
 }
 
+#[laravel::test]
+async fn a_connection_reaches_only_the_workspaces_the_person_chose(app: Application) -> laravel::Result<()> {
+    let client = claude().await?;
+    let user = User::factory().create().await?;
+    let studio = workspace_of(&user, "Estudio").await?;
+    workspace_of(&user, "Taller").await?;
+    let foreign = create!(Workspace::factory() { name: "Ajeno" }).await?;
+
+    let code = approved(
+        &app,
+        &user,
+        &client,
+        json!({ "include_future": false, "workspace_ids": [studio.id, foreign.id] }),
+    )
+    .await?;
+    let token = token_in(&exchange(&app, &client, &[("code", &code)]).await);
+
+    let connection = AccessToken::first_where(AccessToken::token_hash.eq(AccessToken::hash(&token)))
+        .await?
+        .expect("the connection");
+    assert_eq!(connection.workspace_ids, Some(Json(vec![studio.id])));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_connection_that_reaches_no_workspace_is_refused(app: Application) -> laravel::Result<()> {
+    let client = claude().await?;
+    let user = User::factory().create().await?;
+    workspace_of(&user, "Estudio").await?;
+
+    app.post("/oauth/authorize")
+        .acting_as(&user)
+        .from(&authorize(&client, &[]))
+        .json(consent(
+            &client,
+            json!({ "include_future": false, "workspace_ids": [] }),
+        ))
+        .await
+        .assert_invalid(&["workspace_ids"]);
+
+    assert_eq!(AuthorizationCode::query().count().await?, 0);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_consent_that_arrives_tampered_never_becomes_a_code(app: Application) -> laravel::Result<()> {
+    let client = claude().await?;
+    let user = User::factory().create().await?;
+
+    for tampering in [
+        json!({ "code_challenge": "too-short" }),
+        json!({ "code_challenge": Value::Null }),
+        json!({ "resource": "https://example.com/mcp" }),
+    ] {
+        app.post("/oauth/authorize")
+            .acting_as(&user)
+            .from(&authorize(&client, &[]))
+            .json(consent(&client, tampering))
+            .await
+            .assert_status(400);
+    }
+
+    assert_eq!(AuthorizationCode::query().count().await?, 0);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_callback_that_hides_a_fragment_or_credentials_is_not_the_registered_one(
+    app: Application,
+) -> laravel::Result<()> {
+    let client = create!(OauthClient::factory() {
+        name: "Claude Code",
+        redirect_uris: Json(vec!["http://127.0.0.1:1455/callback".to_string()]),
+    })
+    .await?;
+    let user = User::factory().create().await?;
+
+    for asked in [
+        "http://127.0.0.1:52001/callback#somewhere",
+        "http://someone:secret@127.0.0.1:52001/callback",
+    ] {
+        app.get(authorize(&client, &[("redirect_uri", asked)]))
+            .acting_as(&user)
+            .await
+            .assert_status(400);
+    }
+
+    Ok(())
+}
+
 const CALLBACK: &str = "https://claude.ai/api/mcp/auth_callback";
 const VERIFIER: &str = "a-verifier-long-enough-to-be-a-real-one-0123456789";
 
