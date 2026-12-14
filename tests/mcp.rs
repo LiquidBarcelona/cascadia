@@ -190,6 +190,21 @@ async fn a_broken_body_or_an_unknown_method_says_so(app: Application) -> laravel
 
     app.post("/mcp")
         .token(&secret)
+        .json(json!({ "jsonrpc": "2.0", "id": 9 }))
+        .await
+        .assert_bad_request()
+        .assert_json_path("error.code", -32600)
+        .assert_json_path("id", 9);
+
+    app.post("/mcp")
+        .token(&secret)
+        .json(json!([call(10, "server/discover", json!({}))]))
+        .await
+        .assert_bad_request()
+        .assert_json_path("error.code", -32600);
+
+    app.post("/mcp")
+        .token(&secret)
         .json(call(5, "resources/list", json!({})))
         .await
         .assert_ok()

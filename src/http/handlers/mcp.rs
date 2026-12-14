@@ -13,8 +13,9 @@ const AGENTS_PAGE: &str = "/settings/agents";
 /// Everything an agent does goes through one `POST`. The endpoint keeps no state between calls
 /// and always answers JSON, never an event stream.
 pub async fn store(Authenticated(user): Authenticated<User>, request: Request) -> laravel::Result<Response> {
-    let Some(call) = parse(&request) else {
-        return Ok(parse_error());
+    let call = match parse(&request) {
+        Ok(call) => call,
+        Err(answer) => return Ok(answer),
     };
 
     if let Some(version) = request.header("mcp-protocol-version")
@@ -85,8 +86,8 @@ async fn answer(connection: &Connection, call: &protocol::Call) -> laravel::Resu
             None => {
                 return Ok(protocol::failure(
                     id,
-                    protocol::INVALID_REQUEST,
-                    "A tools/call request needs a tool name.",
+                    protocol::INVALID_PARAMS,
+                    "A tools/call request needs a tool name in params.name.",
                     Value::Null,
                 ));
             }
@@ -104,22 +105,41 @@ async fn answer(connection: &Connection, call: &protocol::Call) -> laravel::Resu
     Ok(protocol::result(id, result))
 }
 
-/// The answer to a body that is not a JSON-RPC call. `read_call` sends it too, for a body that
-/// is not even JSON.
+/// The answer to a body that is not JSON at all. `read_call` sends it too, from before the
+/// handler runs.
 pub fn parse_error() -> Response {
     error(
         StatusCode::BAD_REQUEST,
         protocol::failure(
             None,
             protocol::PARSE_ERROR,
-            "The request body is not a valid JSON-RPC call.",
+            "The request body is not valid JSON.",
             Value::Null,
         ),
     )
 }
 
-fn parse(request: &Request) -> Option<protocol::Call> {
-    serde_json::from_slice(request.content()?).ok()
+/// The call a body carries, or the answer a body that isn't one deserves: `-32700` when it is not
+/// even JSON, `-32600` when it is JSON but no call, such as a missing `method` or a batch array.
+fn parse(request: &Request) -> Result<protocol::Call, Response> {
+    let Some(body) = request
+        .content()
+        .and_then(|bytes| serde_json::from_slice::<Value>(bytes).ok())
+    else {
+        return Err(parse_error());
+    };
+
+    serde_json::from_value(body.clone()).map_err(|_| {
+        error(
+            StatusCode::BAD_REQUEST,
+            protocol::failure(
+                body.get("id"),
+                protocol::INVALID_REQUEST,
+                "This is not a JSON-RPC call: it needs a \"method\", and this server takes one call per request, not a batch.",
+                Value::Null,
+            ),
+        )
+    })
 }
 
 /// `Mcp-Method` and `Mcp-Name` let a gateway route a call without reading its body, so they have
