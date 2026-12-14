@@ -304,14 +304,14 @@ async fn get_my_context_lists_only_what_the_connection_reaches(app: Application)
         .assert_json_path("result.structuredContent.workspaces.0.id", authorized.id)
         .assert_json_path(
             "result.structuredContent.workspaces.0.url",
-            format!("http://localhost:8000/workspaces/{}", authorized.id),
+            laravel::url::to(&format!("/workspaces/{}", authorized.id)),
         )
         .assert_json_count_at("result.structuredContent.workspaces.0.boards", 3)
         .assert_json_path("result.structuredContent.workspaces.0.boards.0.id", favourite.id)
         .assert_json_path("result.structuredContent.workspaces.0.boards.0.favourite", true)
         .assert_json_path(
             "result.structuredContent.workspaces.0.boards.0.url",
-            format!("http://localhost:8000/boards/{}", favourite.id),
+            laravel::url::to(&format!("/boards/{}", favourite.id)),
         )
         .assert_json_path("result.structuredContent.workspaces.0.boards.1.id", visited.id)
         .assert_json_path("result.structuredContent.workspaces.0.boards.2.id", open.id)
