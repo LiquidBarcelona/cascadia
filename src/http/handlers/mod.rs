@@ -1,3 +1,4 @@
+pub mod agents;
 pub mod home;
 pub mod invitation_acceptances;
 pub mod locale;

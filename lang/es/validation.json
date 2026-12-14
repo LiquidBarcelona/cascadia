@@ -41,5 +41,8 @@
     "too_many_files": "Puedes subir como máximo 10 archivos a la vez.",
     "file_too_large": "Cada archivo puede ocupar como máximo 10 MB.",
     "column_position_required": "Indica a qué posición mover la columna.",
-    "checklist_item_position_required": "Indica a qué posición mover el elemento."
+    "checklist_item_position_required": "Indica a qué posición mover el elemento.",
+    "token_name_required": "Ponle un nombre al token para reconocerlo después.",
+    "token_scope_required": "Elige un permiso.",
+    "token_workspaces_required": "Elige al menos uno de tus espacios de trabajo."
 }

@@ -267,3 +267,21 @@ export interface Paginator<T> {
     current_page: number;
     last_page: number;
 }
+
+export type TokenScope = 'read' | 'write';
+
+export interface PersonalToken {
+    id: number;
+    name: string;
+    scope: TokenScope;
+    /** `null` reaches every workspace of the person, including future ones. */
+    workspaces: Pick<Workspace, 'id' | 'name'>[] | null;
+    created_at: string;
+    last_used_at: string | null;
+}
+
+/** A token just created: the only time its secret is shown. */
+export interface CreatedToken {
+    name: string;
+    secret: string;
+}

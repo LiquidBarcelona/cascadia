@@ -1,0 +1,92 @@
+{
+    "menu": "AI agents",
+    "title": "AI agents",
+    "intro": "Connect your AI agent to Cascadia and ask it, in plain language, what matters most, to move or create cards, or to set up boards. It works as you: it sees what you see and only does what your role allows.",
+    "connect": {
+        "title": "Connect an agent",
+        "url_label": "Server URL",
+        "agents_label": "Agent",
+        "copy": "Copy",
+        "copy_label": "Copy :what",
+        "copied": "Copied.",
+        "copy_failed": "It could not be copied. Select it and copy it by hand.",
+        "claude": {
+            "tab": "Claude",
+            "lead": "In Claude on the web, desktop or mobile. The button opens Claude with the connector already filled in: press “Add” and then “Connect” to sign in to Cascadia.",
+            "button": "Add to Claude",
+            "team_note": "On Team and Enterprise plans, the organization owner adds the connector and each person presses “Connect”.",
+            "files_note": "Claude does not send the files you upload to the chat to Cascadia yet. To attach a file, give it a link or do it from Claude Code."
+        },
+        "chatgpt": {
+            "tab": "ChatGPT",
+            "lead": "In ChatGPT:",
+            "step_plugins": "Open “Plugins”.",
+            "step_add": "Press “+” and choose “Add custom MCP server”.",
+            "step_paste": "Paste the server URL and sign in to Cascadia.",
+            "plans_note": "Today this only works on Business, Enterprise and Edu plans. ChatGPT does not accept personal tokens."
+        },
+        "claude_code": {
+            "tab": "Claude Code",
+            "lead": "Run this command in your terminal:",
+            "command_label": "the command",
+            "then": "Then type /mcp in Claude Code and choose Cascadia to sign in."
+        },
+        "cursor": {
+            "tab": "Cursor",
+            "lead": "The button opens Cursor and adds Cascadia to your MCP servers. Cursor asks you to sign in the first time.",
+            "button": "Add to Cursor"
+        },
+        "vscode": {
+            "tab": "VS Code",
+            "lead": "The button opens VS Code and adds Cascadia to your MCP servers. VS Code asks you to sign in the first time.",
+            "button": "Add to VS Code"
+        },
+        "others": {
+            "tab": "Others",
+            "lead": "Codex, Gemini CLI and any other agent that speaks MCP: add an HTTP server with the URL above.",
+            "token_hint": "If your agent cannot sign in, create a personal token below and send it in the Authorization: Bearer header."
+        }
+    },
+    "help": {
+        "title": "Common problems",
+        "no_consent_question": "The authorization screen does not appear",
+        "no_consent_answer": "Check that your browser does not block the pop-up and that you are signed in to Cascadia with the right account. If the agent cannot sign in, use a personal token.",
+        "denied_question": "The agent says it has no permission",
+        "denied_answer": "The agent can never do more than you: check your role on that board. Also, a read-only connection cannot change anything, and it only reaches the workspaces you authorized. If you need more, create a new token with the permission and workspaces you need.",
+        "remove_question": "I want to remove access",
+        "remove_answer": "Revoke its token in the list below: the agent loses access on its next request. If you connected it by signing in, also remove it from the agent's connector settings."
+    },
+    "tokens": {
+        "title": "Personal tokens",
+        "intro": "For agents that cannot sign in: scripts, CI or some CLIs. The token acts on your behalf, so keep it like a password.",
+        "name": "Name",
+        "name_placeholder": "For example, Reports script",
+        "scope": "Permission",
+        "scopes": {
+            "read": "Read only",
+            "write": "Read and write"
+        },
+        "scope_descriptions": {
+            "read": "Looks at boards and cards without changing anything.",
+            "write": "Also moves, creates and edits cards and boards."
+        },
+        "workspaces": "Workspaces",
+        "all_workspaces": "All of them, including the ones I create or am invited to later",
+        "chosen_workspaces": "Only these:",
+        "create": "Create token",
+        "created_title": "Token “:name” created",
+        "created_warning": "Copy it now: for your security you will not see it again.",
+        "secret_label": "the token",
+        "command_title": "For Claude Code, without going through the browser:",
+        "list_label": "Your tokens",
+        "none": "You have no personal tokens yet.",
+        "every_workspace": "All workspaces",
+        "created": "Created :when",
+        "last_used": "Last used :when",
+        "never_used": "Not used yet",
+        "revoke": "Revoke",
+        "revoke_label": "Revoke the token :name",
+        "not_revoked": "The token :name could not be revoked",
+        "not_restored": "The token :name could not be restored"
+    }
+}

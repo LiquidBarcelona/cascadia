@@ -1,3 +1,4 @@
+use laravel::auth::{Access, policy};
 use laravel::db::{Condition, Json};
 use laravel::model::{BelongsTo, Faker, IntoCreate, create, factory, model, update};
 use laravel::prelude::*;
@@ -5,6 +6,7 @@ use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
+use crate::lang::t;
 use crate::models::{User, Workspace};
 
 /// A bearer token an AI agent sends to `/mcp`. Only the hash is stored, so a leaked database
@@ -73,6 +75,20 @@ impl AccessToken {
         .await?;
 
         Ok(())
+    }
+}
+
+pub struct AccessTokenPolicy;
+
+#[policy]
+impl AccessTokenPolicy {
+    /// A token speaks for the person who created it, so only they may revoke or restore it.
+    pub fn manage(user: &User, token: &AccessToken) -> Access {
+        if user.id == token.user_id {
+            Access::allow()
+        } else {
+            Access::deny(t("access.not_your_token"))
+        }
     }
 }
 

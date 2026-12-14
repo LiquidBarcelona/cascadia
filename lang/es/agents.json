@@ -1,0 +1,92 @@
+{
+    "menu": "Agentes de IA",
+    "title": "Agentes de IA",
+    "intro": "Conecta tu agente de IA a Cascadia y pídele en lenguaje natural qué es lo más importante, que mueva o cree tarjetas o que configure tableros. Trabaja como tú: ve lo que tú ves y solo hace lo que tu rol permite.",
+    "connect": {
+        "title": "Conectar un agente",
+        "url_label": "URL del servidor",
+        "agents_label": "Agente",
+        "copy": "Copiar",
+        "copy_label": "Copiar :what",
+        "copied": "Copiado.",
+        "copy_failed": "No se ha podido copiar. Selecciónalo y cópialo a mano.",
+        "claude": {
+            "tab": "Claude",
+            "lead": "En Claude para la web, el escritorio o el móvil. El botón abre Claude con el conector ya rellenado: pulsa «Añadir» y después «Conectar» para iniciar sesión en Cascadia.",
+            "button": "Añadir a Claude",
+            "team_note": "En los planes Team y Enterprise, el propietario de la organización añade el conector y cada persona pulsa «Conectar».",
+            "files_note": "Claude todavía no envía a Cascadia los archivos que subes al chat. Para adjuntar un archivo, pásale un enlace o hazlo desde Claude Code."
+        },
+        "chatgpt": {
+            "tab": "ChatGPT",
+            "lead": "En ChatGPT:",
+            "step_plugins": "Abre «Plugins».",
+            "step_add": "Pulsa «+» y elige «Add custom MCP server».",
+            "step_paste": "Pega la URL del servidor e inicia sesión en Cascadia.",
+            "plans_note": "Hoy solo se puede en los planes Business, Enterprise y Edu. ChatGPT no admite tokens personales."
+        },
+        "claude_code": {
+            "tab": "Claude Code",
+            "lead": "Ejecuta este comando en tu terminal:",
+            "command_label": "el comando",
+            "then": "Después escribe /mcp en Claude Code y elige Cascadia para iniciar sesión."
+        },
+        "cursor": {
+            "tab": "Cursor",
+            "lead": "El botón abre Cursor y añade Cascadia a tus servidores MCP. Cursor te pedirá iniciar sesión la primera vez.",
+            "button": "Añadir a Cursor"
+        },
+        "vscode": {
+            "tab": "VS Code",
+            "lead": "El botón abre VS Code y añade Cascadia a tus servidores MCP. VS Code te pedirá iniciar sesión la primera vez.",
+            "button": "Añadir a VS Code"
+        },
+        "others": {
+            "tab": "Otros",
+            "lead": "Codex, Gemini CLI y cualquier otro agente compatible con MCP: añade un servidor HTTP con la URL de arriba.",
+            "token_hint": "Si tu agente no sabe iniciar sesión, crea un token personal más abajo y envíalo en la cabecera Authorization: Bearer."
+        }
+    },
+    "help": {
+        "title": "Problemas frecuentes",
+        "no_consent_question": "No me aparece la pantalla de autorización",
+        "no_consent_answer": "Comprueba que tu navegador no bloquea la ventana emergente y que has iniciado sesión en Cascadia con la cuenta correcta. Si el agente no sabe iniciar sesión, usa un token personal.",
+        "denied_question": "El agente dice que no tiene permiso",
+        "denied_answer": "El agente nunca puede más que tú: revisa tu rol en ese tablero. Además, una conexión de solo lectura no puede cambiar nada, y solo llega a los espacios que autorizaste. Si necesitas más, crea un token nuevo con el permiso y los espacios que hagan falta.",
+        "remove_question": "Quiero quitar el acceso",
+        "remove_answer": "Revoca su token en la lista de abajo: el agente pierde el acceso en su siguiente petición. Si lo conectaste iniciando sesión, quítalo también desde los ajustes de conectores del agente."
+    },
+    "tokens": {
+        "title": "Tokens personales",
+        "intro": "Para agentes que no saben iniciar sesión: scripts, CI o algunas CLI. El token actúa en tu nombre, así que guárdalo como una contraseña.",
+        "name": "Nombre",
+        "name_placeholder": "Por ejemplo, Script de informes",
+        "scope": "Permiso",
+        "scopes": {
+            "read": "Solo lectura",
+            "write": "Lectura y escritura"
+        },
+        "scope_descriptions": {
+            "read": "Consulta tableros y tarjetas, sin cambiar nada.",
+            "write": "Además, mueve, crea y edita tarjetas y tableros."
+        },
+        "workspaces": "Espacios de trabajo",
+        "all_workspaces": "Todos, también los que cree o a los que me inviten en el futuro",
+        "chosen_workspaces": "Solo estos:",
+        "create": "Crear token",
+        "created_title": "Token «:name» creado",
+        "created_warning": "Cópialo ahora: por seguridad no volverás a verlo.",
+        "secret_label": "el token",
+        "command_title": "Para Claude Code, sin pasar por el navegador:",
+        "list_label": "Tus tokens",
+        "none": "Todavía no tienes tokens personales.",
+        "every_workspace": "Todos los espacios",
+        "created": "Creado :when",
+        "last_used": "Último uso :when",
+        "never_used": "Sin usar todavía",
+        "revoke": "Revocar",
+        "revoke_label": "Revocar el token :name",
+        "not_revoked": "No se ha podido revocar el token :name",
+        "not_restored": "No se ha podido restaurar el token :name"
+    }
+}
