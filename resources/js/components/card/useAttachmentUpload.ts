@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { useCallback, useState } from 'react';
 
+import { t } from '../i18n';
 import { toast } from '../ui/Toast';
 
 export interface AttachmentUpload {
@@ -35,15 +36,15 @@ export default function useAttachmentUpload(cardId: number): AttachmentUpload {
                         setProgress({ files: files.length, percentage: Math.round(event?.percentage ?? 0) }),
                     onError: (errors) => {
                         const messages = [...new Set(Object.values(errors))];
-                        toast(messages.join(' ') || 'No se han podido subir los archivos.');
+                        toast(messages.join(' ') || t('card.attachments.upload_failed'));
                     },
                     onHttpException: () => {
-                        toast('No se han podido subir los archivos.');
+                        toast(t('card.attachments.upload_failed'));
 
                         return false;
                     },
                     onNetworkError: () => {
-                        toast('No se han podido subir los archivos: no hay conexión.');
+                        toast(t('card.attachments.upload_offline'));
 
                         return false;
                     },

@@ -1,6 +1,7 @@
 import { type RefObject, useEffect, useRef, useState } from 'react';
 
 import type { Card, Column } from '../../types';
+import { t } from '../i18n';
 import { CardCount } from './ColumnHeader';
 import { cardsOf } from './dragItems';
 
@@ -73,7 +74,7 @@ export default function ColumnTabs({ columns, cards, filtering, strip }: Props) 
     }
 
     return (
-        <nav aria-label="Ir a la columna" className="sticky top-0 z-10 -mx-3 mt-2 shrink-0 sm:hidden">
+        <nav aria-label={t('board.column.tabs')} className="sticky top-0 z-10 -mx-3 mt-2 shrink-0 sm:hidden">
             <div ref={row} className="flex gap-1.5 overflow-x-auto px-3 pb-1 [scrollbar-width:none]">
                 {columns.map((column) => {
                     const visible = cardsOf(cards, column.id).length;

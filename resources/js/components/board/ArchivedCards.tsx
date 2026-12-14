@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { ArchiveRestore, Trash2 } from 'lucide-react';
 
 import type { Card } from '../../types';
+import { t } from '../i18n';
 import ActionButton from '../ui/ActionButton';
 import Button from '../ui/Button';
 import ConfirmDialog from '../ui/ConfirmDialog';
@@ -18,7 +19,7 @@ export default function ArchivedCards({
     return (
         <section aria-labelledby="archived-cards">
             <h3 id="archived-cards" className="mb-2 text-sm font-semibold text-text">
-                Tarjetas archivadas ({cards.length})
+                {t('board.archived.cards', { count: cards.length })}
             </h3>
             <ul className="divide-y divide-border rounded-lg border border-border bg-surface-raised">
                 {cards.map((card) => (
@@ -33,7 +34,7 @@ export default function ArchivedCards({
                             </Link>
                             <span className="text-xs text-text-subtle">
                                 {card.column?.name}
-                                {card.column?.archived_at && ' (columna archivada)'}
+                                {card.column?.archived_at && ` ${t('board.archived.in_archived_column')}`}
                             </span>
                         </span>
                         <span className="flex gap-1.5">
@@ -41,30 +42,30 @@ export default function ArchivedCards({
                                 <ActionButton
                                     href={`/cards/${card.id}/archive`}
                                     method="delete"
-                                    failure={`No se ha restaurado la tarjeta ${card.title}`}
+                                    failure={t('board.archive.card_not_restored', { card: card.title })}
                                     size="sm"
-                                    aria-label={`Restaurar: ${card.title}`}
+                                    aria-label={t('board.archived.restore_label', { name: card.title })}
                                 >
                                     <ArchiveRestore aria-hidden="true" className="size-3.5" />
-                                    Restaurar
+                                    {t('common.restore')}
                                 </ActionButton>
                             )}
                             {canDelete && (
                                 <ConfirmDialog
-                                    title="¿Eliminar la tarjeta para siempre?"
-                                    message={`«${card.title}» se eliminará con sus comentarios, su checklist y sus adjuntos. No se puede deshacer.`}
-                                    confirmLabel="Eliminar"
+                                    title={t('board.archived.delete_title')}
+                                    message={t('board.archived.delete_message', { card: card.title })}
+                                    confirmLabel={t('common.delete')}
                                     href={`/cards/${card.id}`}
-                                    failure={`No se ha eliminado la tarjeta «${card.title}»`}
+                                    failure={t('board.archived.delete_failed', { card: card.title })}
                                     trigger={(open) => (
                                         <Button
                                             variant="danger"
                                             size="sm"
                                             onClick={open}
-                                            aria-label={`Eliminar definitivamente: ${card.title}`}
+                                            aria-label={t('board.archived.delete_label', { card: card.title })}
                                         >
                                             <Trash2 aria-hidden="true" className="size-3.5" />
-                                            Eliminar
+                                            {t('common.delete')}
                                         </Button>
                                     )}
                                 />

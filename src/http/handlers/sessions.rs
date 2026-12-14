@@ -7,6 +7,7 @@ use laravel::rate_limit::{self, Limit};
 use laravel::validation::{ValidRequest, invalid};
 
 use crate::http::handlers::home;
+use crate::lang::{t, t_with};
 use crate::models::User;
 
 #[laravel::input]
@@ -14,11 +15,11 @@ use crate::models::User;
 pub struct Login {
     #[transform(lowercase)]
     #[validate(
-        required.message("Introduce tu correo electrónico."),
-        email.message("Introduce un correo electrónico válido."),
+        required.message("validation.email_required"),
+        email.message("validation.email_invalid"),
     )]
     email: String,
-    #[validate(required.message("Introduce tu contraseña."))]
+    #[validate(required.message("validation.password_required"))]
     password: Password,
     #[serde(default)]
     remember: bool,
@@ -26,7 +27,7 @@ pub struct Login {
 
 #[laravel::auth::page(login)]
 pub async fn create() -> Page {
-    head::merge(Head::new().title("Iniciar sesión"));
+    head::merge(Head::new().title(t("titles.login")));
 
     inertia::render("auth/Login", props! {})
 }
@@ -37,12 +38,12 @@ pub async fn store(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Res
 
     if let Err(throttled) = rate_limit::check(&key, limit).await? {
         let seconds = throttled.retry_after().as_secs().max(1);
-        invalid!(email => format!("Demasiados intentos de acceso. Vuelve a intentarlo en {seconds} segundos."));
+        invalid!(email => t_with("errors.too_many_attempts", &[("seconds", &seconds.to_string())]));
     }
 
     let Some(user) = auth.validate(&login.email, &login.password).await? else {
         rate_limit::hit(&key, limit).await?;
-        invalid!(email => "Estas credenciales no coinciden con nuestros registros.");
+        invalid!(email => t("errors.bad_credentials"));
     };
 
     rate_limit::clear(&key).await?;

@@ -1,0 +1,14 @@
+{
+    "not_your_notification": "Este aviso no es tuyo.",
+    "edit_own_comments": "Solo puedes editar tus propios comentarios.",
+    "delete_own_comments": "Solo puedes eliminar tus propios comentarios.",
+    "board": "No tienes acceso a este tablero.",
+    "comment": "No puedes comentar en este tablero.",
+    "edit_cards": "Solo los miembros del tablero pueden modificar sus tarjetas.",
+    "delete_cards": "Solo los administradores del espacio pueden eliminar tarjetas.",
+    "archive_board": "Solo los administradores del tablero o del espacio pueden archivarlo.",
+    "delete_boards": "Solo los administradores del espacio pueden eliminar tableros.",
+    "configure_board": "Solo los administradores del tablero pueden configurarlo.",
+    "workspace": "No tienes acceso a este espacio de trabajo.",
+    "manage_members": "Solo los administradores del espacio pueden gestionar sus miembros."
+}

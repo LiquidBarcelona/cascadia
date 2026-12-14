@@ -1,3 +1,5 @@
+import type { Locale } from '../components/i18n';
+
 export interface User {
     id: number;
     name: string;
@@ -10,6 +12,9 @@ export interface SharedProps {
         user: User | null;
     };
     status: string | null;
+    locale: Locale;
+    /** The language the person picked; `null` follows the browser. */
+    locale_preference: Locale | null;
     notifications: NotificationSummary | null;
     [key: string]: unknown;
 }

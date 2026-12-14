@@ -3,12 +3,11 @@ import { Pencil } from 'lucide-react';
 import { useState } from 'react';
 
 import type { Card } from '../../types';
+import { t } from '../i18n';
 import { usePausedLiveUpdates } from '../liveUpdates';
 import Markdown from '../Markdown';
 import Button from '../ui/Button';
 import { errorClasses, inputClasses } from '../ui/form';
-
-const EMPTY = 'Añade una descripción más detallada…';
 
 export default function CardDescription({ card, canEdit }: { card: Card; canEdit: boolean }) {
     const [editing, setEditing] = useState(false);
@@ -24,12 +23,12 @@ export default function CardDescription({ card, canEdit }: { card: Card; canEdit
         <section aria-labelledby="card-description-title">
             <div className="flex items-center gap-2">
                 <h3 id="card-description-title" className="flex-1 text-sm font-medium text-text">
-                    Descripción
+                    {t('card.description.title')}
                 </h3>
                 {canEdit && !editing && (
                     <Button size="sm" variant="ghost" onClick={() => setEditing(true)}>
                         <Pencil aria-hidden="true" className="size-3.5" />
-                        Editar
+                        {t('common.edit')}
                     </Button>
                 )}
             </div>
@@ -43,7 +42,7 @@ export default function CardDescription({ card, canEdit }: { card: Card; canEdit
 }
 
 function Reader({ text, canEdit, onEdit }: { text: string; canEdit: boolean; onEdit: () => void }) {
-    const empty = canEdit ? EMPTY : 'Esta tarjeta todavía no tiene descripción.';
+    const empty = canEdit ? t('card.description.placeholder') : t('card.description.empty');
     const body = text.trim() === '' ? <p className="text-sm text-text-subtle">{empty}</p> : <Markdown text={text} />;
 
     if (!canEdit) {
@@ -84,7 +83,7 @@ function DescriptionForm({ card, text, onDone }: { card: Card; text: string; onD
             {({ errors, processing }) => (
                 <>
                     <label htmlFor="card-description" className="sr-only">
-                        Descripción
+                        {t('card.description.title')}
                     </label>
                     <textarea
                         id="card-description"
@@ -93,7 +92,7 @@ function DescriptionForm({ card, text, onDone }: { card: Card; text: string; onD
                         rows={8}
                         maxLength={10000}
                         autoFocus
-                        placeholder={EMPTY}
+                        placeholder={t('card.description.placeholder')}
                         onKeyDown={(event) => {
                             if (event.key === 'Escape') {
                                 event.preventDefault();
@@ -110,12 +109,12 @@ function DescriptionForm({ card, text, onDone }: { card: Card; text: string; onD
                     {errors.description && <p className={errorClasses}>{errors.description}</p>}
                     <div className="flex items-center gap-2">
                         <Button type="submit" variant="primary" size="sm" loading={processing}>
-                            Guardar
+                            {t('common.save')}
                         </Button>
                         <Button size="sm" variant="ghost" onClick={onDone}>
-                            Cancelar
+                            {t('common.cancel')}
                         </Button>
-                        <p className="text-xs text-text-subtle">Markdown. Ctrl/⌘ + Intro guarda.</p>
+                        <p className="text-xs text-text-subtle">{t('card.description.hint')}</p>
                     </div>
                 </>
             )}

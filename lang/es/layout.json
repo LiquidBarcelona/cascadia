@@ -1,0 +1,68 @@
+{
+    "main_navigation": "Principal",
+    "my_tasks": "Mis tareas",
+    "account_of": "Cuenta de :name",
+    "account_of_prefix": "Cuenta de",
+    "logout": "Cerrar sesión",
+    "theme": {
+        "label": "Tema",
+        "system": "Sistema",
+        "light": "Claro",
+        "dark": "Oscuro"
+    },
+    "language": {
+        "label": "Idioma",
+        "automatic": "Automático"
+    },
+    "notifications": {
+        "title": "Avisos",
+        "unread": {
+            "one": "1 aviso sin leer",
+            "other": ":count avisos sin leer"
+        },
+        "button_label": "Avisos: :unread",
+        "mark_all_read": "Marcar todo como leído",
+        "empty": "No tienes avisos.",
+        "unread_hint": "(sin leer)",
+        "card_assigned": ":actor te ha asignado «:card» en :board",
+        "comment_mention": ":actor te ha mencionado en «:card» de :board",
+        "card_moved": ":actor ha movido «:card» a :column en :board",
+        "card_commented": ":actor ha comentado en «:card» de :board",
+        "card_due_soon": "«:card» de :board vence pronto"
+    },
+    "error": {
+        "unauthorized": "Tienes que iniciar sesión para ver esta página.",
+        "forbidden": "No tienes permiso para ver esta página.",
+        "not_found": "No hemos encontrado esta página.",
+        "page_expired": "La página ha caducado. Recárgala e inténtalo de nuevo.",
+        "too_many_requests": "Demasiadas peticiones. Espera un momento e inténtalo de nuevo.",
+        "server_error": "Algo ha fallado en el servidor.",
+        "service_unavailable": "El servicio no está disponible ahora mismo. Vuelve a intentarlo en un momento.",
+        "generic": "Algo ha ido mal."
+    },
+    "ui": {
+        "dismiss_toast": "Cerrar aviso",
+        "and_others": "y :names",
+        "favourite": {
+            "label": "Favorito",
+            "add": "Marcar como favorito",
+            "remove": "Quitar de favoritos"
+        },
+        "follow": {
+            "follow": "Seguir :noun",
+            "unfollow": "Dejar de seguir :noun",
+            "follow_hint": "Recibirás avisos de los cambios de :subject",
+            "unfollow_hint": "Dejarás de recibir avisos de :subject"
+        },
+        "colours": {
+            "green": "Verde",
+            "yellow": "Amarillo",
+            "orange": "Naranja",
+            "red": "Rojo",
+            "purple": "Morado",
+            "blue": "Azul",
+            "sky": "Celeste",
+            "grey": "Gris"
+        }
+    }
+}

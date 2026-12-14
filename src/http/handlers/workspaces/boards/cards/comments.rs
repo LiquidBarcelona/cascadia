@@ -13,8 +13,8 @@ use crate::notifications::{CardCommented, CommentMention};
 #[validate(authenticated)]
 pub struct CommentBody {
     #[validate(
-        required.message("Escribe el comentario."),
-        max_length(5000).message("El comentario no puede tener más de :max caracteres."),
+        required.message("validation.comment_required"),
+        max_length(5000).message("validation.comment_too_long"),
     )]
     body: String,
 }

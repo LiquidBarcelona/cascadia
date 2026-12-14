@@ -8,8 +8,8 @@ use crate::models::{Board, BoardPolicy, User};
 #[validate(authenticated)]
 pub struct BoardName {
     #[validate(
-        required.message("Introduce un nombre para el tablero."),
-        max_length(255).message("El nombre no puede tener más de :max caracteres."),
+        required.message("validation.board_name_required"),
+        max_length(255).message("validation.name_too_long"),
     )]
     name: String,
 }

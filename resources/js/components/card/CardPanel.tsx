@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { Activity, Board, Card, Column, Comment, Label, User } from '../../types';
 import FollowButton from '../FollowButton';
+import { t } from '../i18n';
 import IconButton, { iconButtonClasses } from '../ui/IconButton';
 import { archiveCard } from '../board/archiveCard';
 import Menu, { MenuItem } from '../ui/Menu';
@@ -126,7 +127,7 @@ export default function CardPanel({
                 <header className="flex shrink-0 flex-col gap-2 border-b border-border px-4 py-3">
                     <div className="flex items-start gap-2">
                         <CardTitle card={card} canEdit={canEdit} />
-                        <IconButton label="Cerrar tarjeta" size="sm" align="end" onClick={close}>
+                        <IconButton label={t('card.panel.close')} size="sm" align="end" onClick={close}>
                             <X aria-hidden="true" className="size-4" />
                         </IconButton>
                     </div>
@@ -136,8 +137,8 @@ export default function CardPanel({
                             <FollowButton
                                 href={`/cards/${card.id}/follow`}
                                 following={following}
-                                noun="tarjeta"
-                                subject="esta tarjeta"
+                                noun={t('card.followers.noun')}
+                                subject={t('card.followers.subject')}
                                 iconOnly
                                 align="end"
                             />
@@ -154,7 +155,7 @@ export default function CardPanel({
                                     bg-warning-soft px-3 py-2 text-sm text-warning-text"
                             >
                                 <Archive aria-hidden="true" className="size-4 shrink-0" />
-                                Esta tarjeta está archivada y no aparece en el tablero.
+                                {t('card.panel.archived')}
                             </p>
                         )}
 
@@ -171,7 +172,7 @@ export default function CardPanel({
 
                     {/* On a phone the properties come first, as a list of rows: name on the left, value on the right. */}
                     <aside
-                        aria-label="Propiedades de la tarjeta"
+                        aria-label={t('card.panel.properties')}
                         className="flex shrink-0 flex-col gap-4 border-t border-border bg-surface-sunken px-4 py-4
                             max-sm:order-first max-sm:gap-0 max-sm:divide-y max-sm:divide-border max-sm:border-t-0
                             max-sm:border-b max-sm:py-1 md:w-64 md:border-t-0 md:border-l
@@ -202,24 +203,24 @@ function CardActions({ card, canEdit }: { card: Card; canEdit: boolean }) {
     const copyLink = async () => {
         try {
             await navigator.clipboard.writeText(new URL(`/cards/${card.id}`, window.location.origin).href);
-            toast('Enlace copiado al portapapeles.', 'success');
+            toast(t('card.panel.link_copied'), 'success');
         } catch {
-            toast('No se ha podido copiar el enlace.');
+            toast(t('card.panel.link_failed'));
         }
     };
 
     return (
         <Menu
-            label={`Acciones de «${card.title}»`}
+            label={t('card.panel.actions', { card: card.title })}
             trigger={({ ref, open, toggle }) => (
-                <Tooltip label="Más acciones" align="end">
+                <Tooltip label={t('card.panel.more_actions')} align="end">
                     <button
                         ref={ref}
                         type="button"
                         onClick={toggle}
                         aria-expanded={open}
                         aria-haspopup="true"
-                        aria-label="Más acciones de la tarjeta"
+                        aria-label={t('card.panel.more_actions_label')}
                         className={iconButtonClasses({ variant: 'secondary' })}
                     >
                         <MoreHorizontal aria-hidden="true" className="size-4" />
@@ -236,7 +237,7 @@ function CardActions({ card, canEdit }: { card: Card; canEdit: boolean }) {
                         }}
                     >
                         <Link2 aria-hidden="true" className="size-4 text-text-subtle" />
-                        Copiar enlace
+                        {t('card.panel.copy_link')}
                     </MenuItem>
                     {canEdit && !card.archived_at && (
                         <MenuItem
@@ -246,7 +247,7 @@ function CardActions({ card, canEdit }: { card: Card; canEdit: boolean }) {
                             }}
                         >
                             <Archive aria-hidden="true" className="size-4 text-text-subtle" />
-                            Archivar
+                            {t('common.archive')}
                         </MenuItem>
                     )}
                 </>

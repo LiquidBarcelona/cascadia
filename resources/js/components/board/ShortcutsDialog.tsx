@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import { Fragment, useEffect, useRef } from 'react';
 
+import { t } from '../i18n';
 import { usePaletteKeys } from '../palette/usePaletteKeys';
 import IconButton from '../ui/IconButton';
 import Kbd from '../ui/Kbd';
@@ -10,38 +11,40 @@ interface Shortcut {
     action: string;
 }
 
-const boardGroups: { title: string; shortcuts: Shortcut[] }[] = [
-    {
-        title: 'Tablero',
-        shortcuts: [
-            { keys: ['←', '↑', '→', '↓'], action: 'Moverse entre tarjetas y columnas' },
-            { keys: ['Intro'], action: 'Abrir la tarjeta enfocada' },
-            { keys: ['/'], action: 'Buscar tarjetas' },
-            { keys: ['?'], action: 'Mostrar estos atajos' },
-            { keys: ['Esc'], action: 'Cerrar un diálogo o un menú' },
-        ],
-    },
-    {
-        title: 'Tarjeta enfocada o bajo el ratón',
-        shortcuts: [
-            { keys: ['e'], action: 'Edición rápida' },
-            { keys: ['Espacio'], action: 'Asignarme o quitarme' },
-            { keys: ['l'], action: 'Etiquetas' },
-            { keys: ['d'], action: 'Fecha de vencimiento' },
-            { keys: ['c'], action: 'Archivar' },
-            { keys: ['n'], action: 'Nueva tarjeta en su columna' },
-        ],
-    },
-];
+function boardGroups(): { title: string; shortcuts: Shortcut[] }[] {
+    return [
+        {
+            title: t('board.shortcuts.board'),
+            shortcuts: [
+                { keys: ['←', '↑', '→', '↓'], action: t('board.shortcuts.walk') },
+                { keys: [t('board.shortcuts.enter_key')], action: t('board.shortcuts.open') },
+                { keys: ['/'], action: t('board.shortcuts.search') },
+                { keys: ['?'], action: t('board.shortcuts.show') },
+                { keys: ['Esc'], action: t('board.shortcuts.close') },
+            ],
+        },
+        {
+            title: t('board.shortcuts.card'),
+            shortcuts: [
+                { keys: ['e'], action: t('board.shortcuts.quick_edit') },
+                { keys: [t('board.shortcuts.space_key')], action: t('board.shortcuts.assign') },
+                { keys: ['l'], action: t('board.shortcuts.labels') },
+                { keys: ['d'], action: t('board.shortcuts.due') },
+                { keys: ['c'], action: t('board.shortcuts.archive') },
+                { keys: ['n'], action: t('board.shortcuts.new_card') },
+            ],
+        },
+    ];
+}
 
 export default function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
     const dialog = useRef<HTMLDialogElement>(null);
     const groups = [
         {
-            title: 'General',
-            shortcuts: [{ keys: usePaletteKeys(), action: 'Buscar tableros, tarjetas y acciones' }],
+            title: t('board.shortcuts.general'),
+            shortcuts: [{ keys: usePaletteKeys(), action: t('board.shortcuts.palette') }],
         },
-        ...boardGroups,
+        ...boardGroups(),
     ];
 
     useEffect(() => {
@@ -72,9 +75,9 @@ export default function ShortcutsDialog({ open, onClose }: { open: boolean; onCl
             <div data-autofocus tabIndex={-1} className="flex max-h-[88vh] flex-col outline-none">
                 <header className="flex items-center gap-2 border-b border-border px-4 py-2.5">
                     <h2 id="shortcuts-title" className="min-w-0 flex-1 font-semibold">
-                        Atajos de teclado
+                        {t('board.shortcuts.title')}
                     </h2>
-                    <IconButton label="Cerrar" size="sm" align="end" onClick={onClose}>
+                    <IconButton label={t('common.close')} size="sm" align="end" onClick={onClose}>
                         <X aria-hidden="true" className="size-4" />
                     </IconButton>
                 </header>
@@ -96,9 +99,7 @@ export default function ShortcutsDialog({ open, onClose }: { open: boolean; onCl
                             </dl>
                         </section>
                     ))}
-                    <p className="text-xs text-text-subtle">
-                        Los atajos no se activan mientras escribes en un campo de texto.
-                    </p>
+                    <p className="text-xs text-text-subtle">{t('board.shortcuts.typing')}</p>
                 </div>
             </div>
         </dialog>

@@ -2,6 +2,7 @@ import { Form, Link, usePage } from '@inertiajs/react';
 import { ArrowLeft, LogOut, Mail, UserMinus } from 'lucide-react';
 
 import TextField from '../../../components/TextField';
+import { t } from '../../../components/i18n';
 import ActionButton from '../../../components/ui/ActionButton';
 import Avatar from '../../../components/ui/Avatar';
 import Button from '../../../components/ui/Button';
@@ -10,7 +11,7 @@ import { compactInputClasses, errorClasses, inputClasses, labelClasses } from '.
 import AppLayout from '../../../layouts/AppLayout';
 import type { Invitation, Member, SharedProps, Workspace, WorkspaceRole } from '../../../types';
 
-const roleLabels: Record<WorkspaceRole, string> = { admin: 'Administrador', member: 'Miembro' };
+const roleLabel = (role: WorkspaceRole) => t(`workspace.roles.${role}`);
 
 interface Props {
     workspace: Workspace;
@@ -32,7 +33,7 @@ export default function Index({ workspace, members, invitations, can_manage }: P
                 <ArrowLeft aria-hidden="true" className="size-3.5" />
                 {workspace.name}
             </Link>
-            <h1 className="mt-1 text-xl font-semibold tracking-tight">Miembros</h1>
+            <h1 className="mt-1 text-xl font-semibold tracking-tight">{t('workspace.members.title')}</h1>
 
             <ul className="mt-5 max-w-3xl divide-y divide-border rounded-lg border border-border bg-surface-raised">
                 {members.map((member) => (
@@ -43,7 +44,10 @@ export default function Index({ workspace, members, invitations, can_manage }: P
                                 <p className="text-sm font-medium">
                                     {member.name}
                                     {member.id === auth.user?.id && (
-                                        <span className="font-normal text-text-subtle"> (tú)</span>
+                                        <span className="font-normal text-text-subtle">
+                                            {' '}
+                                            {t('workspace.members.you')}
+                                        </span>
                                     )}
                                 </p>
                                 <p className="truncate text-xs text-text-subtle">{member.email}</p>
@@ -53,34 +57,34 @@ export default function Index({ workspace, members, invitations, can_manage }: P
                             {can_manage ? (
                                 <RoleForm workspace={workspace} member={member} />
                             ) : (
-                                <p className="text-sm text-text-muted">{roleLabels[member.join.role]}</p>
+                                <p className="text-sm text-text-muted">{roleLabel(member.join.role)}</p>
                             )}
                             {member.id === auth.user?.id ? (
                                 <ConfirmDialog
-                                    title={`¿Salir de «${workspace.name}»?`}
-                                    message="Perderás el acceso a todos sus tableros. Para volver, alguien tendrá que invitarte de nuevo."
-                                    confirmLabel="Salir del espacio"
+                                    title={t('workspace.members.leave_title', { workspace: workspace.name })}
+                                    message={t('workspace.members.leave_message')}
+                                    confirmLabel={t('workspace.members.leave')}
                                     href={`/workspaces/${workspace.id}/members/${member.id}`}
-                                    failure="No has salido del espacio"
+                                    failure={t('workspace.members.leave_failed')}
                                     trigger={(open) => (
                                         <Button variant="danger" size="sm" onClick={open}>
                                             <LogOut aria-hidden="true" className="size-3.5" />
-                                            Salir del espacio
+                                            {t('workspace.members.leave')}
                                         </Button>
                                     )}
                                 />
                             ) : (
                                 can_manage && (
                                     <ConfirmDialog
-                                        title={`¿Quitar a ${member.name} del espacio?`}
-                                        message="Perderá el acceso a todos sus tableros; sus comentarios y su historial se conservan."
-                                        confirmLabel="Quitar"
+                                        title={t('workspace.members.remove_title', { name: member.name })}
+                                        message={t('workspace.members.remove_message')}
+                                        confirmLabel={t('common.remove')}
                                         href={`/workspaces/${workspace.id}/members/${member.id}`}
-                                        failure={`No se ha quitado a ${member.name}`}
+                                        failure={t('workspace.members.remove_failed', { name: member.name })}
                                         trigger={(open) => (
                                             <Button variant="danger" size="sm" onClick={open}>
                                                 <UserMinus aria-hidden="true" className="size-3.5" />
-                                                Quitar
+                                                {t('common.remove')}
                                             </Button>
                                         )}
                                     />
@@ -93,7 +97,7 @@ export default function Index({ workspace, members, invitations, can_manage }: P
 
             {can_manage && (
                 <>
-                    <h2 className="mt-8 text-sm font-semibold text-text-muted">Invitar a una persona</h2>
+                    <h2 className="mt-8 text-sm font-semibold text-text-muted">{t('workspace.members.invite')}</h2>
                     <Form
                         action={`/workspaces/${workspace.id}/invitations`}
                         method="post"
@@ -106,7 +110,7 @@ export default function Index({ workspace, members, invitations, can_manage }: P
                                     <TextField
                                         name="email"
                                         type="email"
-                                        label="Correo electrónico"
+                                        label={t('workspace.members.email')}
                                         error={errors.email}
                                         required
                                         maxLength={255}
@@ -114,7 +118,7 @@ export default function Index({ workspace, members, invitations, can_manage }: P
                                 </div>
                                 <div className="flex flex-col gap-1.5">
                                     <label htmlFor="role" className={labelClasses}>
-                                        Rol
+                                        {t('workspace.members.role')}
                                     </label>
                                     <select
                                         id="role"
@@ -122,38 +126,38 @@ export default function Index({ workspace, members, invitations, can_manage }: P
                                         defaultValue="member"
                                         className={`${inputClasses} cursor-pointer`}
                                     >
-                                        <option value="member">Miembro</option>
-                                        <option value="admin">Administrador</option>
+                                        <option value="member">{roleLabel('member')}</option>
+                                        <option value="admin">{roleLabel('admin')}</option>
                                     </select>
                                     {errors.role && <p className={errorClasses}>{errors.role}</p>}
                                 </div>
                                 <Button type="submit" variant="primary" loading={processing} className="sm:mt-7">
                                     <Mail aria-hidden="true" className="size-4" />
-                                    Enviar invitación
+                                    {t('workspace.members.send_invitation')}
                                 </Button>
                             </>
                         )}
                     </Form>
 
-                    <h2 className="mt-8 text-sm font-semibold text-text-muted">Invitaciones pendientes</h2>
+                    <h2 className="mt-8 text-sm font-semibold text-text-muted">{t('workspace.members.pending')}</h2>
                     {invitations.length === 0 ? (
-                        <p className="mt-3 text-sm text-text-muted">No hay invitaciones pendientes.</p>
+                        <p className="mt-3 text-sm text-text-muted">{t('workspace.members.no_pending')}</p>
                     ) : (
                         <ul className="mt-3 max-w-xl divide-y divide-border rounded-lg border border-border bg-surface-raised">
                             {invitations.map((invitation) => (
                                 <li key={invitation.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
                                     <div className="min-w-0">
                                         <p className="truncate text-sm font-medium">{invitation.email}</p>
-                                        <p className="text-xs text-text-subtle">{roleLabels[invitation.role]}</p>
+                                        <p className="text-xs text-text-subtle">{roleLabel(invitation.role)}</p>
                                     </div>
                                     <ActionButton
                                         href={`/invitations/${invitation.id}`}
                                         method="delete"
-                                        failure={`No se ha revocado la invitación a ${invitation.email}`}
+                                        failure={t('workspace.members.revoke_failed', { email: invitation.email })}
                                         variant="danger"
                                         size="sm"
                                     >
-                                        Revocar
+                                        {t('workspace.members.revoke')}
                                     </ActionButton>
                                 </li>
                             ))}
@@ -176,7 +180,7 @@ function RoleForm({ workspace, member }: { workspace: Workspace; member: Member 
             {({ errors, processing, submit }) => (
                 <>
                     <label className="flex items-center gap-2 text-sm">
-                        <span className="sr-only">Rol de {member.name}</span>
+                        <span className="sr-only">{t('workspace.members.role_of', { name: member.name })}</span>
                         <select
                             name="role"
                             defaultValue={member.join.role}
@@ -184,8 +188,8 @@ function RoleForm({ workspace, member }: { workspace: Workspace; member: Member 
                             onChange={() => submit()}
                             className={`${compactInputClasses} cursor-pointer`}
                         >
-                            <option value="member">Miembro</option>
-                            <option value="admin">Administrador</option>
+                            <option value="member">{roleLabel('member')}</option>
+                            <option value="admin">{roleLabel('admin')}</option>
                         </select>
                     </label>
                     {errors.role && <p className={errorClasses}>{errors.role}</p>}

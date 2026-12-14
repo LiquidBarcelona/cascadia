@@ -8,6 +8,7 @@ use serde_json::json;
 
 use crate::events;
 use crate::http::handlers::workspaces::boards::cards;
+use crate::lang::t;
 use crate::models::{Activity, ActivityType, Attachment, BoardPolicy, Card, User};
 
 /// Room for a full batch of ten 10 MB files plus the multipart overhead...
@@ -19,10 +20,10 @@ pub fn upload_limit() -> LimitUploads {
 #[validate(authenticated)]
 pub struct NewAttachments {
     #[validate(
-        required.message("Elige al menos un archivo."),
-        max_items(10).message("Puedes subir como máximo :max archivos a la vez."),
+        required.message("validation.files_required"),
+        max_items(10).message("validation.too_many_files"),
         each(
-            max_kilobytes(10240).message("Cada archivo puede ocupar como máximo 10 MB."),
+            max_kilobytes(10240).message("validation.file_too_large"),
             AllowedType,
         ),
     )]
@@ -107,8 +108,7 @@ impl ValidationRule for AllowedType {
         if allowed {
             Ok(())
         } else {
-            Err(field
-                .reject("Tipo de archivo no permitido. Sube imágenes, PDF, documentos de Office, texto, CSV o ZIP."))
+            Err(field.reject(t("errors.file_type_not_allowed")))
         }
     }
 }

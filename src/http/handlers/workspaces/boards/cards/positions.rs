@@ -7,15 +7,16 @@ use laravel::validation::invalid;
 use serde_json::json;
 
 use crate::events::CardMoved;
+use crate::lang::t;
 use crate::models::{Activity, ActivityType, BoardPolicy, Card, Column, User};
 use crate::notifications::CardMovedToColumn;
 
 #[laravel::input]
 #[validate(authenticated)]
 pub struct NewPosition {
-    #[validate(required.message("Indica a qué columna mover la tarjeta."))]
+    #[validate(required.message("validation.card_column_required"))]
     column_id: u64,
-    #[validate(required.message("Indica a qué posición mover la tarjeta."))]
+    #[validate(required.message("validation.card_position_required"))]
     position: usize,
 }
 
@@ -28,12 +29,12 @@ pub async fn update(
     user.authorize(BoardPolicy::manage_cards, &board).await?;
 
     if card.archived_at.is_some() {
-        invalid!(position => "Restaura la tarjeta antes de moverla.");
+        invalid!(position => t("errors.restore_card_before_moving"));
     }
 
     let target = Column::find(input.column_id).await?;
     let Some(target) = target.filter(|column| column.board_id == board.id && column.archived_at.is_none()) else {
-        invalid!(column_id => "Elige una columna activa de este tablero.");
+        invalid!(column_id => t("errors.pick_active_column"));
     };
 
     db::transaction(async |_| {

@@ -5,8 +5,7 @@ import type { ReactNode } from 'react';
 import type { Board, Workspace } from '../types';
 import FavouriteButton from './FavouriteButton';
 import { swatchOf } from './board/backgrounds';
-
-const visibilityLabels = { private: 'Privado', workspace: 'Del espacio' };
+import { t } from './i18n';
 
 /** A board as every tile grid gets it: with the current user's star and, across workspaces, its workspace. */
 export interface TileBoard extends Board {
@@ -37,9 +36,11 @@ export default function BoardTile({ board, showWorkspace = false }: { board: Til
                         <span className="truncate">
                             {showWorkspace && board.workspace
                                 ? board.workspace.name
-                                : visibilityLabels[board.visibility]}
+                                : t(`workspace.visibility.${board.visibility}`)}
                         </span>
-                        {showWorkspace && board.visibility === 'private' && <span className="sr-only">(privado)</span>}
+                        {showWorkspace && board.visibility === 'private' && (
+                            <span className="sr-only">{t('workspace.visibility.private_hint')}</span>
+                        )}
                     </span>
                 </span>
             </Link>
@@ -47,7 +48,11 @@ export default function BoardTile({ board, showWorkspace = false }: { board: Til
                 className={`absolute top-1.5 right-1.5 rounded-md bg-surface-raised/95 shadow-xs transition-opacity
                     ${board.favourite ? '' : 'sm:opacity-0 sm:group-hover/board:opacity-100 sm:focus-within:opacity-100'}`}
             >
-                <FavouriteButton board={board} favourite={board.favourite} label={`Favorito: ${board.name}`} />
+                <FavouriteButton
+                    board={board}
+                    favourite={board.favourite}
+                    label={t('workspace.board_tile.favourite', { board: board.name })}
+                />
             </span>
         </li>
     );
@@ -64,7 +69,7 @@ export function NewBoardTile({ workspaceId }: { workspaceId: number }) {
                     hover:border-accent hover:bg-surface-hover hover:text-accent-text sm:min-h-32"
             >
                 <Plus aria-hidden="true" className="size-4" />
-                Nuevo tablero
+                {t('workspace.board_tile.new_board')}
             </Link>
         </li>
     );

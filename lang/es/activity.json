@@ -1,0 +1,39 @@
+{
+    "deleted_card": ":card (eliminada)",
+    "types": {
+        "card_created": "creó la tarjeta en «:column»",
+        "card_moved": "movió la tarjeta de «:from» a «:to»",
+        "assignee_added": "asignó la tarjeta a :assignee",
+        "assignee_removed": "quitó a :assignee de la tarjeta",
+        "title_edited": "cambió el título de «:from» a «:to»",
+        "description_edited": "editó la descripción",
+        "due_date_set": "puso la fecha de vencimiento al :date",
+        "due_date_removed": "quitó la fecha de vencimiento",
+        "label_added": "añadió la etiqueta «:label»",
+        "label_removed": "quitó la etiqueta «:label»",
+        "card_archived": "archivó la tarjeta",
+        "card_restored": "restauró la tarjeta",
+        "comment_added": "comentó en la tarjeta",
+        "checklist_item_added": "añadió «:item» a la checklist",
+        "checklist_item_renamed": "cambió «:from» de la checklist a «:to»",
+        "checklist_item_completed": "marcó «:item» de la checklist",
+        "checklist_item_reopened": "desmarcó «:item» de la checklist",
+        "checklist_item_removed": "quitó «:item» de la checklist",
+        "attachment_added": "adjuntó «:attachment»",
+        "attachment_removed": "eliminó el adjunto «:attachment»",
+        "cover_set_attachment": "puso «:attachment» como portada",
+        "cover_set_colour": "puso una portada de color :colour",
+        "cover_removed": "quitó la portada",
+        "column_added": "añadió la columna «:column»",
+        "column_renamed": "renombró la columna «:from» a «:to»",
+        "column_archived": "archivó la columna «:column»",
+        "column_restored": "restauró la columna «:column»"
+    },
+    "page": {
+        "title": "Actividad del tablero",
+        "empty": "Todavía no hay actividad en este tablero.",
+        "pages": "Páginas",
+        "previous": "Anterior",
+        "next": "Siguiente"
+    }
+}

@@ -4,6 +4,7 @@ import { Bell } from 'lucide-react';
 
 import type { AppNotification, NotificationSummary } from '../types';
 import { isoDate, localToday, toDate } from './DueDate';
+import { intlLocale, t, tc } from './i18n';
 import { iconButtonClasses } from './ui/IconButton';
 import Popover from './ui/Popover';
 import Tooltip from './ui/Tooltip';
@@ -17,22 +18,22 @@ export function NotificationUpdates({ userId }: { userId: number }) {
 
 export default function NotificationBell({ notifications }: { notifications: NotificationSummary }) {
     const { unread_count, recent } = notifications;
-    const label = unread_count === 1 ? '1 aviso sin leer' : `${unread_count} avisos sin leer`;
+    const label = tc('layout.notifications.unread', unread_count);
 
     return (
         <Popover
-            label="Avisos"
+            label={t('layout.notifications.title')}
             align="end"
             width="w-80 sm:w-96"
             trigger={({ ref, open, toggle }) => (
-                <Tooltip label="Avisos">
+                <Tooltip label={t('layout.notifications.title')}>
                     <button
                         ref={ref}
                         type="button"
                         onClick={toggle}
                         aria-expanded={open}
                         aria-haspopup="true"
-                        aria-label={`Avisos: ${label}`}
+                        aria-label={t('layout.notifications.button_label', { unread: label })}
                         className={iconButtonClasses({ className: 'relative' })}
                     >
                         <Bell aria-hidden="true" className="size-4" />
@@ -52,7 +53,7 @@ export default function NotificationBell({ notifications }: { notifications: Not
             {({ close }) => (
                 <>
                     <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
-                        <h2 className="text-sm font-semibold">Avisos</h2>
+                        <h2 className="text-sm font-semibold">{t('layout.notifications.title')}</h2>
                         {unread_count > 0 && (
                             <Link
                                 href="/notifications/read"
@@ -62,13 +63,15 @@ export default function NotificationBell({ notifications }: { notifications: Not
                                 className="cursor-pointer rounded-sm text-xs font-medium text-accent-text
                                     hover:underline"
                             >
-                                Marcar todo como leído
+                                {t('layout.notifications.mark_all_read')}
                             </Link>
                         )}
                     </div>
 
                     {recent.length === 0 ? (
-                        <p className="px-3 py-8 text-center text-sm text-text-muted">No tienes avisos.</p>
+                        <p className="px-3 py-8 text-center text-sm text-text-muted">
+                            {t('layout.notifications.empty')}
+                        </p>
                     ) : (
                         <div className="max-h-[min(32rem,70dvh)] overflow-y-auto">
                             {byDay(recent).map(({ day, notifications: ofDay }) => (
@@ -116,7 +119,7 @@ function NotificationItem({ notification, onOpen }: { notification: AppNotificat
                 />
                 <span>
                     <span className={unread ? 'font-medium' : 'text-text-muted'}>{describe(notification)}</span>
-                    {unread && <span className="sr-only"> (sin leer)</span>}
+                    {unread && <span className="sr-only"> {t('layout.notifications.unread_hint')}</span>}
                     <time dateTime={notification.created_at} className="mt-0.5 block text-xs text-text-subtle">
                         {formatTime(notification.created_at)}
                     </time>
@@ -127,18 +130,12 @@ function NotificationItem({ notification, onOpen }: { notification: AppNotificat
 }
 
 function describe({ type, data }: AppNotification): string {
-    switch (type) {
-        case 'card_assigned':
-            return `${data.actor} te ha asignado «${data.card}» en ${data.board}`;
-        case 'comment_mention':
-            return `${data.actor} te ha mencionado en «${data.card}» de ${data.board}`;
-        case 'card_moved':
-            return `${data.actor} ha movido «${data.card}» a ${data.column} en ${data.board}`;
-        case 'card_commented':
-            return `${data.actor} ha comentado en «${data.card}» de ${data.board}`;
-        case 'card_due_soon':
-            return `«${data.card}» de ${data.board} vence pronto`;
-    }
+    return t(`layout.notifications.${type}`, {
+        actor: data.actor ?? '',
+        card: data.card,
+        board: data.board,
+        column: data.column ?? '',
+    });
 }
 
 /** Newest day first, as the notices already come; each day is a local calendar day. */
@@ -159,14 +156,14 @@ function byDay(notifications: AppNotification[]): { day: string; notifications: 
 
 function dayLabel(day: string): string {
     if (day === localToday()) {
-        return 'Hoy';
+        return t('dates.today');
     }
     if (day === localToday(-1)) {
-        return 'Ayer';
+        return t('dates.yesterday');
     }
     const date = toDate(day);
     const thisYear = date.getFullYear() === new Date().getFullYear();
-    const label = date.toLocaleDateString('es-ES', {
+    const label = date.toLocaleDateString(intlLocale(), {
         weekday: 'long',
         day: 'numeric',
         month: 'long',
@@ -177,5 +174,5 @@ function dayLabel(day: string): string {
 }
 
 function formatTime(timestamp: string): string {
-    return new Date(timestamp).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+    return new Date(timestamp).toLocaleTimeString(intlLocale(), { hour: '2-digit', minute: '2-digit' });
 }

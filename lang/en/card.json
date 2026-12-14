@@ -1,0 +1,169 @@
+{
+    "nobody": "Nobody",
+    "calendar": {
+        "previous_month": "Previous month",
+        "next_month": "Next month"
+    },
+    "assignees": {
+        "title": "Assignees",
+        "change": "Change assignees",
+        "assign_me": "Assign me",
+        "picker": "Card assignees",
+        "search": "Search members",
+        "no_match": "No members match.",
+        "assign_failed": "Couldn't assign :name",
+        "unassign_failed": "Couldn't remove :name",
+        "unassigned": "You removed :name from the card."
+    },
+    "attachments": {
+        "title": "Attachments",
+        "empty": "This card has no attachments yet. Drag files onto the card or paste an image.",
+        "accepted": "Images, PDF, Office, text, CSV or ZIP. Up to 10 MB per file.",
+        "attach": "Attach files",
+        "uploading": {
+            "one": "Uploading 1 file",
+            "other": "Uploading :count files"
+        },
+        "progress": ":label… :percentage",
+        "view": "View :name",
+        "cover": "Cover",
+        "use_as_cover": "Use as cover",
+        "delete": "Delete the attachment :name",
+        "delete_title": "Delete the attachment?",
+        "delete_message": "“:name” will be deleted for good. This can't be undone.",
+        "delete_failed": "Couldn't delete the attachment “:name”",
+        "download": "Download",
+        "drop": "Drop the files to attach them to the card",
+        "upload_failed": "Couldn't upload the files.",
+        "upload_offline": "Couldn't upload the files: no connection."
+    },
+    "changes": {
+        "offline": "no connection"
+    },
+    "checklist": {
+        "title": "Checklist",
+        "show_done": "Show completed (:count)",
+        "hide_done": "Hide completed",
+        "progress": "Checklist progress: :done of :total",
+        "empty": "This card has no checklist yet.",
+        "all_done": "All items are completed.",
+        "add_item": "Add item",
+        "new_item": "New checklist item",
+        "new_item_placeholder": "Add an item",
+        "item_text": "Item text",
+        "movable": "movable item",
+        "move": "Move: :text",
+        "edit": "Edit: :text",
+        "actions": "Actions for “:text”",
+        "more_actions": "More actions",
+        "move_up": "Move up",
+        "move_down": "Move down",
+        "rename_failed": "Couldn't change “:text”",
+        "add_failed": "Couldn't add “:text”",
+        "delete_failed": "Couldn't delete “:text”",
+        "deleted": "You deleted “:text”.",
+        "restore_failed": "Couldn't bring back “:text”",
+        "check_failed": "Couldn't tick “:text”",
+        "uncheck_failed": "Couldn't untick “:text”",
+        "move_failed": "Couldn't move “:text”",
+        "drag": {
+            "instructions": "Press the space bar to pick up the item. Move it with the arrow keys and drop it with the space bar. Press Escape to cancel.",
+            "unknown": "the item",
+            "start": "Picked up “:text”, at position :position of :total.",
+            "over": "“:text” to position :position of :total.",
+            "end": "“:text” dropped at position :position of :total.",
+            "dropped": "“:text” dropped.",
+            "cancel": "Move cancelled. “:text” goes back to its place."
+        }
+    },
+    "comments": {
+        "new": "New comment",
+        "placeholder": "Write a comment. Use @ to mention someone.",
+        "submit": "Comment",
+        "body": "Comment text",
+        "delete_title": "Delete the comment?",
+        "delete_message": "The comment will be deleted for good. This can't be undone.",
+        "delete_failed": "Couldn't delete the comment",
+        "members": "Board members"
+    },
+    "cover": {
+        "title": "Cover",
+        "change": "Change the cover",
+        "colour": "Colour",
+        "image": "Image",
+        "no_images": "Attach an image to the card to use it as the cover.",
+        "none": "No cover",
+        "change_failed": "Couldn't change the cover",
+        "remove_failed": "Couldn't remove the cover"
+    },
+    "description": {
+        "title": "Description",
+        "placeholder": "Add a more detailed description…",
+        "empty": "This card has no description yet.",
+        "hint": "Markdown. Ctrl/⌘ + Enter saves."
+    },
+    "due": {
+        "title": "Due date",
+        "none": "No date",
+        "change": "Change the due date",
+        "picker": "Due date",
+        "quick": "Quick dates",
+        "today": "Today",
+        "tomorrow": "Tomorrow",
+        "next_monday": "Next Monday",
+        "in_a_week": "In a week",
+        "remove": "Remove date",
+        "removed": "You removed the due date.",
+        "change_failed": "Couldn't change the due date",
+        "remove_failed": "Couldn't remove the due date",
+        "restore_failed": "Couldn't put the due date back"
+    },
+    "followers": {
+        "title": "Followers",
+        "noun": "card",
+        "subject": "this card"
+    },
+    "labels": {
+        "title": "Labels",
+        "none": "None",
+        "change": "Change labels",
+        "picker": "Card labels",
+        "search": "Search labels",
+        "board_empty": "This board has no labels yet.",
+        "no_match": "No labels match.",
+        "create_option": "Create label “:name”",
+        "name": "Label name",
+        "colour": "Colour",
+        "add_failed": "Couldn't add the label “:name”",
+        "remove_failed": "Couldn't remove the label “:name”",
+        "removed": "You removed the label “:name”.",
+        "create_failed": "Couldn't create the label “:name”"
+    },
+    "move": {
+        "tooltip": "Move to another column",
+        "menu": "Move “:card” to another column",
+        "failed": "Couldn't move “:card” to :column."
+    },
+    "panel": {
+        "close": "Close card",
+        "archived": "This card is archived and doesn't appear on the board.",
+        "properties": "Card properties",
+        "actions": "Actions for “:card”",
+        "more_actions": "More actions",
+        "more_actions_label": "More card actions",
+        "copy_link": "Copy link",
+        "link_copied": "Link copied to the clipboard.",
+        "link_failed": "Couldn't copy the link."
+    },
+    "timeline": {
+        "title": "Activity",
+        "show_details": "Show details",
+        "hide_details": "Hide details",
+        "no_comments": "No comments yet.",
+        "empty": "No activity on this card yet."
+    },
+    "title": {
+        "label": "Card title",
+        "rename": "Change the title"
+    }
+}

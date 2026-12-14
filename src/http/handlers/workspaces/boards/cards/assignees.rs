@@ -4,13 +4,14 @@ use laravel::validation::invalid;
 use serde_json::json;
 
 use crate::events;
+use crate::lang::t;
 use crate::models::{Activity, ActivityType, BoardPolicy, Card, User};
 use crate::notifications::CardAssigned;
 
 #[laravel::input]
 #[validate(authenticated)]
 pub struct CardAssignee {
-    #[validate(required.message("Elige a quién asignar la tarjeta."))]
+    #[validate(required.message("validation.assignee_required"))]
     user_id: u64,
 }
 
@@ -28,7 +29,7 @@ pub async fn store(
         .first()
         .await?
     else {
-        invalid!(user_id => "Solo puedes asignar la tarjeta a miembros del tablero que no sean observadores.");
+        invalid!(user_id => t("errors.assignee_not_allowed"));
     };
     if card.assignees().find(assignee.id).await?.is_none() {
         card.assignees().attach(&assignee).await?;

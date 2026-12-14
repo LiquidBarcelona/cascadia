@@ -9,7 +9,7 @@ use crate::models::{BoardPolicy, ChecklistItem, User};
 #[laravel::input]
 #[validate(authenticated)]
 pub struct NewPosition {
-    #[validate(required.message("Indica a qué posición mover el elemento."))]
+    #[validate(required.message("validation.checklist_item_position_required"))]
     position: usize,
 }
 

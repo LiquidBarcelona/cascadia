@@ -1,0 +1,16 @@
+{
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "undo": "Deshacer",
+    "close": "Cerrar",
+    "delete": "Eliminar",
+    "archive": "Archivar",
+    "restore": "Restaurar",
+    "add": "Añadir",
+    "edit": "Editar",
+    "create": "Crear",
+    "remove": "Quitar",
+    "search": "Buscar",
+    "back": "Volver",
+    "loading": "Cargando…"
+}

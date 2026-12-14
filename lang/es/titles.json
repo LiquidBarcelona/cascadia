@@ -1,0 +1,12 @@
+{
+    "home": "Inicio",
+    "my_tasks": "Mis tareas",
+    "login": "Iniciar sesión",
+    "new_workspace": "Nuevo espacio de trabajo",
+    "invitation": "Invitación a :workspace",
+    "register": "Crear cuenta",
+    "workspace_members": "Miembros de :workspace",
+    "board_settings": "Configuración de :board",
+    "new_board": "Nuevo tablero",
+    "board_activity": "Actividad de :board"
+}

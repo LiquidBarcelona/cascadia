@@ -2,6 +2,7 @@ import { useDroppable } from '@dnd-kit/core';
 import { SortableContext } from '@dnd-kit/sortable';
 
 import type { Card, Column, Label } from '../../types';
+import { t } from '../i18n';
 import CardTile from './CardTile';
 import { isPending } from './CardComposer';
 import { cardListItemId, type DragData, noDisplacement } from './dragItems';
@@ -38,7 +39,7 @@ export default function CardList({ column, cards, labels, query, movable }: Card
                 }
             }}
             className="mt-2 flex min-h-10 flex-col gap-1.5 overflow-x-hidden overflow-y-auto rounded-md p-0.5"
-            aria-label="Tarjetas"
+            aria-label={t('board.column.cards')}
         >
             <SortableContext
                 items={cards.filter((card) => !isPending(card)).map((card) => card.id)}

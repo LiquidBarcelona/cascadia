@@ -3,12 +3,13 @@ use laravel::validation::invalid;
 use serde_json::json;
 
 use crate::events;
+use crate::lang::t;
 use crate::models::{Activity, ActivityType, Board, BoardPolicy, Card, Label, User};
 
 #[laravel::input]
 #[validate(authenticated)]
 pub struct CardLabel {
-    #[validate(required.message("Elige una etiqueta."))]
+    #[validate(required.message("validation.label_required"))]
     label_id: u64,
 }
 
@@ -21,7 +22,7 @@ pub async fn store(
     user.authorize(BoardPolicy::manage_cards, &board).await?;
 
     let Some(label) = board.labels().find(input.label_id).await? else {
-        invalid!(label_id => "Esa etiqueta no es de este tablero.");
+        invalid!(label_id => t("errors.label_not_in_board"));
     };
     if card.labels().find(label.id).await?.is_none() {
         attach(&user, &board, &card, &label).await?;

@@ -1,0 +1,169 @@
+{
+    "nobody": "Nadie",
+    "calendar": {
+        "previous_month": "Mes anterior",
+        "next_month": "Mes siguiente"
+    },
+    "assignees": {
+        "title": "Responsables",
+        "change": "Cambiar responsables",
+        "assign_me": "Asignarme",
+        "picker": "Responsables de la tarjeta",
+        "search": "Buscar miembros",
+        "no_match": "Ningún miembro coincide.",
+        "assign_failed": "No se ha asignado a :name",
+        "unassign_failed": "No se ha quitado a :name",
+        "unassigned": "Has quitado a :name de la tarjeta."
+    },
+    "attachments": {
+        "title": "Adjuntos",
+        "empty": "Esta tarjeta todavía no tiene archivos adjuntos. Arrastra archivos a la tarjeta o pega una imagen.",
+        "accepted": "Imágenes, PDF, Office, texto, CSV o ZIP. Máximo 10 MB por archivo.",
+        "attach": "Adjuntar archivos",
+        "uploading": {
+            "one": "Subiendo 1 archivo",
+            "other": "Subiendo :count archivos"
+        },
+        "progress": ":label… :percentage",
+        "view": "Ver :name",
+        "cover": "Portada",
+        "use_as_cover": "Usar como portada",
+        "delete": "Eliminar el adjunto :name",
+        "delete_title": "¿Eliminar el adjunto?",
+        "delete_message": "«:name» se eliminará para siempre. No se puede deshacer.",
+        "delete_failed": "No se ha eliminado el adjunto «:name»",
+        "download": "Descargar",
+        "drop": "Suelta los archivos para adjuntarlos a la tarjeta",
+        "upload_failed": "No se han podido subir los archivos.",
+        "upload_offline": "No se han podido subir los archivos: no hay conexión."
+    },
+    "changes": {
+        "offline": "no hay conexión"
+    },
+    "checklist": {
+        "title": "Checklist",
+        "show_done": "Mostrar completados (:count)",
+        "hide_done": "Ocultar completados",
+        "progress": "Progreso de la checklist: :done de :total",
+        "empty": "Esta tarjeta todavía no tiene checklist.",
+        "all_done": "Todos los elementos están completados.",
+        "add_item": "Añadir elemento",
+        "new_item": "Nuevo elemento de la checklist",
+        "new_item_placeholder": "Añadir un elemento",
+        "item_text": "Texto del elemento",
+        "movable": "elemento movible",
+        "move": "Mover: :text",
+        "edit": "Editar: :text",
+        "actions": "Acciones de «:text»",
+        "more_actions": "Más acciones",
+        "move_up": "Subir",
+        "move_down": "Bajar",
+        "rename_failed": "No se ha cambiado «:text»",
+        "add_failed": "No se ha añadido «:text»",
+        "delete_failed": "No se ha eliminado «:text»",
+        "deleted": "Has eliminado «:text».",
+        "restore_failed": "No se ha recuperado «:text»",
+        "check_failed": "No se ha marcado «:text»",
+        "uncheck_failed": "No se ha desmarcado «:text»",
+        "move_failed": "No se ha movido «:text»",
+        "drag": {
+            "instructions": "Pulsa la barra espaciadora para levantar el elemento. Muévelo con las flechas y suéltalo con la barra espaciadora. Pulsa Escape para cancelar.",
+            "unknown": "el elemento",
+            "start": "Has levantado «:text», en la posición :position de :total.",
+            "over": "«:text» a la posición :position de :total.",
+            "end": "«:text» soltado en la posición :position de :total.",
+            "dropped": "«:text» soltado.",
+            "cancel": "Movimiento cancelado. «:text» vuelve a su sitio."
+        }
+    },
+    "comments": {
+        "new": "Nuevo comentario",
+        "placeholder": "Escribe un comentario. Usa @ para mencionar a alguien.",
+        "submit": "Comentar",
+        "body": "Texto del comentario",
+        "delete_title": "¿Eliminar el comentario?",
+        "delete_message": "El comentario se eliminará para siempre. No se puede deshacer.",
+        "delete_failed": "No se ha eliminado el comentario",
+        "members": "Miembros del tablero"
+    },
+    "cover": {
+        "title": "Portada",
+        "change": "Cambiar la portada",
+        "colour": "Color",
+        "image": "Imagen",
+        "no_images": "Adjunta una imagen a la tarjeta para usarla como portada.",
+        "none": "Sin portada",
+        "change_failed": "No se ha cambiado la portada",
+        "remove_failed": "No se ha quitado la portada"
+    },
+    "description": {
+        "title": "Descripción",
+        "placeholder": "Añade una descripción más detallada…",
+        "empty": "Esta tarjeta todavía no tiene descripción.",
+        "hint": "Markdown. Ctrl/⌘ + Intro guarda."
+    },
+    "due": {
+        "title": "Vencimiento",
+        "none": "Sin fecha",
+        "change": "Cambiar la fecha de vencimiento",
+        "picker": "Fecha de vencimiento",
+        "quick": "Fechas rápidas",
+        "today": "Hoy",
+        "tomorrow": "Mañana",
+        "next_monday": "Próximo lunes",
+        "in_a_week": "En una semana",
+        "remove": "Quitar fecha",
+        "removed": "Has quitado la fecha de vencimiento.",
+        "change_failed": "No se ha cambiado la fecha de vencimiento",
+        "remove_failed": "No se ha quitado la fecha de vencimiento",
+        "restore_failed": "No se ha vuelto a poner la fecha de vencimiento"
+    },
+    "followers": {
+        "title": "Seguidores",
+        "noun": "tarjeta",
+        "subject": "esta tarjeta"
+    },
+    "labels": {
+        "title": "Etiquetas",
+        "none": "Ninguna",
+        "change": "Cambiar etiquetas",
+        "picker": "Etiquetas de la tarjeta",
+        "search": "Buscar etiquetas",
+        "board_empty": "Este tablero todavía no tiene etiquetas.",
+        "no_match": "Ninguna etiqueta coincide.",
+        "create_option": "Crear etiqueta «:name»",
+        "name": "Nombre de la etiqueta",
+        "colour": "Color",
+        "add_failed": "No se ha añadido la etiqueta «:name»",
+        "remove_failed": "No se ha quitado la etiqueta «:name»",
+        "removed": "Has quitado la etiqueta «:name».",
+        "create_failed": "No se ha creado la etiqueta «:name»"
+    },
+    "move": {
+        "tooltip": "Mover a otra columna",
+        "menu": "Mover «:card» a otra columna",
+        "failed": "No se ha movido «:card» a :column."
+    },
+    "panel": {
+        "close": "Cerrar tarjeta",
+        "archived": "Esta tarjeta está archivada y no aparece en el tablero.",
+        "properties": "Propiedades de la tarjeta",
+        "actions": "Acciones de «:card»",
+        "more_actions": "Más acciones",
+        "more_actions_label": "Más acciones de la tarjeta",
+        "copy_link": "Copiar enlace",
+        "link_copied": "Enlace copiado al portapapeles.",
+        "link_failed": "No se ha podido copiar el enlace."
+    },
+    "timeline": {
+        "title": "Actividad",
+        "show_details": "Mostrar detalles",
+        "hide_details": "Ocultar detalles",
+        "no_comments": "Todavía no hay comentarios.",
+        "empty": "Todavía no hay actividad en esta tarjeta."
+    },
+    "title": {
+        "label": "Título de la tarjeta",
+        "rename": "Cambiar el título"
+    }
+}

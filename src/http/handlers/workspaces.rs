@@ -9,22 +9,23 @@ use laravel::model::{create, joined};
 use laravel::prelude::*;
 use serde::Serialize;
 
+use crate::lang::t;
 use crate::models::{Board, BoardPolicy, Membership, User, Workspace, WorkspacePolicy, WorkspaceRole};
 
 #[laravel::input(fills = Workspace)]
 #[validate(authenticated)]
 pub struct NewWorkspace {
     #[validate(
-        required.message("Introduce un nombre para el espacio."),
-        max_length(255).message("El nombre no puede tener más de :max caracteres."),
+        required.message("validation.workspace_name_required"),
+        max_length(255).message("validation.name_too_long"),
     )]
     name: String,
-    #[validate(max_length(2000).message("La descripción no puede tener más de :max caracteres."))]
+    #[validate(max_length(2000).message("validation.workspace_description_too_long"))]
     description: Option<String>,
 }
 
 pub async fn create() -> Page {
-    head::merge(Head::new().title("Nuevo espacio de trabajo"));
+    head::merge(Head::new().title(t("titles.new_workspace")));
 
     inertia::render("workspaces/Create", props! {})
 }

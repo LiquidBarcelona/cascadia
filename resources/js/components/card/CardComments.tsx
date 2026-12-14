@@ -2,6 +2,7 @@ import { Form, usePage } from '@inertiajs/react';
 import { useId, useRef, useState } from 'react';
 
 import type { Card, Comment, SharedProps, User } from '../../types';
+import { t } from '../i18n';
 import { usePausedLiveUpdates } from '../liveUpdates';
 import RelativeTime from '../RelativeTime';
 import Avatar from '../ui/Avatar';
@@ -27,16 +28,16 @@ export function CommentComposer({ card, mentionable }: { card: Card; mentionable
                 <>
                     <input type="hidden" name="_form" value="new-comment" />
                     <label htmlFor="new-comment-body" className="sr-only">
-                        Nuevo comentario
+                        {t('card.comments.new')}
                     </label>
                     <MentionTextarea
                         id="new-comment-body"
                         mentionable={mentionable}
-                        placeholder="Escribe un comentario. Usa @ para mencionar a alguien."
+                        placeholder={t('card.comments.placeholder')}
                     />
                     {errors.body && <p className={errorClasses}>{errors.body}</p>}
                     <Button type="submit" variant="primary" size="sm" loading={processing} className="self-start">
-                        Comentar
+                        {t('card.comments.submit')}
                     </Button>
                 </>
             )}
@@ -71,7 +72,7 @@ export function CommentItem({ comment, mentionable }: { comment: Comment; mentio
                             <>
                                 <input type="hidden" name="_form" value={bag} />
                                 <label htmlFor={`${bag}-body`} className="sr-only">
-                                    Texto del comentario
+                                    {t('card.comments.body')}
                                 </label>
                                 <MentionTextarea
                                     id={`${bag}-body`}
@@ -82,10 +83,10 @@ export function CommentItem({ comment, mentionable }: { comment: Comment; mentio
                                 {errors.body && <p className={errorClasses}>{errors.body}</p>}
                                 <div className="flex items-center gap-2">
                                     <Button type="submit" variant="primary" size="sm" loading={processing}>
-                                        Guardar
+                                        {t('common.save')}
                                     </Button>
                                     <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>
-                                        Cancelar
+                                        {t('common.cancel')}
                                     </Button>
                                 </div>
                             </>
@@ -106,21 +107,21 @@ export function CommentItem({ comment, mentionable }: { comment: Comment; mentio
                                     onClick={() => setEditing(true)}
                                     className="cursor-pointer font-medium text-text-muted hover:text-text"
                                 >
-                                    Editar
+                                    {t('common.edit')}
                                 </button>
                                 <ConfirmDialog
-                                    title="¿Eliminar el comentario?"
-                                    message="El comentario se eliminará para siempre. No se puede deshacer."
-                                    confirmLabel="Eliminar"
+                                    title={t('card.comments.delete_title')}
+                                    message={t('card.comments.delete_message')}
+                                    confirmLabel={t('common.delete')}
                                     href={`/comments/${comment.id}`}
-                                    failure="No se ha eliminado el comentario"
+                                    failure={t('card.comments.delete_failed')}
                                     trigger={(open) => (
                                         <button
                                             type="button"
                                             onClick={open}
                                             className="cursor-pointer font-medium text-text-muted hover:text-danger-text"
                                         >
-                                            Eliminar
+                                            {t('common.delete')}
                                         </button>
                                     )}
                                 />
@@ -252,7 +253,7 @@ function MentionTextarea({ id, mentionable, defaultValue = '', placeholder, auto
             <ul
                 id={listId}
                 role="listbox"
-                aria-label="Miembros del tablero"
+                aria-label={t('card.comments.members')}
                 hidden={!isOpen}
                 className="absolute left-0 z-20 mt-1 w-64 rounded-lg border border-border bg-surface-overlay py-1 shadow-md"
             >

@@ -5,12 +5,13 @@ use laravel::validation::invalid;
 
 use crate::events;
 use crate::http::handlers::workspaces::boards;
+use crate::lang::t;
 use crate::models::{Board, BoardPolicy, Column, User};
 
 #[laravel::input]
 #[validate(authenticated)]
 pub struct NewPosition {
-    #[validate(required.message("Indica a qué posición mover la columna."))]
+    #[validate(required.message("validation.column_position_required"))]
     position: usize,
 }
 
@@ -23,7 +24,7 @@ pub async fn update(
     user.authorize(BoardPolicy::configure, &board).await?;
 
     if column.archived_at.is_some() {
-        invalid!(position => "Restaura la columna antes de moverla.");
+        invalid!(position => t("errors.restore_column_before_moving"));
     }
 
     db::transaction(async |_| {

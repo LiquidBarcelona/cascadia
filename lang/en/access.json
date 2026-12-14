@@ -1,0 +1,14 @@
+{
+    "not_your_notification": "This notification isn't yours.",
+    "edit_own_comments": "You can only edit your own comments.",
+    "delete_own_comments": "You can only delete your own comments.",
+    "board": "You don't have access to this board.",
+    "comment": "You can't comment on this board.",
+    "edit_cards": "Only board members can change its cards.",
+    "delete_cards": "Only workspace admins can delete cards.",
+    "archive_board": "Only board or workspace admins can archive it.",
+    "delete_boards": "Only workspace admins can delete boards.",
+    "configure_board": "Only board admins can configure it.",
+    "workspace": "You don't have access to this workspace.",
+    "manage_members": "Only workspace admins can manage its members."
+}

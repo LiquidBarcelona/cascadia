@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 
 import type { Column } from '../../types';
+import { t } from '../i18n';
 import { onFailure, toast } from '../ui/Toast';
 
 /**
@@ -8,8 +9,8 @@ import { onFailure, toast } from '../ui/Toast';
  * very words of the server's flash, so the flash that follows is not shown twice.
  */
 export function archiveColumn(column: Column, index: number) {
-    const withdraw = toast(`Has archivado la columna ${column.name}.`, 'success', {
-        label: 'Deshacer',
+    const withdraw = toast(t('status.column_archived', { column: column.name }), 'success', {
+        label: t('common.undo'),
         run: () => restore(column, index),
     });
 
@@ -20,13 +21,16 @@ export function archiveColumn(column: Column, index: number) {
         .post(
             `/columns/${column.id}/archive`,
             {},
-            { preserveScroll: true, ...onFailure(`No se ha archivado la columna ${column.name}.`, withdraw) },
+            {
+                preserveScroll: true,
+                ...onFailure(t('board.archive.column_not_archived', { column: column.name }), withdraw),
+            },
         );
 }
 
 /** A restored column goes to the right end of the board: put it back where it was. */
 function restore(column: Column, index: number) {
-    const failed = onFailure(`No se ha restaurado la columna ${column.name}.`);
+    const failed = onFailure(`${t('board.archive.column_not_restored', { column: column.name })}.`);
 
     router.delete(`/columns/${column.id}/archive`, {
         preserveScroll: true,

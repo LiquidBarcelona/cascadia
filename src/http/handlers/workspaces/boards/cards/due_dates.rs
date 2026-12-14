@@ -10,8 +10,8 @@ use crate::models::{Activity, ActivityType, BoardPolicy, Card, User};
 #[validate(authenticated)]
 pub struct DueDate {
     #[validate(
-        required.message("Elige una fecha de vencimiento."),
-        date.message("Elige una fecha de vencimiento válida."),
+        required.message("validation.due_date_required"),
+        date.message("validation.due_date_invalid"),
     )]
     due_on: Date,
 }

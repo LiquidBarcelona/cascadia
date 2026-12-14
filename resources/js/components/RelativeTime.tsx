@@ -1,18 +1,19 @@
 import { useSyncExternalStore } from 'react';
 
+import { intlLocale, t } from './i18n';
 import Tooltip, { type TooltipAlign } from './ui/Tooltip';
 
-const relative = new Intl.RelativeTimeFormat('es', { style: 'short', numeric: 'auto' });
-const relativeDays = new Intl.RelativeTimeFormat('es', { numeric: 'auto' });
-const exact = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeStyle: 'short' });
-const shortDate = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' });
-const shortDateWithYear = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+const relative = new Intl.RelativeTimeFormat(intlLocale(), { style: 'short', numeric: 'auto' });
+const relativeDays = new Intl.RelativeTimeFormat(intlLocale(), { numeric: 'auto' });
+const exact = new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'long', timeStyle: 'short' });
+const shortDate = new Intl.DateTimeFormat(intlLocale(), { day: 'numeric', month: 'short' });
+const shortDateWithYear = new Intl.DateTimeFormat(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-/** «hace 5 min», with the exact date and time in a tooltip. */
+/** '5 min ago', with the exact date and time in a tooltip. */
 export default function RelativeTime({
     timestamp,
     align = 'start',
@@ -40,7 +41,7 @@ export function formatRelative(date: Date, now: number): string {
     const elapsed = now - date.getTime();
 
     if (elapsed < MINUTE) {
-        return 'ahora mismo';
+        return t('dates.just_now');
     }
     if (elapsed < HOUR) {
         return relative.format(-Math.floor(elapsed / MINUTE), 'minute');

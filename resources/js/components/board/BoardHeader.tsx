@@ -17,6 +17,7 @@ import { type ReactNode, useState } from 'react';
 
 import type { Board, User, Workspace } from '../../types';
 import FavouriteButton from '../FavouriteButton';
+import { t } from '../i18n';
 import FollowButton from '../FollowButton';
 import InlineNameForm from '../InlineNameForm';
 import ActionButton from '../ui/ActionButton';
@@ -64,7 +65,7 @@ export default function BoardHeader({
     return (
         <div className="shrink-0">
             <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                <nav aria-label="Ruta" className="flex min-w-0 items-center">
+                <nav aria-label={t('board.header.breadcrumb')} className="flex min-w-0 items-center">
                     <Link
                         href={`/workspaces/${workspace.id}`}
                         className="flex max-w-40 items-center truncate rounded-sm text-xs font-medium text-text-muted transition-colors
@@ -86,7 +87,7 @@ export default function BoardHeader({
                     ) : (
                         <Users aria-hidden="true" className="size-3" />
                     )}
-                    {board.visibility === 'private' ? 'Privado' : 'Espacio'}
+                    {board.visibility === 'private' ? t('board.header.private') : t('board.header.workspace')}
                 </Badge>
 
                 <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
@@ -96,23 +97,23 @@ export default function BoardHeader({
                     <FollowButton
                         href={`/boards/${board.id}/follow`}
                         following={following}
-                        noun="tablero"
-                        subject="este tablero"
+                        noun={t('board.header.follow_noun')}
+                        subject={t('board.header.follow_subject')}
                         iconOnly
                         align="end"
                     />
                     <Menu
-                        label={`Acciones de ${board.name}`}
+                        label={t('board.header.actions_menu', { board: board.name })}
                         sheet
                         trigger={({ ref, open, toggle }) => (
-                            <Tooltip label="Más acciones" align="end">
+                            <Tooltip label={t('board.header.more')} align="end">
                                 <button
                                     ref={ref}
                                     type="button"
                                     onClick={toggle}
                                     aria-expanded={open}
                                     aria-haspopup="true"
-                                    aria-label="Más acciones del tablero"
+                                    aria-label={t('board.header.more_label')}
                                     className={iconButtonClasses({ variant: 'secondary' })}
                                 >
                                     <MoreHorizontal aria-hidden="true" className="size-4" />
@@ -124,7 +125,7 @@ export default function BoardHeader({
                             <>
                                 <Link href={`/boards/${board.id}/activity`} className={menuItemClasses}>
                                     <History aria-hidden="true" className="size-4 text-text-subtle" />
-                                    Actividad
+                                    {t('board.header.activity')}
                                 </Link>
                                 {canConfigure && (
                                     <MenuItem
@@ -134,13 +135,13 @@ export default function BoardHeader({
                                         }}
                                     >
                                         <Palette aria-hidden="true" className="size-4 text-text-subtle" />
-                                        Cambiar fondo
+                                        {t('board.background.title')}
                                     </MenuItem>
                                 )}
                                 {canConfigure && (
                                     <Link href={`/boards/${board.id}/edit`} className={menuItemClasses}>
                                         <Settings aria-hidden="true" className="size-4 text-text-subtle" />
-                                        Configuración
+                                        {t('board.header.settings')}
                                     </Link>
                                 )}
                                 <MenuItem
@@ -150,7 +151,7 @@ export default function BoardHeader({
                                     }}
                                 >
                                     <Keyboard aria-hidden="true" className="size-4 text-text-subtle" />
-                                    Atajos de teclado
+                                    {t('board.header.shortcuts')}
                                 </MenuItem>
                                 {archivedCount > 0 && (
                                     <MenuItem
@@ -160,7 +161,7 @@ export default function BoardHeader({
                                         }}
                                     >
                                         <Inbox aria-hidden="true" className="size-4 text-text-subtle" />
-                                        Archivados ({archivedCount})
+                                        {t('board.header.archived', { count: archivedCount })}
                                     </MenuItem>
                                 )}
                                 {canArchive && !board.archived_at && (
@@ -173,7 +174,7 @@ export default function BoardHeader({
                                             }}
                                         >
                                             <Archive aria-hidden="true" className="size-4 text-text-subtle" />
-                                            Archivar tablero
+                                            {t('board.header.archive')}
                                         </MenuItem>
                                     </>
                                 )}
@@ -189,17 +190,17 @@ export default function BoardHeader({
                         bg-warning-soft px-3 py-2 text-sm text-warning-text"
                 >
                     <Archive aria-hidden="true" className="size-4 shrink-0" />
-                    Este tablero está archivado.
+                    {t('board.header.archived_notice')}
                     {canArchive && (
                         <ActionButton
                             href={`/boards/${board.id}/archive`}
                             method="delete"
-                            failure={`No se ha restaurado el tablero ${board.name}`}
+                            failure={t('board.archive.board_not_restored', { board: board.name })}
                             size="sm"
                             className="ml-auto"
                         >
                             <ArchiveRestore aria-hidden="true" className="size-3.5" />
-                            Restaurar tablero
+                            {t('board.header.restore')}
                         </ActionButton>
                     )}
                 </p>
@@ -220,7 +221,7 @@ function BoardName({ board, canRename }: { board: Board; canRename: boolean }) {
 
     if (!editing) {
         return (
-            <Tooltip label="Cambiar el nombre" className="min-w-0">
+            <Tooltip label={t('board.header.rename')} className="min-w-0">
                 <h1 className="flex min-w-0">
                     <button
                         type="button"
@@ -245,7 +246,7 @@ function BoardName({ board, canRename }: { board: Board; canRename: boolean }) {
             action={`/boards/${board.id}/name`}
             errorBag="board-name"
             id="board-name"
-            label="Nombre del tablero"
+            label={t('board.header.name')}
             name={board.name}
             inputClassName="w-64 max-w-full font-semibold"
             onDone={() => setEditing(false)}
@@ -258,12 +259,17 @@ function Members({ board, members, canConfigure }: { board: Board; members: User
         return null;
     }
 
-    const label = `Miembros del tablero (${members.length})`;
+    const label = t('board.header.members', { count: members.length });
     const stack = <AvatarStack users={members} max={4} description={() => ''} />;
 
     if (!canConfigure) {
         return (
-            <span role="img" aria-label={`Miembros del tablero: ${members.map((member) => member.name).join(', ')}`}>
+            <span
+                role="img"
+                aria-label={t('board.header.members_list', {
+                    names: members.map((member) => member.name).join(', '),
+                })}
+            >
                 {stack}
             </span>
         );
@@ -276,7 +282,7 @@ function Members({ board, members, canConfigure }: { board: Board; members: User
                 className="flex items-center rounded-full p-0.5 transition-colors hover:bg-surface-hover max-sm:min-h-11"
             >
                 {/* Named by its own text, not an `aria-label`: the initials beside it are no label a voice control could read. */}
-                <span className="sr-only">{label}: configurar</span>
+                <span className="sr-only">{t('board.header.members_configure', { count: members.length })}</span>
                 {stack}
             </Link>
         </Tooltip>

@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react';
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 
 import type { Card, Label, LabelColour } from '../../types';
+import { t } from '../i18n';
 import { barClass, labelColours } from '../LabelBadge';
 import Button from '../ui/Button';
 import type { PopoverTrigger } from '../ui/Popover';
@@ -29,7 +30,7 @@ export default function CardLabelsEditor({ card, boardId, labels, canEdit, canCr
 
     const shown =
         onCard.length === 0 ? (
-            <span className="text-text-muted">Ninguna</span>
+            <span className="text-text-muted">{t('card.labels.none')}</span>
         ) : (
             <CardLabels card={card} labels={labels} />
         );
@@ -37,7 +38,7 @@ export default function CardLabelsEditor({ card, boardId, labels, canEdit, canCr
     return (
         <section aria-labelledby="card-labels-title">
             <h3 id="card-labels-title" className="text-sm font-medium text-text">
-                Etiquetas
+                {t('card.labels.title')}
             </h3>
             {canEdit ? (
                 <LabelsPicker
@@ -46,7 +47,7 @@ export default function CardLabelsEditor({ card, boardId, labels, canEdit, canCr
                     labels={labels}
                     canCreate={canCreate}
                     trigger={(trigger) => (
-                        <PropertyTrigger trigger={trigger} action="Cambiar etiquetas">
+                        <PropertyTrigger trigger={trigger} action={t('card.labels.change')}>
                             {shown}
                         </PropertyTrigger>
                     )}
@@ -76,7 +77,7 @@ export function LabelsPicker({
             url: `/cards/${card.id}/labels`,
             data: { label_id: label.id },
             apply: (shown: Card) => ({ ...shown, labels: [...(shown.labels ?? []), label] }),
-            failure: `No se ha añadido la etiqueta «${label.name}»`,
+            failure: t('card.labels.add_failed', { name: label.name }),
         };
 
         changeCard(
@@ -89,8 +90,8 @@ export function LabelsPicker({
                           ...shown,
                           labels: (shown.labels ?? []).filter((other) => other.id !== label.id),
                       }),
-                      failure: `No se ha quitado la etiqueta «${label.name}»`,
-                      undo: { message: `Has quitado la etiqueta «${label.name}».`, change: add },
+                      failure: t('card.labels.remove_failed', { name: label.name }),
+                      undo: { message: t('card.labels.removed', { name: label.name }), change: add },
                   }
                 : add,
         );
@@ -112,17 +113,17 @@ export function LabelsPicker({
             data: { name, colour, card_id: card.id },
             apply: (shown) => ({ ...shown, labels: [...(shown.labels ?? []), pending] }),
             labels: (board) => [...board, pending],
-            failure: `No se ha creado la etiqueta «${name}»`,
+            failure: t('card.labels.create_failed', { name }),
         });
         setCreating(null);
     };
 
     return (
         <SearchPicker
-            label="Etiquetas de la tarjeta"
+            label={t('card.labels.picker')}
             onOpen={() => setCreating(null)}
-            placeholder="Buscar etiquetas"
-            empty={labels.length === 0 ? 'Este tablero todavía no tiene etiquetas.' : 'Ninguna etiqueta coincide.'}
+            placeholder={t('card.labels.search')}
+            empty={labels.length === 0 ? t('card.labels.board_empty') : t('card.labels.no_match')}
             trigger={trigger}
             options={(query) => {
                 const found = labels
@@ -154,7 +155,7 @@ export function LabelsPicker({
                         content: (
                             <>
                                 <Plus aria-hidden="true" className="size-4 shrink-0 text-text-subtle" />
-                                <span className="truncate">Crear etiqueta «{query}»</span>
+                                <span className="truncate">{t('card.labels.create_option', { name: query })}</span>
                             </>
                         ),
                     },
@@ -192,7 +193,7 @@ function NewLabelForm({
         <form onSubmit={submit} className="flex flex-col gap-3 p-3">
             <div className="flex flex-col gap-1">
                 <label htmlFor="new-label-name" className="text-sm font-medium text-text">
-                    Nombre de la etiqueta
+                    {t('card.labels.name')}
                 </label>
                 <input
                     ref={field}
@@ -205,7 +206,7 @@ function NewLabelForm({
                 />
             </div>
             <fieldset>
-                <legend className="mb-1 text-sm font-medium text-text">Color</legend>
+                <legend className="mb-1 text-sm font-medium text-text">{t('card.labels.colour')}</legend>
                 <div className="grid grid-cols-4 gap-1.5">
                     {labelColours.map((option) => (
                         <label key={option.value} className="cursor-pointer">
@@ -231,10 +232,10 @@ function NewLabelForm({
             </fieldset>
             <div className="flex items-center gap-1.5">
                 <Button type="submit" variant="primary" size="sm">
-                    Crear
+                    {t('common.create')}
                 </Button>
                 <Button variant="ghost" size="sm" onClick={onCancel}>
-                    Volver
+                    {t('common.back')}
                 </Button>
             </div>
         </form>

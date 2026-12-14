@@ -5,6 +5,7 @@ use serde_json::json;
 
 use crate::events;
 use crate::http::handlers::workspaces::boards::{self, columns};
+use crate::lang::t_with;
 use crate::models::{Activity, ActivityType, Board, BoardPolicy, Column, User};
 
 pub async fn store(Authenticated(user): Authenticated<User>, mut column: Column) -> laravel::Result<Redirect> {
@@ -21,7 +22,7 @@ pub async fn store(Authenticated(user): Authenticated<User>, mut column: Column)
         events::columns_changed(&board).await?;
     }
 
-    Ok(redirect!(boards::show, &board).with("status", format!("Has archivado la columna {}.", column.name)))
+    Ok(redirect!(boards::show, &board).with("status", t_with("status.column_archived", &[("column", &column.name)])))
 }
 
 pub async fn destroy(Authenticated(user): Authenticated<User>, mut column: Column) -> laravel::Result<Redirect> {
@@ -40,5 +41,5 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, mut column: Colum
         events::columns_changed(&board).await?;
     }
 
-    Ok(redirect!(boards::show, &board).with("status", format!("Has restaurado la columna {}.", column.name)))
+    Ok(redirect!(boards::show, &board).with("status", t_with("status.column_restored", &[("column", &column.name)])))
 }

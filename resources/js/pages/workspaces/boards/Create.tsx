@@ -2,6 +2,7 @@ import { Form, Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 
 import TextField from '../../../components/TextField';
+import { t } from '../../../components/i18n';
 import Button from '../../../components/ui/Button';
 import RadioCard from '../../../components/ui/RadioCard';
 import { errorClasses, inputClasses, labelClasses } from '../../../components/ui/form';
@@ -20,10 +21,8 @@ export default function Create({ workspace, boards }: { workspace: Workspace; bo
                     <ArrowLeft aria-hidden="true" className="size-3.5" />
                     {workspace.name}
                 </Link>
-                <h1 className="mt-1 text-xl font-semibold tracking-tight">Nuevo tablero</h1>
-                <p className="mt-1.5 text-sm text-text-muted">
-                    Un tablero por proyecto. Empieza vacío o copia las columnas y etiquetas de otro tablero.
-                </p>
+                <h1 className="mt-1 text-xl font-semibold tracking-tight">{t('workspace.create_board.title')}</h1>
+                <p className="mt-1.5 text-sm text-text-muted">{t('workspace.create_board.intro')}</p>
 
                 <Form action={`/workspaces/${workspace.id}/boards`} method="post" className="mt-6 flex flex-col gap-4">
                     {({ errors, processing }) => (
@@ -31,7 +30,7 @@ export default function Create({ workspace, boards }: { workspace: Workspace; bo
                             <TextField
                                 name="name"
                                 type="text"
-                                label="Nombre"
+                                label={t('workspace.name')}
                                 error={errors.name}
                                 required
                                 maxLength={255}
@@ -39,19 +38,21 @@ export default function Create({ workspace, boards }: { workspace: Workspace; bo
                             />
 
                             <fieldset className="flex flex-col gap-2">
-                                <legend className={labelClasses}>Visibilidad</legend>
+                                <legend className={labelClasses}>{t('workspace.create_board.visibility')}</legend>
                                 <RadioCard
                                     name="visibility"
                                     value="workspace"
                                     defaultChecked
-                                    title="Del espacio"
-                                    description={`Lo ven todos los miembros de ${workspace.name}.`}
+                                    title={t('workspace.visibility.workspace')}
+                                    description={t('workspace.create_board.workspace_hint', {
+                                        workspace: workspace.name,
+                                    })}
                                 />
                                 <RadioCard
                                     name="visibility"
                                     value="private"
-                                    title="Privado"
-                                    description="Solo lo ven los miembros del tablero."
+                                    title={t('workspace.visibility.private')}
+                                    description={t('workspace.create_board.private_hint')}
                                 />
                                 {errors.visibility && <p className={errorClasses}>{errors.visibility}</p>}
                             </fieldset>
@@ -59,7 +60,7 @@ export default function Create({ workspace, boards }: { workspace: Workspace; bo
                             {boards.length > 0 && (
                                 <div className="flex flex-col gap-1.5">
                                     <label htmlFor="source_board_id" className={labelClasses}>
-                                        Empezar desde
+                                        {t('workspace.create_board.start_from')}
                                     </label>
                                     <select
                                         id="source_board_id"
@@ -68,15 +69,15 @@ export default function Create({ workspace, boards }: { workspace: Workspace; bo
                                         aria-describedby="source_board_id-help"
                                         className={`${inputClasses} w-full cursor-pointer`}
                                     >
-                                        <option value="">Tablero vacío</option>
+                                        <option value="">{t('workspace.create_board.empty_board')}</option>
                                         {boards.map((board) => (
                                             <option key={board.id} value={board.id}>
-                                                Copia de {board.name}
+                                                {t('workspace.create_board.copy_of', { board: board.name })}
                                             </option>
                                         ))}
                                     </select>
                                     <p id="source_board_id-help" className="text-xs text-text-subtle">
-                                        Se copian las columnas activas y las etiquetas, sin tarjetas.
+                                        {t('workspace.create_board.copy_help')}
                                     </p>
                                     {errors.source_board_id && <p className={errorClasses}>{errors.source_board_id}</p>}
                                 </div>
@@ -84,14 +85,14 @@ export default function Create({ workspace, boards }: { workspace: Workspace; bo
 
                             <div className="flex items-center gap-3">
                                 <Button type="submit" variant="primary" loading={processing}>
-                                    Crear tablero
+                                    {t('workspace.create_board.submit')}
                                 </Button>
                                 <Link
                                     href={`/workspaces/${workspace.id}`}
                                     className="rounded-md px-2 py-1 text-sm font-medium text-text-muted
                                         transition-colors hover:bg-surface-hover hover:text-text"
                                 >
-                                    Cancelar
+                                    {t('common.cancel')}
                                 </Link>
                             </div>
                         </>

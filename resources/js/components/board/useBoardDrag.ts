@@ -29,6 +29,7 @@ import { router } from '@inertiajs/react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 
 import type { Card, Column } from '../../types';
+import { t } from '../i18n';
 import { ACTION_ERRORS, onFailure, toast } from '../ui/Toast';
 import { isPending } from './CardComposer';
 import { cardListItemId, cardsOf, columnItemId, dataOf, gripId, placeCard, placeColumn, positionOf } from './dragItems';
@@ -83,12 +84,6 @@ export interface BoardDrag {
         | 'onDragCancel'
     >;
 }
-
-const screenReaderInstructions: ScreenReaderInstructions = {
-    draggable: `Pulsa la barra espaciadora para levantar la tarjeta o la columna.
-        Muévela con las flechas, incluso a otra columna, y suéltala con la barra espaciadora.
-        Pulsa Escape para cancelar.`,
-};
 
 /**
  * Pointer, touch and keyboard moves for cards and columns, on top of @dnd-kit.
@@ -295,12 +290,12 @@ export default function useBoardDrag({
     const announcements = useMemo<Announcements>(
         () => ({
             onDragStart: ({ active }) => {
-                spoken.current = placed(active, live.current, 'movida a');
+                spoken.current = placed(active, live.current, 'moved');
 
                 return lifted(active, live.current);
             },
             onDragOver: ({ active, over }) => {
-                const message = over ? placed(active, live.current, 'movida a') : undefined;
+                const message = over ? placed(active, live.current, 'moved') : undefined;
                 if (!message || message === spoken.current) {
                     return undefined;
                 }
@@ -308,9 +303,14 @@ export default function useBoardDrag({
 
                 return message;
             },
-            onDragEnd: ({ active }) => placed(active, live.current, 'soltada en'),
+            onDragEnd: ({ active }) => placed(active, live.current, 'dropped'),
             onDragCancel: ({ active }) => cancelled(active, live.current),
         }),
+        [],
+    );
+
+    const screenReaderInstructions = useMemo<ScreenReaderInstructions>(
+        () => ({ draggable: t('board.drag.instructions') }),
         [],
     );
 
@@ -457,8 +457,8 @@ function moveCard(card: Card, from: number, index: number) {
             { column_id: to, position: index },
             {
                 preserveScroll: true,
-                onError: (errors) => refused(errors, `No se ha podido mover «${card.title}».`),
-                ...onFailure(`No se ha podido mover «${card.title}».`),
+                onError: (errors) => refused(errors, t('board.drag.card_failed', { card: card.title })),
+                ...onFailure(t('board.drag.card_failed', { card: card.title })),
             },
         );
 }
@@ -471,8 +471,8 @@ function moveColumn(column: Column, index: number) {
             { position: index },
             {
                 preserveScroll: true,
-                onError: (errors) => refused(errors, `No se ha podido mover la columna «${column.name}».`),
-                ...onFailure(`No se ha podido mover la columna «${column.name}».`),
+                onError: (errors) => refused(errors, t('board.drag.column_failed', { column: column.name })),
+                ...onFailure(t('board.drag.column_failed', { column: column.name })),
             },
         );
 }
@@ -502,13 +502,15 @@ function refused(errors: Record<string, string>, message: string) {
 function lifted(active: Active, board: Arrangement | null) {
     const data = dataOf(active);
     if (data?.type === 'column') {
-        return `Has levantado la columna ${board?.columns.find((c) => c.id === data.columnId)?.name ?? ''}.`;
+        return t('board.drag.lifted_column', {
+            column: board?.columns.find((c) => c.id === data.columnId)?.name ?? '',
+        });
     }
 
-    return `Has levantado la tarjeta ${board?.cards.find((c) => c.id === Number(active.id))?.title ?? ''}.`;
+    return t('board.drag.lifted_card', { card: board?.cards.find((c) => c.id === Number(active.id))?.title ?? '' });
 }
 
-function placed(active: Active, board: Arrangement | null, verb: 'movida a' | 'soltada en') {
+function placed(active: Active, board: Arrangement | null, how: 'moved' | 'dropped') {
     const data = dataOf(active);
     if (!board || !data) {
         return undefined;
@@ -517,7 +519,11 @@ function placed(active: Active, board: Arrangement | null, verb: 'movida a' | 's
     if (data.type === 'column') {
         const index = board.columns.findIndex((column) => column.id === data.columnId);
 
-        return `Columna ${board.columns[index]?.name ?? ''} ${verb} la posición ${index + 1} de ${board.columns.length}.`;
+        return t(how === 'moved' ? 'board.drag.column_moved' : 'board.drag.column_dropped', {
+            column: board.columns[index]?.name ?? '',
+            position: index + 1,
+            total: board.columns.length,
+        });
     }
 
     const card = board.cards.find((other) => other.id === Number(active.id));
@@ -527,7 +533,11 @@ function placed(active: Active, board: Arrangement | null, verb: 'movida a' | 's
     const column = board.columns.find((other) => other.id === card.column_id);
     const index = positionOf(board.cards, card.id, card.column_id, isStored);
 
-    return `Tarjeta ${card.title} ${verb} ${column?.name ?? ''}, posición ${index + 1}.`;
+    return t(how === 'moved' ? 'board.drag.card_moved' : 'board.drag.card_dropped', {
+        card: card.title,
+        column: column?.name ?? '',
+        position: index + 1,
+    });
 }
 
 function cancelled(active: Active, board: Arrangement | null) {
@@ -537,5 +547,5 @@ function cancelled(active: Active, board: Arrangement | null) {
             ? board?.columns.find((c) => c.id === data.columnId)?.name
             : board?.cards.find((c) => c.id === Number(active.id))?.title;
 
-    return `Movimiento cancelado. ${name ?? 'El elemento'} vuelve a su sitio.`;
+    return name === undefined ? t('board.drag.cancelled_unnamed') : t('board.drag.cancelled', { item: name });
 }

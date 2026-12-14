@@ -2,11 +2,12 @@ import { Form, Link } from '@inertiajs/react';
 
 import TextField from '../../components/TextField';
 import Button from '../../components/ui/Button';
+import { t } from '../../components/i18n';
 import AuthLayout from '../../layouts/AuthLayout';
 
 export default function Register({ email }: { email: string | null }) {
     return (
-        <AuthLayout title="Crear cuenta">
+        <AuthLayout title={t('auth.register.title')}>
             <Form
                 action="/register"
                 method="post"
@@ -18,7 +19,7 @@ export default function Register({ email }: { email: string | null }) {
                         <TextField
                             name="name"
                             type="text"
-                            label="Nombre"
+                            label={t('auth.register.name')}
                             error={errors.name}
                             required
                             autoFocus
@@ -28,7 +29,7 @@ export default function Register({ email }: { email: string | null }) {
                         <TextField
                             name="email"
                             type="email"
-                            label="Correo electrónico"
+                            label={t('auth.email')}
                             error={errors.email}
                             defaultValue={email ?? ''}
                             required
@@ -38,7 +39,7 @@ export default function Register({ email }: { email: string | null }) {
                         <TextField
                             name="password"
                             type="password"
-                            label="Contraseña"
+                            label={t('auth.password')}
                             error={errors.password}
                             required
                             minLength={8}
@@ -48,19 +49,19 @@ export default function Register({ email }: { email: string | null }) {
                         <TextField
                             name="password_confirmation"
                             type="password"
-                            label="Repite la contraseña"
+                            label={t('auth.register.password_confirmation')}
                             required
                             autoComplete="new-password"
                         />
 
                         <Button type="submit" variant="primary" loading={processing} className="w-full">
-                            Crear cuenta
+                            {t('auth.register.submit')}
                         </Button>
 
                         <p className="text-center text-sm text-text-muted">
-                            ¿Ya tienes cuenta?{' '}
+                            {t('auth.register.has_account')}{' '}
                             <Link href="/login" className="font-medium text-accent-text hover:underline">
-                                Inicia sesión
+                                {t('auth.register.login_link')}
                             </Link>
                         </p>
                     </>

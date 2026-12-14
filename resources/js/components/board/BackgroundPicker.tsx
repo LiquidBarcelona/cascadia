@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react';
 
 import type { BoardBackground } from '../../types';
+import { t } from '../i18n';
 import { backgroundOf, gradientBackgrounds, neutralBackground, solidBackgrounds } from './backgrounds';
 
 interface Props {
@@ -15,13 +16,13 @@ interface Props {
  */
 export default function BackgroundPicker({ value, onChange, disabled = false }: Props) {
     const groups = [
-        { legend: 'Colores', options: [neutralBackground, ...solidBackgrounds] },
-        { legend: 'Degradados', options: gradientBackgrounds },
+        { legend: t('board.background.colours'), options: [neutralBackground, ...solidBackgrounds] },
+        { legend: t('board.background.gradients'), options: gradientBackgrounds },
     ];
 
     return (
         <fieldset disabled={disabled} className="flex flex-col gap-3">
-            <legend className="sr-only">Fondo del tablero</legend>
+            <legend className="sr-only">{t('board.background.legend')}</legend>
             {groups.map((group) => (
                 <div key={group.legend}>
                     <p className="mb-1.5 text-xs font-medium text-text-muted">{group.legend}</p>
@@ -29,7 +30,7 @@ export default function BackgroundPicker({ value, onChange, disabled = false }: 
                         {group.options.map((option) => (
                             <label
                                 key={option.value}
-                                title={option.label}
+                                title={t(option.label)}
                                 className="group/swatch relative cursor-pointer"
                             >
                                 <input
@@ -40,7 +41,7 @@ export default function BackgroundPicker({ value, onChange, disabled = false }: 
                                     onChange={() => onChange(option.value)}
                                     className="peer sr-only"
                                 />
-                                <span className="sr-only">{option.label}</span>
+                                <span className="sr-only">{t(option.label)}</span>
                                 <span
                                     aria-hidden="true"
                                     style={{ background: backgroundOf(option.value) }}

@@ -9,6 +9,7 @@ import { DueDatePicker } from '../card/CardDueDateEditor';
 import { MoveMenu } from '../card/CardMoveMenu';
 import { changeCard } from '../card/changeCard';
 import DueDate from '../DueDate';
+import { t } from '../i18n';
 import { usePausedLiveUpdates } from '../liveUpdates';
 import { AvatarStack } from '../ui/Avatar';
 import Button from '../ui/Button';
@@ -88,7 +89,7 @@ export default function QuickEdit({ card, board, columns, labels, assignable, ca
                 url: `/cards/${card.id}/title`,
                 data: { title: wanted },
                 apply: (shown) => ({ ...shown, title: wanted }),
-                failure: 'No se ha cambiado el título',
+                failure: t('board.quick_edit.title_failed'),
             });
         }
         close();
@@ -115,7 +116,7 @@ export default function QuickEdit({ card, board, columns, labels, assignable, ca
     return (
         <dialog
             ref={dialog}
-            aria-label={`Edición rápida de «${card.title}»`}
+            aria-label={t('board.quick_edit.label', { card: card.title })}
             onClose={onClose}
             onClick={(event) => {
                 if (event.target === dialog.current) {
@@ -140,7 +141,7 @@ export default function QuickEdit({ card, board, columns, labels, assignable, ca
                     >
                         <CardLabels card={card} labels={labels} />
                         <label htmlFor="quick-edit-title" className="sr-only">
-                            Título de la tarjeta
+                            {t('board.quick_edit.title')}
                         </label>
                         <textarea
                             ref={field}
@@ -162,31 +163,43 @@ export default function QuickEdit({ card, board, columns, labels, assignable, ca
                         <QuickFooter card={card} />
                     </div>
                     <Button type="submit" variant="primary" size="sm" className="self-start">
-                        Guardar
+                        {t('common.save')}
                     </Button>
                 </form>
 
-                <ul aria-label="Acciones rápidas" className="flex w-40 flex-col gap-1">
+                <ul aria-label={t('board.quick_edit.actions')} className="flex w-40 flex-col gap-1">
                     <li>
                         <LabelsPicker
                             card={card}
                             boardId={board.id}
                             labels={labels}
                             canCreate={canConfigure}
-                            trigger={action('labels', <Tag aria-hidden="true" className={icon} />, 'Etiquetas')}
+                            trigger={action(
+                                'labels',
+                                <Tag aria-hidden="true" className={icon} />,
+                                t('board.quick_edit.labels'),
+                            )}
                         />
                     </li>
                     <li>
                         <AssigneesPicker
                             card={card}
                             assignable={assignable}
-                            trigger={action('assignees', <Users aria-hidden="true" className={icon} />, 'Responsables')}
+                            trigger={action(
+                                'assignees',
+                                <Users aria-hidden="true" className={icon} />,
+                                t('board.quick_edit.assignees'),
+                            )}
                         />
                     </li>
                     <li>
                         <DueDatePicker
                             card={card}
-                            trigger={action('due', <CalendarDays aria-hidden="true" className={icon} />, 'Fecha')}
+                            trigger={action(
+                                'due',
+                                <CalendarDays aria-hidden="true" className={icon} />,
+                                t('board.quick_edit.due'),
+                            )}
                         />
                     </li>
                     {columns.length > 1 && (
@@ -196,7 +209,11 @@ export default function QuickEdit({ card, board, columns, labels, assignable, ca
                                 columns={columns}
                                 align="start"
                                 onMove={close}
-                                trigger={action('move', <ArrowRight aria-hidden="true" className={icon} />, 'Mover')}
+                                trigger={action(
+                                    'move',
+                                    <ArrowRight aria-hidden="true" className={icon} />,
+                                    t('board.quick_edit.move'),
+                                )}
                             />
                         </li>
                     )}
@@ -210,7 +227,7 @@ export default function QuickEdit({ card, board, columns, labels, assignable, ca
                             className={actionClasses}
                         >
                             <Archive aria-hidden="true" className={icon} />
-                            Archivar
+                            {t('common.archive')}
                         </button>
                     </li>
                 </ul>
@@ -228,7 +245,11 @@ function QuickFooter({ card }: { card: Card }) {
     return (
         <div className="flex items-center justify-between gap-2 text-xs">
             {card.due_at ? <DueDate card={card} /> : <span />}
-            <AvatarStack users={assignees} size="xs" description={(user) => `Responsable: ${user.name}`} />
+            <AvatarStack
+                users={assignees}
+                size="xs"
+                description={(user) => t('board.tile.assignee', { name: user.name })}
+            />
         </div>
     );
 }

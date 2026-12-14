@@ -22,6 +22,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { Card, ChecklistItem } from '../../types';
 import DragGrip from '../board/DragGrip';
+import { intlLocale, t } from '../i18n';
 import { usePausedLiveUpdates } from '../liveUpdates';
 import useStoredFlag from '../useStoredFlag';
 import Button from '../ui/Button';
@@ -64,19 +65,19 @@ export default function CardChecklist({ card, canEdit }: { card: Card; canEdit: 
         <section aria-labelledby="card-checklist-title">
             <div className="flex items-center justify-between gap-2">
                 <h3 id="card-checklist-title" className="text-sm font-medium text-text">
-                    Checklist
+                    {t('card.checklist.title')}
                 </h3>
                 {done > 0 && (
                     <Button variant="ghost" size="sm" aria-pressed={hideDone.on} onClick={hideDone.toggle}>
                         {hideDone.on ? (
                             <>
                                 <Eye aria-hidden="true" className="size-3.5" />
-                                Mostrar completados ({done})
+                                {t('card.checklist.show_done', { count: done })}
                             </>
                         ) : (
                             <>
                                 <EyeOff aria-hidden="true" className="size-3.5" />
-                                Ocultar completados
+                                {t('card.checklist.hide_done')}
                             </>
                         )}
                     </Button>
@@ -84,20 +85,22 @@ export default function CardChecklist({ card, canEdit }: { card: Card; canEdit: 
             </div>
             {items.length > 0 && (
                 <div className="mt-1.5 flex items-center gap-2">
-                    <span className="w-9 shrink-0 text-xs text-text-muted tabular-nums">{percentage} %</span>
+                    <span className="w-9 shrink-0 text-xs text-text-muted tabular-nums">
+                        {(percentage / 100).toLocaleString(intlLocale(), { style: 'percent' })}
+                    </span>
                     <progress
                         value={done}
                         max={items.length}
-                        aria-label={`Progreso de la checklist: ${done} de ${items.length}`}
+                        aria-label={t('card.checklist.progress', { done, total: items.length })}
                         className={progressClasses(percentage === 100 ? 'success' : 'accent')}
                     />
                 </div>
             )}
             {items.length === 0 && !composing && (
-                <p className="mt-1 text-sm text-text-muted">Esta tarjeta todavía no tiene checklist.</p>
+                <p className="mt-1 text-sm text-text-muted">{t('card.checklist.empty')}</p>
             )}
             {hideDone.on && visible.length === 0 && items.length > 0 && (
-                <p className="mt-1.5 text-sm text-text-muted">Todos los elementos están completados.</p>
+                <p className="mt-1.5 text-sm text-text-muted">{t('card.checklist.all_done')}</p>
             )}
             {visible.length > 0 && (
                 <DndContext
@@ -128,7 +131,7 @@ export default function CardChecklist({ card, canEdit }: { card: Card; canEdit: 
                 ) : (
                     <Button variant="ghost" size="sm" className="mt-1.5" onClick={() => setComposing(true)}>
                         <Plus aria-hidden="true" className="size-3.5" />
-                        Añadir elemento
+                        {t('card.checklist.add_item')}
                     </Button>
                 ))}
         </section>
@@ -150,7 +153,7 @@ function ChecklistRow({ card, item, index, count, canEdit }: RowProps) {
     const sortable = useSortable({
         id: item.id,
         disabled: !canEdit || pending || editing,
-        attributes: { roleDescription: 'elemento movible' },
+        attributes: { roleDescription: t('card.checklist.movable') },
     });
     const checkboxId = `checklist-item-${item.id}-done`;
     // As on the board, the pointer grabs the whole row and the grip is the keyboard's handle.
@@ -176,7 +179,7 @@ function ChecklistRow({ card, item, index, count, canEdit }: RowProps) {
                         attributes: sortable.attributes,
                         listeners: sortable.listeners,
                     }}
-                    label={`Mover: ${item.text}`}
+                    label={t('card.checklist.move', { text: item.text })}
                 />
             )}
             <input
@@ -194,7 +197,7 @@ function ChecklistRow({ card, item, index, count, canEdit }: RowProps) {
                 <button
                     type="button"
                     onClick={() => setEditing(true)}
-                    aria-label={`Editar: ${item.text}`}
+                    aria-label={t('card.checklist.edit', { text: item.text })}
                     className={`min-w-0 flex-1 cursor-text rounded-sm text-left text-sm wrap-break-word ${
                         item.done ? 'text-text-subtle line-through' : 'text-text'
                     }`}
@@ -240,7 +243,7 @@ function ItemEditor({ card, item, onClose }: { card: Card; item: ChecklistItem; 
                 method: 'put',
                 url: `/checklist-items/${item.id}`,
                 data: { text: wanted },
-                failure: `No se ha cambiado «${item.text}»`,
+                failure: t('card.checklist.rename_failed', { text: item.text }),
             },
         );
     };
@@ -262,7 +265,7 @@ function ItemEditor({ card, item, onClose }: { card: Card; item: ChecklistItem; 
                     onClose();
                 }
             }}
-            aria-label="Texto del elemento"
+            aria-label={t('card.checklist.item_text')}
             required
             maxLength={255}
             autoFocus
@@ -282,17 +285,17 @@ interface ItemMenuProps {
 function ItemMenu({ card, item, index, count, onEdit }: ItemMenuProps) {
     return (
         <Menu
-            label={`Acciones de «${item.text}»`}
+            label={t('card.checklist.actions', { text: item.text })}
             width="w-48"
             trigger={({ ref, open, toggle }) => (
-                <Tooltip label="Más acciones" align="end">
+                <Tooltip label={t('card.checklist.more_actions')} align="end">
                     <button
                         ref={ref}
                         type="button"
                         onClick={toggle}
                         aria-expanded={open}
                         aria-haspopup="true"
-                        aria-label={`Acciones de «${item.text}»`}
+                        aria-label={t('card.checklist.actions', { text: item.text })}
                         className={iconButtonClasses({ size: 'sm' })}
                     >
                         <MoreHorizontal aria-hidden="true" className="size-3.5" />
@@ -308,7 +311,7 @@ function ItemMenu({ card, item, index, count, onEdit }: ItemMenuProps) {
                             onEdit();
                         }}
                     >
-                        Editar
+                        {t('common.edit')}
                     </MenuItem>
                     <MenuItem
                         disabled={index === 0}
@@ -318,7 +321,7 @@ function ItemMenu({ card, item, index, count, onEdit }: ItemMenuProps) {
                         }}
                     >
                         <ArrowUp aria-hidden="true" className="size-4 text-text-subtle" />
-                        Subir
+                        {t('card.checklist.move_up')}
                     </MenuItem>
                     <MenuItem
                         disabled={index === count - 1}
@@ -328,7 +331,7 @@ function ItemMenu({ card, item, index, count, onEdit }: ItemMenuProps) {
                         }}
                     >
                         <ArrowDown aria-hidden="true" className="size-4 text-text-subtle" />
-                        Bajar
+                        {t('card.checklist.move_down')}
                     </MenuItem>
                     <MenuSeparator />
                     <MenuItem
@@ -338,7 +341,7 @@ function ItemMenu({ card, item, index, count, onEdit }: ItemMenuProps) {
                         }}
                     >
                         <Trash2 aria-hidden="true" className="size-4 text-danger-text" />
-                        Eliminar
+                        {t('common.delete')}
                     </MenuItem>
                 </>
             )}
@@ -366,7 +369,7 @@ function ChecklistComposer({ card, onClose }: { card: Card; onClose: () => void 
             method: 'post',
             url: `/cards/${card.id}/checklist-items`,
             data: { text: wanted },
-            failure: `No se ha añadido «${wanted}»`,
+            failure: t('card.checklist.add_failed', { text: wanted }),
         });
     };
 
@@ -386,7 +389,7 @@ function ChecklistComposer({ card, onClose }: { card: Card; onClose: () => void 
             className="mt-1.5 flex flex-wrap items-center gap-1.5"
         >
             <label htmlFor="new-checklist-item-text" className="sr-only">
-                Nuevo elemento de la checklist
+                {t('card.checklist.new_item')}
             </label>
             <input
                 ref={field}
@@ -394,14 +397,14 @@ function ChecklistComposer({ card, onClose }: { card: Card; onClose: () => void 
                 value={text}
                 onChange={(event) => setText(event.target.value)}
                 maxLength={255}
-                placeholder="Añadir un elemento"
+                placeholder={t('card.checklist.new_item_placeholder')}
                 className={`${compactInputClasses} min-w-0 flex-1`}
             />
             <Button type="submit" variant="primary" size="sm">
-                Añadir
+                {t('common.add')}
             </Button>
             <Button variant="ghost" size="sm" onClick={onClose}>
-                Cerrar
+                {t('common.close')}
             </Button>
         </form>
     );
@@ -430,15 +433,15 @@ function remove(card: Card, item: ChecklistItem, index: number) {
     changeItems(card, (items) => items.filter((other) => other.id !== item.id), {
         method: 'delete',
         url: `/checklist-items/${item.id}`,
-        failure: `No se ha eliminado «${item.text}»`,
+        failure: t('card.checklist.delete_failed', { text: item.text }),
         undo: {
-            message: `Has eliminado «${item.text}».`,
+            message: t('card.checklist.deleted', { text: item.text }),
             change: {
                 method: 'post',
                 url: `/cards/${card.id}/checklist-items`,
                 data: { text: item.text, position: index, done: item.done },
                 apply: (other) => ({ ...other, checklist_items: restore(other.checklist_items ?? []) }),
-                failure: `No se ha recuperado «${item.text}»`,
+                failure: t('card.checklist.restore_failed', { text: item.text }),
             },
         },
     });
@@ -450,7 +453,7 @@ function toggle(card: Card, item: ChecklistItem) {
     changeItems(card, (items) => items.map((other) => (other.id === item.id ? { ...other, done } : other)), {
         method: done ? 'post' : 'delete',
         url: `/checklist-items/${item.id}/completion`,
-        failure: `No se ha ${done ? 'marcado' : 'desmarcado'} «${item.text}»`,
+        failure: t(done ? 'card.checklist.check_failed' : 'card.checklist.uncheck_failed', { text: item.text }),
     });
 }
 
@@ -466,7 +469,7 @@ function move(card: Card, item: ChecklistItem, position: number) {
             method: 'put',
             url: `/checklist-items/${item.id}/position`,
             data: { position },
-            failure: `No se ha movido «${item.text}»`,
+            failure: t('card.checklist.move_failed', { text: item.text }),
         },
     );
 }
@@ -484,23 +487,27 @@ function isPending(item: ChecklistItem) {
 }
 
 const screenReaderInstructions: ScreenReaderInstructions = {
-    draggable: `Pulsa la barra espaciadora para levantar el elemento.
-        Muévelo con las flechas y suéltalo con la barra espaciadora. Pulsa Escape para cancelar.`,
+    get draggable() {
+        return t('card.checklist.drag.instructions');
+    },
 };
 
 function announcementsFor(items: Items): Announcements {
-    const text = (id: string | number) => items.find((item) => item.id === id)?.text ?? 'el elemento';
-    const place = (id: string | number | undefined) => {
-        const index = items.findIndex((item) => item.id === id);
-
-        return index === -1 ? '' : `posición ${index + 1} de ${items.length}`;
-    };
+    const text = (id: string | number) =>
+        items.find((item) => item.id === id)?.text ?? t('card.checklist.drag.unknown');
+    const at = (active: string | number, over: string | number) => ({
+        text: text(active),
+        position: items.findIndex((item) => item.id === over) + 1,
+        total: items.length,
+    });
 
     return {
-        onDragStart: ({ active }) => `Has levantado «${text(active.id)}», en la ${place(active.id)}.`,
-        onDragOver: ({ active, over }) => (over ? `«${text(active.id)}» a la ${place(over.id)}.` : undefined),
+        onDragStart: ({ active }) => t('card.checklist.drag.start', at(active.id, active.id)),
+        onDragOver: ({ active, over }) => (over ? t('card.checklist.drag.over', at(active.id, over.id)) : undefined),
         onDragEnd: ({ active, over }) =>
-            over ? `«${text(active.id)}» soltado en la ${place(over.id)}.` : `«${text(active.id)}» soltado.`,
-        onDragCancel: ({ active }) => `Movimiento cancelado. «${text(active.id)}» vuelve a su sitio.`,
+            over
+                ? t('card.checklist.drag.end', at(active.id, over.id))
+                : t('card.checklist.drag.dropped', { text: text(active.id) }),
+        onDragCancel: ({ active }) => t('card.checklist.drag.cancel', { text: text(active.id) }),
     };
 }

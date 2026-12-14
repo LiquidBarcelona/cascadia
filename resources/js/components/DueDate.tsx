@@ -1,6 +1,7 @@
 import { CalendarDays } from 'lucide-react';
 
 import type { Card } from '../types';
+import { intlLocale, t } from './i18n';
 import Badge from './ui/Badge';
 
 export function dueOn(card: Card): string | null {
@@ -38,7 +39,7 @@ export function toDate(date: string): Date {
 }
 
 export function formatDueDate(date: string): string {
-    return toDate(date).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+    return toDate(date).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 /** '12 dic'; the year only shows when it is not this one. */
@@ -46,11 +47,15 @@ export function formatShortDueDate(date: string): string {
     const day = toDate(date);
     const thisYear = day.getFullYear() === new Date().getFullYear();
 
-    return day.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: thisYear ? undefined : 'numeric' });
+    return day.toLocaleDateString(intlLocale(), {
+        day: 'numeric',
+        month: 'short',
+        year: thisYear ? undefined : 'numeric',
+    });
 }
 
 export function formatLongDueDate(date: string): string {
-    return toDate(date).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+    return toDate(date).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 export default function DueDate({ card }: { card: Card }) {
@@ -64,7 +69,7 @@ export default function DueDate({ card }: { card: Card }) {
         <Badge tone={overdue ? 'danger' : 'neutral'}>
             <CalendarDays aria-hidden="true" className="size-3" />
             <time dateTime={date}>{formatDueDate(date)}</time>
-            {overdue && <span className="font-semibold">· Vencida</span>}
+            {overdue && <span className="font-semibold">· {t('dates.overdue')}</span>}
         </Badge>
     );
 }

@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { Bell, BellOff } from 'lucide-react';
 
+import { t } from './i18n';
 import { buttonClasses } from './ui/Button';
 import { iconButtonClasses } from './ui/IconButton';
 import Tooltip, { type TooltipAlign } from './ui/Tooltip';
@@ -8,7 +9,9 @@ import Tooltip, { type TooltipAlign } from './ui/Tooltip';
 interface FollowButtonProps {
     href: string;
     following: boolean;
+    /** Already translated, as the button names it: 'card' in “Follow card”. */
     noun: string;
+    /** Already translated, as the hint names it: 'this card' in “You'll be notified of changes to this card”. */
     subject: string;
     /** Only the bell: the tooltip and the accessible name carry the words. */
     iconOnly?: boolean;
@@ -24,10 +27,8 @@ export default function FollowButton({
     align = 'start',
 }: FollowButtonProps) {
     const Icon = following ? BellOff : Bell;
-    const action = following ? `Dejar de seguir ${noun}` : `Seguir ${noun}`;
-    const hint = following
-        ? `Dejarás de recibir avisos de ${subject}`
-        : `Recibirás avisos de los cambios de ${subject}`;
+    const action = t(following ? 'layout.ui.follow.unfollow' : 'layout.ui.follow.follow', { noun });
+    const hint = t(following ? 'layout.ui.follow.unfollow_hint' : 'layout.ui.follow.follow_hint', { subject });
     const variant = following ? 'accent' : 'secondary';
 
     return (

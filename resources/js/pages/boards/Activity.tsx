@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 
 import ActivityList from '../../components/ActivityList';
+import { t } from '../../components/i18n';
 import AppLayout from '../../layouts/AppLayout';
 import type { Activity as ActivityEntry, Board, Paginator, Workspace } from '../../types';
 
@@ -22,19 +23,19 @@ export default function Activity({ board, workspace, activities }: Props) {
                 <ArrowLeft aria-hidden="true" className="size-3.5" />
                 {board.name}
             </Link>
-            <h1 className="mt-1 text-xl font-semibold tracking-tight">Actividad del tablero</h1>
+            <h1 className="mt-1 text-xl font-semibold tracking-tight">{t('activity.page.title')}</h1>
             <p className="mt-0.5 text-sm text-text-subtle">{workspace.name}</p>
 
             <div className="mt-5 max-w-2xl">
                 {activities.data.length === 0 ? (
-                    <p className="text-sm text-text-muted">Todavía no hay actividad en este tablero.</p>
+                    <p className="text-sm text-text-muted">{t('activity.page.empty')}</p>
                 ) : (
                     <ActivityList activities={activities.data} showCard />
                 )}
             </div>
 
             {activities.last_page > 1 && (
-                <nav aria-label="Páginas" className="mt-6 flex flex-wrap gap-1 text-sm">
+                <nav aria-label={t('activity.page.pages')} className="mt-6 flex flex-wrap gap-1 text-sm">
                     {activities.links.map((link, index) =>
                         link.url ? (
                             <Link
@@ -71,14 +72,14 @@ function PageLabel({ label }: { label: string }) {
         return (
             <>
                 <ChevronLeft aria-hidden="true" className="size-3.5" />
-                Anterior
+                {t('activity.page.previous')}
             </>
         );
     }
     if (label.includes('Next')) {
         return (
             <>
-                Siguiente
+                {t('activity.page.next')}
                 <ChevronRight aria-hidden="true" className="size-3.5" />
             </>
         );

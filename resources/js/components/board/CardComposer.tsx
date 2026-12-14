@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import type { Card, Column } from '../../types';
+import { t, tc } from '../i18n';
 import { usePausedLiveUpdates } from '../liveUpdates';
 import Button from '../ui/Button';
 import IconButton from '../ui/IconButton';
@@ -115,10 +116,10 @@ export default function CardComposer({ column, placement, onClose }: Props) {
                     preserveScroll: true,
                     onError: (errors) => {
                         forgetSlots();
-                        const reason = Object.values(errors)[0] ?? 'No se ha podido crear la tarjeta.';
-                        toast(`No se ha creado «${wanted[0]}»: ${reason}`);
+                        const reason = Object.values(errors)[0] ?? t('board.composer.default_reason');
+                        toast(t('board.composer.failed_because', { title: wanted[0], reason }));
                     },
-                    ...onFailure(`No se ha creado «${wanted[0]}».`, forgetSlots),
+                    ...onFailure(t('board.composer.failed', { title: wanted[0] }), forgetSlots),
                 },
             );
     };
@@ -140,7 +141,7 @@ export default function CardComposer({ column, placement, onClose }: Props) {
             className={`flex flex-col gap-1.5 ${placement === 'top' ? 'mt-2' : 'mt-2 shrink-0'}`}
         >
             <label htmlFor={`${formName}-${placement}`} className="sr-only">
-                Título de la nueva tarjeta en {column.name}
+                {t('board.composer.label', { column: column.name })}
             </label>
             <textarea
                 ref={field}
@@ -148,7 +149,7 @@ export default function CardComposer({ column, placement, onClose }: Props) {
                 rows={1}
                 maxLength={255}
                 value={title}
-                placeholder="Título de la tarjeta…"
+                placeholder={t('board.composer.placeholder')}
                 onChange={(event) => setTitle(event.target.value)}
                 onKeyDown={(event) => {
                     if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
@@ -172,23 +173,23 @@ export default function CardComposer({ column, placement, onClose }: Props) {
                 className={`${compactInputClasses} max-h-40 w-full resize-none overflow-y-auto shadow-xs`}
             />
             {pasted ? (
-                <div role="group" aria-label="Has pegado varias líneas" className="flex flex-wrap items-center gap-1">
+                <div role="group" aria-label={t('board.composer.pasted')} className="flex flex-wrap items-center gap-1">
                     <Button variant="primary" size="sm" onClick={() => create(pasted)}>
-                        Crear {pasted.length} tarjetas
+                        {tc('board.composer.create_many', pasted.length)}
                     </Button>
                     <Button variant="secondary" size="sm" onClick={() => create([pasted.join(' ')])}>
-                        Una sola tarjeta
+                        {t('board.composer.single')}
                     </Button>
-                    <IconButton label="Descartar lo pegado" size="sm" onClick={() => setPasted(null)}>
+                    <IconButton label={t('board.composer.discard')} size="sm" onClick={() => setPasted(null)}>
                         <X aria-hidden="true" className="size-4" />
                     </IconButton>
                 </div>
             ) : (
                 <div className="flex items-center gap-1">
                     <Button type="submit" variant="primary" size="sm">
-                        Añadir
+                        {t('common.add')}
                     </Button>
-                    <IconButton label="Cerrar" size="sm" onClick={onClose}>
+                    <IconButton label={t('common.close')} size="sm" onClick={onClose}>
                         <X aria-hidden="true" className="size-4" />
                     </IconButton>
                 </div>

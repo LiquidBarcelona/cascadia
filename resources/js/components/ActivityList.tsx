@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 
 import type { Activity } from '../types';
 import { formatDueDate } from './DueDate';
+import { t } from './i18n';
 import { colourName } from './LabelBadge';
 import RelativeTime from './RelativeTime';
 import Avatar from './ui/Avatar';
@@ -53,7 +54,7 @@ function CardReference({ activity }: { activity: Activity }) {
                     {activity.data.card}
                 </Link>
             ) : (
-                <span className="font-medium">{activity.data.card} (eliminada)</span>
+                <span className="font-medium">{t('activity.deleted_card', { card: activity.data.card ?? '' })}</span>
             )}
         </>
     );
@@ -62,58 +63,58 @@ function CardReference({ activity }: { activity: Activity }) {
 export function describe({ type, data }: Activity): string {
     switch (type) {
         case 'card_created':
-            return `creó la tarjeta en «${data.column}»`;
+            return t('activity.types.card_created', { column: data.column ?? '' });
         case 'card_moved':
-            return `movió la tarjeta de «${data.from}» a «${data.to}»`;
+            return t('activity.types.card_moved', { from: data.from ?? '', to: data.to ?? '' });
         case 'assignee_added':
-            return `asignó la tarjeta a ${data.assignee}`;
+            return t('activity.types.assignee_added', { assignee: data.assignee ?? '' });
         case 'assignee_removed':
-            return `quitó a ${data.assignee} de la tarjeta`;
+            return t('activity.types.assignee_removed', { assignee: data.assignee ?? '' });
         case 'title_edited':
-            return `cambió el título de «${data.from}» a «${data.to}»`;
+            return t('activity.types.title_edited', { from: data.from ?? '', to: data.to ?? '' });
         case 'description_edited':
-            return 'editó la descripción';
+            return t('activity.types.description_edited');
         case 'due_date_set':
-            return `puso la fecha de vencimiento al ${formatDueDate(data.due_on ?? '')}`;
+            return t('activity.types.due_date_set', { date: formatDueDate(data.due_on ?? '') });
         case 'due_date_removed':
-            return 'quitó la fecha de vencimiento';
+            return t('activity.types.due_date_removed');
         case 'label_added':
-            return `añadió la etiqueta «${data.label}»`;
+            return t('activity.types.label_added', { label: data.label ?? '' });
         case 'label_removed':
-            return `quitó la etiqueta «${data.label}»`;
+            return t('activity.types.label_removed', { label: data.label ?? '' });
         case 'card_archived':
-            return 'archivó la tarjeta';
+            return t('activity.types.card_archived');
         case 'card_restored':
-            return 'restauró la tarjeta';
+            return t('activity.types.card_restored');
         case 'comment_added':
-            return 'comentó en la tarjeta';
+            return t('activity.types.comment_added');
         case 'checklist_item_added':
-            return `añadió «${data.item}» a la checklist`;
+            return t('activity.types.checklist_item_added', { item: data.item ?? '' });
         case 'checklist_item_renamed':
-            return `cambió «${data.from}» de la checklist a «${data.to}»`;
+            return t('activity.types.checklist_item_renamed', { from: data.from ?? '', to: data.to ?? '' });
         case 'checklist_item_completed':
-            return `marcó «${data.item}» de la checklist`;
+            return t('activity.types.checklist_item_completed', { item: data.item ?? '' });
         case 'checklist_item_reopened':
-            return `desmarcó «${data.item}» de la checklist`;
+            return t('activity.types.checklist_item_reopened', { item: data.item ?? '' });
         case 'checklist_item_removed':
-            return `quitó «${data.item}» de la checklist`;
+            return t('activity.types.checklist_item_removed', { item: data.item ?? '' });
         case 'attachment_added':
-            return `adjuntó «${data.attachment}»`;
+            return t('activity.types.attachment_added', { attachment: data.attachment ?? '' });
         case 'attachment_removed':
-            return `eliminó el adjunto «${data.attachment}»`;
+            return t('activity.types.attachment_removed', { attachment: data.attachment ?? '' });
         case 'cover_set':
             return data.attachment
-                ? `puso «${data.attachment}» como portada`
-                : `puso una portada de color ${colourName(data.colour).toLowerCase()}`;
+                ? t('activity.types.cover_set_attachment', { attachment: data.attachment })
+                : t('activity.types.cover_set_colour', { colour: colourName(data.colour).toLowerCase() });
         case 'cover_removed':
-            return 'quitó la portada';
+            return t('activity.types.cover_removed');
         case 'column_added':
-            return `añadió la columna «${data.column}»`;
+            return t('activity.types.column_added', { column: data.column ?? '' });
         case 'column_renamed':
-            return `renombró la columna «${data.from}» a «${data.to}»`;
+            return t('activity.types.column_renamed', { from: data.from ?? '', to: data.to ?? '' });
         case 'column_archived':
-            return `archivó la columna «${data.column}»`;
+            return t('activity.types.column_archived', { column: data.column ?? '' });
         case 'column_restored':
-            return `restauró la columna «${data.column}»`;
+            return t('activity.types.column_restored', { column: data.column ?? '' });
     }
 }

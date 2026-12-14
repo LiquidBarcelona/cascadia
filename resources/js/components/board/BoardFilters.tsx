@@ -3,6 +3,7 @@ import { Check, ListFilter, Search, X } from 'lucide-react';
 import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 
 import type { Board, CardFilters, DueFilter, Label, SharedProps, User } from '../../types';
+import { type TranslationKey, t, tc } from '../i18n';
 import { barClass } from '../LabelBadge';
 import Avatar from '../ui/Avatar';
 import Button, { buttonClasses } from '../ui/Button';
@@ -15,11 +16,11 @@ type ListFilter = 'assignee' | 'label' | 'due';
 
 const SEARCH_DELAY = 200;
 
-const dueOptions: { value: DueFilter; name: string }[] = [
-    { value: 'overdue', name: 'Vencidas' },
-    { value: 'today', name: 'Hoy' },
-    { value: 'week', name: 'Esta semana' },
-    { value: 'none', name: 'Sin fecha' },
+const dueOptions: { value: DueFilter; name: TranslationKey }[] = [
+    { value: 'overdue', name: 'board.filters.due_options.overdue' },
+    { value: 'today', name: 'board.filters.due_options.today' },
+    { value: 'week', name: 'board.filters.due_options.week' },
+    { value: 'none', name: 'board.filters.due_options.none' },
 ];
 
 export function isFiltering(filters: CardFilters): boolean {
@@ -153,7 +154,7 @@ export function BoardSearch({ board, filters }: { board: Board; filters: CardFil
     return (
         <form
             role="search"
-            aria-label="Buscar tarjetas"
+            aria-label={t('board.filters.search')}
             onSubmit={(event: FormEvent) => {
                 event.preventDefault();
                 search(value, 0);
@@ -161,7 +162,7 @@ export function BoardSearch({ board, filters }: { board: Board; filters: CardFil
             className="relative"
         >
             <label htmlFor="filter-q" className="sr-only">
-                Buscar tarjetas
+                {t('board.filters.search')}
             </label>
             <Search
                 aria-hidden="true"
@@ -182,7 +183,7 @@ export function BoardSearch({ board, filters }: { board: Board; filters: CardFil
                 onBlur={() => setFocused(false)}
                 maxLength={255}
                 autoComplete="off"
-                placeholder="Buscar…"
+                placeholder={t('board.filters.search_placeholder')}
                 aria-keyshortcuts="/"
                 className={`${compactInputClasses} h-7 w-36 pr-7 pl-7 max-sm:min-h-11 sm:w-48`}
             />
@@ -212,7 +213,7 @@ export function FilterMenu({ board, filters, labels, assignable }: FilterProps) 
 
     return (
         <Popover
-            label="Filtrar tarjetas"
+            label={t('board.filters.filter_cards')}
             align="end"
             width="w-72"
             sheet
@@ -226,13 +227,13 @@ export function FilterMenu({ board, filters, labels, assignable }: FilterProps) 
                 >
                     <ListFilter aria-hidden="true" className="size-3.5" />
                     {/* Named by its own text, not an `aria-label`: the badge is part of what the button says. */}
-                    Filtrar
+                    {t('board.filters.filter')}
                     {count > 0 && (
                         <>
                             <span className="rounded-full bg-accent px-1.5 text-xs leading-4 text-text-on-accent">
                                 {count}
                             </span>
-                            <span className="sr-only">{count === 1 ? 'filtro activo' : 'filtros activos'}</span>
+                            <span className="sr-only">{tc('board.filters.active_count', count)}</span>
                         </>
                     )}
                 </button>
@@ -240,10 +241,10 @@ export function FilterMenu({ board, filters, labels, assignable }: FilterProps) 
         >
             {() => (
                 <div className="space-y-3 p-3">
-                    <ChipGroup title="Miembros">
+                    <ChipGroup title={t('board.filters.members')}>
                         <Chip pressed={isOn('assignee', 'me')} onClick={() => toggle('assignee', 'me')}>
                             {me && <Avatar user={me} size="xs" description="" />}
-                            Yo
+                            {t('board.filters.me')}
                         </Chip>
                         {others.map((user) => (
                             <Chip
@@ -258,7 +259,7 @@ export function FilterMenu({ board, filters, labels, assignable }: FilterProps) 
                     </ChipGroup>
 
                     {labels.length > 0 && (
-                        <ChipGroup title="Etiquetas">
+                        <ChipGroup title={t('board.filters.labels')}>
                             {labels.map((label) => (
                                 <Chip
                                     key={label.id}
@@ -275,14 +276,14 @@ export function FilterMenu({ board, filters, labels, assignable }: FilterProps) 
                         </ChipGroup>
                     )}
 
-                    <ChipGroup title="Vencimiento">
+                    <ChipGroup title={t('board.filters.due')}>
                         {dueOptions.map((option) => (
                             <Chip
                                 key={option.value}
                                 pressed={isOn('due', option.value)}
                                 onClick={() => toggle('due', option.value)}
                             >
-                                {option.name}
+                                {t(option.name)}
                             </Chip>
                         ))}
                     </ChipGroup>
@@ -329,13 +330,20 @@ export function ActiveFilters({ board, filters, labels, assignable }: FilterProp
 
     const chips: { key: string; name: string; swatch?: string; without: CardFilters }[] = [];
     if (filters.q.trim() !== '') {
-        chips.push({ key: 'q', name: `«${filters.q.trim()}»`, without: { ...filters, q: '' } });
+        chips.push({
+            key: 'q',
+            name: t('board.filters.query', { query: filters.q.trim() }),
+            without: { ...filters, q: '' },
+        });
     }
     for (const value of listOf(filters, 'assignee')) {
         const user = value === 'me' ? me : assignable.find((member) => String(member.id) === value);
         chips.push({
             key: `assignee-${value}`,
-            name: value === 'me' ? 'Asignadas a mí' : `Asignadas a ${user?.name ?? 'otra persona'}`,
+            name:
+                value === 'me'
+                    ? t('board.filters.assigned_to_me')
+                    : t('board.filters.assigned_to', { name: user?.name ?? t('board.filters.someone_else') }),
             without: toggled(filters, 'assignee', value),
         });
     }
@@ -343,7 +351,7 @@ export function ActiveFilters({ board, filters, labels, assignable }: FilterProp
         const label = labels.find((current) => String(current.id) === value);
         chips.push({
             key: `label-${value}`,
-            name: label?.name ?? 'Etiqueta borrada',
+            name: label?.name ?? t('board.filters.deleted_label'),
             swatch: label && barClass(label.colour),
             without: toggled(filters, 'label', value),
         });
@@ -351,13 +359,13 @@ export function ActiveFilters({ board, filters, labels, assignable }: FilterProp
     for (const option of dueOptions.filter((current) => listOf(filters, 'due').includes(current.value))) {
         chips.push({
             key: `due-${option.value}`,
-            name: option.name,
+            name: t(option.name),
             without: toggled(filters, 'due', option.value),
         });
     }
 
     return (
-        <ul aria-label="Filtros activos" className="mt-2 flex shrink-0 flex-wrap items-center gap-1.5">
+        <ul aria-label={t('board.filters.active')} className="mt-2 flex shrink-0 flex-wrap items-center gap-1.5">
             {chips.map((chip) => (
                 <li
                     key={chip.key}
@@ -371,7 +379,7 @@ export function ActiveFilters({ board, filters, labels, assignable }: FilterProp
                     <button
                         type="button"
                         onClick={() => apply(board, chip.without)}
-                        aria-label={`Quitar filtro: ${chip.name}`}
+                        aria-label={t('board.filters.remove', { filter: chip.name })}
                         className="cursor-pointer rounded-full p-0.5 transition-colors hover:bg-accent-border/40"
                     >
                         <X aria-hidden="true" className="size-3" />
@@ -380,7 +388,7 @@ export function ActiveFilters({ board, filters, labels, assignable }: FilterProp
             ))}
             <li>
                 <Button variant="ghost" size="sm" onClick={() => apply(board, cleared)}>
-                    Limpiar filtros
+                    {t('board.filters.clear')}
                 </Button>
             </li>
         </ul>

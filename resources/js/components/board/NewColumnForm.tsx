@@ -3,6 +3,7 @@ import { Plus, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 
 import type { Board } from '../../types';
+import { t } from '../i18n';
 import { usePausedLiveUpdates } from '../liveUpdates';
 import Button from '../ui/Button';
 import IconButton from '../ui/IconButton';
@@ -28,7 +29,7 @@ export default function NewColumnForm({ board }: { board: Board }) {
                     hover:bg-surface-hover hover:text-text"
             >
                 <Plus aria-hidden="true" className="size-4" />
-                Añadir otra columna
+                {t('board.column.new')}
             </button>
         );
     }
@@ -59,7 +60,7 @@ export default function NewColumnForm({ board }: { board: Board }) {
                 <>
                     <input type="hidden" name="_form" value="new-column" />
                     <label htmlFor="new-column-name" className="sr-only">
-                        Nombre de la nueva columna
+                        {t('board.column.new_name')}
                     </label>
                     <input
                         ref={field}
@@ -68,15 +69,15 @@ export default function NewColumnForm({ board }: { board: Board }) {
                         required
                         maxLength={255}
                         autoFocus
-                        placeholder="Nombre de la columna…"
+                        placeholder={t('board.column.new_placeholder')}
                         className={`${compactInputClasses} w-full`}
                     />
                     {errors.name && <p className={errorClasses}>{errors.name}</p>}
                     <div className="flex items-center gap-1">
                         <Button type="submit" variant="primary" size="sm" loading={processing}>
-                            Añadir columna
+                            {t('board.column.create')}
                         </Button>
-                        <IconButton label="Cerrar" size="sm" onClick={() => setOpen(false)}>
+                        <IconButton label={t('common.close')} size="sm" onClick={() => setOpen(false)}>
                             <X aria-hidden="true" className="size-4" />
                         </IconButton>
                     </div>

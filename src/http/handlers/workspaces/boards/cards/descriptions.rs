@@ -8,7 +8,7 @@ use crate::models::{Activity, ActivityType, BoardPolicy, Card, User};
 #[laravel::input(fills = Card)]
 #[validate(authenticated)]
 pub struct CardDescription {
-    #[validate(max_length(10000).message("La descripción no puede tener más de :max caracteres."))]
+    #[validate(max_length(10000).message("validation.card_description_too_long"))]
     description: Option<String>,
 }
 

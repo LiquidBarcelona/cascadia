@@ -1,0 +1,22 @@
+{
+    "joined_workspace": "Te has unido a :workspace.",
+    "role_changed": "Has cambiado el rol de :name.",
+    "left_workspace": "Has salido de :workspace.",
+    "removed_from_workspace": "Has quitado a :name del espacio.",
+    "board_deleted": "Has eliminado el tablero :board.",
+    "visibility_changed": "Has cambiado la visibilidad del tablero.",
+    "invitation_sent": "Invitación enviada a :email.",
+    "invitation_revoked": "Invitación revocada.",
+    "board_archived": "Has archivado el tablero :board.",
+    "board_restored": "Has restaurado el tablero :board.",
+    "card_deleted": "Has eliminado la tarjeta :card.",
+    "board_member_added": "Has añadido a :name al tablero.",
+    "board_member_removed": "Has quitado a :name del tablero.",
+    "label_created": "Has creado la etiqueta «:label».",
+    "label_saved": "Has guardado la etiqueta «:label».",
+    "label_deleted": "Has eliminado la etiqueta «:label».",
+    "card_archived": "Has archivado la tarjeta :card.",
+    "card_restored": "Has restaurado la tarjeta :card.",
+    "column_archived": "Has archivado la columna :column.",
+    "column_restored": "Has restaurado la columna :column."
+}

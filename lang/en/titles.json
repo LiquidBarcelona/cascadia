@@ -1,0 +1,12 @@
+{
+    "home": "Home",
+    "my_tasks": "My tasks",
+    "login": "Log in",
+    "new_workspace": "New workspace",
+    "invitation": "Invitation to :workspace",
+    "register": "Create account",
+    "workspace_members": ":workspace members",
+    "board_settings": ":board settings",
+    "new_board": "New board",
+    "board_activity": ":board activity"
+}

@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { type ReactNode, useId, useRef, useState } from 'react';
 
+import { t } from '../i18n';
 import Button from './Button';
 import { onFailure } from './Toast';
 
@@ -36,7 +37,7 @@ export default function ConfirmDialog({
     const [sending, setSending] = useState(false);
     const id = useId();
 
-    // showModal() focuses the first button, Cancelar: the safe default for Enter.
+    // showModal() focuses the first button, Cancel: the safe default for Enter.
     const open = () => dialog.current?.showModal();
     const close = () => dialog.current?.close();
 
@@ -81,7 +82,7 @@ export default function ConfirmDialog({
                     </p>
                     <div className="mt-2 flex justify-end gap-2">
                         <Button disabled={sending} onClick={close}>
-                            Cancelar
+                            {t('common.cancel')}
                         </Button>
                         <Button variant="danger" loading={sending} onClick={confirm}>
                             {confirmLabel}

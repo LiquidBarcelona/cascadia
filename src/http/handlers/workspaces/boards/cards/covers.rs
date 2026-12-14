@@ -4,6 +4,7 @@ use laravel::validation::invalid;
 use serde_json::json;
 
 use crate::events;
+use crate::lang::t;
 use crate::models::{Activity, ActivityType, Attachment, BoardPolicy, Card, LabelColour, User};
 
 const IMAGE_EXTENSIONS: [&str; 6] = ["jpg", "jpeg", "png", "gif", "webp", "bmp"];
@@ -12,8 +13,8 @@ const IMAGE_EXTENSIONS: [&str; 6] = ["jpg", "jpeg", "png", "gif", "webp", "bmp"]
 #[validate(authenticated)]
 pub struct NewCover {
     #[validate(
-        required_without(attachment_id).message("Elige un color o una imagen."),
-        prohibits(attachment_id).message("Elige un color o una imagen, no los dos."),
+        required_without(attachment_id).message("validation.cover_required"),
+        prohibits(attachment_id).message("validation.cover_ambiguous"),
     )]
     colour: Option<LabelColour>,
     attachment_id: Option<u64>,
@@ -30,7 +31,7 @@ pub async fn update(
     let image = match input.attachment_id {
         Some(id) => match card.attachments().find(id).await? {
             Some(attachment) if is_image(&attachment) => Some(attachment),
-            _ => invalid!(attachment_id => "Elige una imagen adjunta a esta tarjeta."),
+            _ => invalid!(attachment_id => t("errors.pick_card_image")),
         },
         None => None,
     };

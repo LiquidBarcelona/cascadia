@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 export type AvatarSize = 'xs' | 'sm' | 'md';
 
 /** Everything an avatar needs: anyone with a name. */
@@ -104,7 +106,9 @@ export function AvatarStack({ users, size = 'sm', max = 3, ring = 'surface', des
                         font-semibold text-text-muted ring-2 ${rings[ring]} ${sizes[size]}`}
                 >
                     <span aria-hidden="true">+{hidden.length}</span>
-                    <span className="sr-only">y {hidden.map((user) => user.name).join(', ')}</span>
+                    <span className="sr-only">
+                        {t('layout.ui.and_others', { names: hidden.map((user) => user.name).join(', ') })}
+                    </span>
                 </span>
             )}
         </span>

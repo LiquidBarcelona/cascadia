@@ -1,36 +1,37 @@
 import type { CSSProperties } from 'react';
 
 import type { BoardBackground } from '../../types';
+import type { TranslationKey } from '../i18n';
 
 interface BackgroundOption {
     value: BoardBackground;
-    label: string;
+    label: TranslationKey;
 }
 
 /** The curated set, in the order the pickers show it; the server's `BoardBackground` holds the same names. */
 export const solidBackgrounds: BackgroundOption[] = [
-    { value: 'blue', label: 'Azul' },
-    { value: 'sky', label: 'Celeste' },
-    { value: 'teal', label: 'Turquesa' },
-    { value: 'green', label: 'Verde' },
-    { value: 'lime', label: 'Lima' },
-    { value: 'yellow', label: 'Amarillo' },
-    { value: 'orange', label: 'Naranja' },
-    { value: 'red', label: 'Rojo' },
-    { value: 'pink', label: 'Rosa' },
-    { value: 'purple', label: 'Morado' },
+    { value: 'blue', label: 'board.background.names.blue' },
+    { value: 'sky', label: 'board.background.names.sky' },
+    { value: 'teal', label: 'board.background.names.teal' },
+    { value: 'green', label: 'board.background.names.green' },
+    { value: 'lime', label: 'board.background.names.lime' },
+    { value: 'yellow', label: 'board.background.names.yellow' },
+    { value: 'orange', label: 'board.background.names.orange' },
+    { value: 'red', label: 'board.background.names.red' },
+    { value: 'pink', label: 'board.background.names.pink' },
+    { value: 'purple', label: 'board.background.names.purple' },
 ];
 
 export const gradientBackgrounds: BackgroundOption[] = [
-    { value: 'dawn', label: 'Amanecer' },
-    { value: 'ocean', label: 'Océano' },
-    { value: 'meadow', label: 'Pradera' },
-    { value: 'dusk', label: 'Crepúsculo' },
-    { value: 'peach', label: 'Melocotón' },
-    { value: 'lagoon', label: 'Laguna' },
+    { value: 'dawn', label: 'board.background.names.dawn' },
+    { value: 'ocean', label: 'board.background.names.ocean' },
+    { value: 'meadow', label: 'board.background.names.meadow' },
+    { value: 'dusk', label: 'board.background.names.dusk' },
+    { value: 'peach', label: 'board.background.names.peach' },
+    { value: 'lagoon', label: 'board.background.names.lagoon' },
 ];
 
-export const neutralBackground: BackgroundOption = { value: 'neutral', label: 'Neutro' };
+export const neutralBackground: BackgroundOption = { value: 'neutral', label: 'board.background.names.neutral' };
 
 /** A CSS `background` value; the colours themselves are tokens in `app.css`. */
 export function backgroundOf(background: BoardBackground): string {

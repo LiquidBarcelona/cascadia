@@ -1,0 +1,39 @@
+{
+    "trigger": {
+        "label": "Search…",
+        "description": "boards and cards",
+        "tooltip": "Search (:keys)"
+    },
+    "dialog": "Command palette",
+    "input": {
+        "label": "Search boards, cards and actions",
+        "placeholder": "Search boards, cards and actions…"
+    },
+    "searching": "Searching",
+    "searching_ellipsis": "Searching…",
+    "results": "Results",
+    "no_results": "No results.",
+    "sections": {
+        "boards": "Boards",
+        "cards": "Cards",
+        "actions": "Actions",
+        "recent": "Recent"
+    },
+    "actions": {
+        "my_tasks": "Go to My tasks",
+        "new_board": "Create board",
+        "new_board_in": "in :workspace",
+        "pick_workspace": "Choose a workspace",
+        "new_workspace": "Create workspace",
+        "theme": "Change theme",
+        "theme_hint": "to :theme",
+        "shortcuts": "Keyboard shortcuts"
+    },
+    "board_hint": "Board",
+    "footer": {
+        "move": "move",
+        "open": "open",
+        "close": "close",
+        "enter_key": "Enter"
+    }
+}

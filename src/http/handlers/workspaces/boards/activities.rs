@@ -2,6 +2,7 @@ use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
+use crate::lang::t_with;
 use crate::models::{Activity, Board, BoardPolicy, User, Workspace};
 
 pub async fn index(Authenticated(user): Authenticated<User>, board: Board) -> laravel::Result<Page> {
@@ -16,7 +17,7 @@ pub async fn index(Authenticated(user): Authenticated<User>, board: Board) -> la
         .paginate(50)
         .await?;
 
-    head::merge(Head::new().title(format!("Actividad de {}", board.name)));
+    head::merge(Head::new().title(t_with("titles.board_activity", &[("board", &board.name)])));
 
     Ok(inertia::render(
         "boards/Activity",

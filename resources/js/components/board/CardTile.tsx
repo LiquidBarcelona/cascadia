@@ -5,6 +5,7 @@ import { memo, type ReactNode } from 'react';
 import type { Card, Label } from '../../types';
 import { labelsOf } from '../card/CardLabels';
 import { dueOn, formatLongDueDate, formatShortDueDate, isDueSoon, isOverdue } from '../DueDate';
+import { t, tc } from '../i18n';
 import LabelBadge, { barClass, labelBarClasses } from '../LabelBadge';
 import { AvatarStack } from '../ui/Avatar';
 import Badge, { type BadgeTone } from '../ui/Badge';
@@ -44,7 +45,7 @@ const CardTile = memo(function CardTile({ card, labels, query, handle = null }: 
             <div aria-busy="true" className={`flex items-start gap-1.5 opacity-70 ${tileClasses}`}>
                 <span className="line-clamp-4 min-w-0 flex-1 break-words text-text">{card.title}</span>
                 <span className="mt-0.5 flex shrink-0 text-text-subtle">
-                    <Spinner label="Guardando" className="size-3.5" />
+                    <Spinner label={t('board.tile.saving')} className="size-3.5" />
                 </span>
             </div>
         );
@@ -95,7 +96,7 @@ const CardTile = memo(function CardTile({ card, labels, query, handle = null }: 
                     group-focus-within/tile:opacity-100 max-sm:hidden"
             >
                 <IconButton
-                    label={keys?.canEdit ? 'Edición rápida' : 'Abrir tarjeta'}
+                    label={keys?.canEdit ? t('board.tile.quick_edit') : t('board.tile.open')}
                     variant="secondary"
                     size="sm"
                     align="end"
@@ -144,11 +145,11 @@ function LabelStrip({ card, labels }: { card: Card; labels: Label[] }) {
         <button
             type="button"
             aria-pressed={names.shown}
-            title={names.shown ? 'Ocultar nombres de etiquetas' : 'Mostrar nombres de etiquetas'}
+            title={names.shown ? t('board.tile.hide_labels') : t('board.tile.show_labels')}
             onClick={names.toggle}
             className="flex cursor-pointer flex-wrap gap-1 self-start rounded-sm"
         >
-            <span className="sr-only">Nombres de etiquetas: </span>
+            <span className="sr-only">{t('board.tile.label_names')} </span>
             {onCard.map((label) =>
                 names.shown ? (
                     <LabelBadge key={label.id} label={label} />
@@ -189,7 +190,11 @@ function CardFooter({ card }: { card: Card }) {
             </span>
             <span className="ml-auto flex shrink-0 items-center gap-1.5">
                 <Viewers viewers={viewers} />
-                <AvatarStack users={assignees} size="xs" description={(user) => `Responsable: ${user.name}`} />
+                <AvatarStack
+                    users={assignees}
+                    size="xs"
+                    description={(user) => t('board.tile.assignee', { name: user.name })}
+                />
             </span>
         </span>
     );
@@ -202,7 +207,7 @@ function Viewers({ viewers }: { viewers: Viewer[] }) {
     }
 
     const names = viewers.map((viewer) => viewer.name).join(', ');
-    const label = viewers.length === 1 ? `${names} tiene esta tarjeta abierta` : `${names} tienen esta tarjeta abierta`;
+    const label = tc('board.tile.viewers', viewers.length, { names });
 
     return (
         <Tooltip label={label} placement="top" align="end">
@@ -234,7 +239,7 @@ function cardBadges(card: Card): TileBadge[] {
             tone: overdue ? 'danger' : isDueSoon(due) ? 'warning' : 'neutral',
             icon: <CalendarDays aria-hidden="true" className={icon} />,
             text: formatShortDueDate(due),
-            label: `${overdue ? 'Venció' : 'Vence'} el ${formatLongDueDate(due)}`,
+            label: t(overdue ? 'board.tile.overdue' : 'board.tile.due', { date: formatLongDueDate(due) }),
         });
     }
 
@@ -246,7 +251,7 @@ function cardBadges(card: Card): TileBadge[] {
             tone: done === items.length ? 'success' : 'neutral',
             icon: <ListChecks aria-hidden="true" className={icon} />,
             text: `${done}/${items.length}`,
-            label: `Checklist: ${done} de ${items.length} completados`,
+            label: t('board.tile.checklist', { done, total: items.length }),
         });
     }
 
@@ -257,7 +262,7 @@ function cardBadges(card: Card): TileBadge[] {
             tone: 'neutral',
             icon: <MessageSquare aria-hidden="true" className={icon} />,
             text: String(comments),
-            label: comments === 1 ? '1 comentario' : `${comments} comentarios`,
+            label: tc('board.tile.comments', comments),
         });
     }
 
@@ -268,7 +273,7 @@ function cardBadges(card: Card): TileBadge[] {
             tone: 'neutral',
             icon: <Paperclip aria-hidden="true" className={icon} />,
             text: String(attachments),
-            label: attachments === 1 ? '1 adjunto' : `${attachments} adjuntos`,
+            label: tc('board.tile.attachments', attachments),
         });
     }
 
@@ -277,7 +282,7 @@ function cardBadges(card: Card): TileBadge[] {
             key: 'description',
             tone: 'neutral',
             icon: <AlignLeft aria-hidden="true" className={icon} />,
-            label: 'Tiene descripción',
+            label: t('board.tile.has_description'),
         });
     }
 
@@ -286,7 +291,7 @@ function cardBadges(card: Card): TileBadge[] {
             key: 'following',
             tone: 'neutral',
             icon: <Eye aria-hidden="true" className={icon} />,
-            label: 'Sigues esta tarjeta',
+            label: t('board.tile.following'),
         });
     }
 

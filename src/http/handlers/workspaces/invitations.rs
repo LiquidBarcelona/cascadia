@@ -4,6 +4,7 @@ use laravel::prelude::*;
 use laravel::validation::invalid;
 
 use crate::http::handlers::workspaces::members;
+use crate::lang::{t, t_with};
 use crate::mail::WorkspaceInvitation;
 use crate::models::{Invitation, User, Workspace, WorkspacePolicy, WorkspaceRole};
 
@@ -12,12 +13,12 @@ use crate::models::{Invitation, User, Workspace, WorkspacePolicy, WorkspaceRole}
 pub struct NewInvitation {
     #[transform(lowercase)]
     #[validate(
-        required.message("Introduce el correo electrónico de la persona."),
-        email.message("Introduce un correo electrónico válido."),
-        max_length(255).message("El correo no puede tener más de :max caracteres."),
+        required.message("validation.invitee_email_required"),
+        email.message("validation.email_invalid"),
+        max_length(255).message("validation.email_too_long"),
     )]
     email: String,
-    #[validate(required.message("Elige un rol."))]
+    #[validate(required.message("validation.role_required"))]
     role: WorkspaceRole,
 }
 
@@ -35,7 +36,7 @@ pub async fn store(
         .exists()
         .await?;
     if is_member {
-        invalid!(email => "Esta persona ya es miembro del espacio.");
+        invalid!(email => t("errors.already_member"));
     }
 
     let is_pending = workspace
@@ -44,7 +45,7 @@ pub async fn store(
         .exists()
         .await?;
     if is_pending {
-        invalid!(email => "Ya hay una invitación pendiente para este correo.");
+        invalid!(email => t("errors.invitation_pending"));
     }
 
     let invitation = create!(Invitation {
@@ -56,7 +57,10 @@ pub async fn store(
 
     mail::queue(WorkspaceInvitation::new(&invitation, &workspace, &user)?).await?;
 
-    Ok(redirect!(members::index, &workspace).with("status", format!("Invitación enviada a {}.", invitation.email)))
+    Ok(redirect!(members::index, &workspace).with(
+        "status",
+        t_with("status.invitation_sent", &[("email", &invitation.email)]),
+    ))
 }
 
 pub async fn destroy(Authenticated(user): Authenticated<User>, invitation: Invitation) -> laravel::Result<Redirect> {
@@ -65,5 +69,5 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, invitation: Invit
 
     invitation.delete().await?;
 
-    Ok(redirect!(members::index, &workspace).with("status", "Invitación revocada."))
+    Ok(redirect!(members::index, &workspace).with("status", t("status.invitation_revoked")))
 }

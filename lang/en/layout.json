@@ -1,0 +1,68 @@
+{
+    "main_navigation": "Main",
+    "my_tasks": "My tasks",
+    "account_of": ":name's account",
+    "account_of_prefix": "Account of",
+    "logout": "Log out",
+    "theme": {
+        "label": "Theme",
+        "system": "System",
+        "light": "Light",
+        "dark": "Dark"
+    },
+    "language": {
+        "label": "Language",
+        "automatic": "Automatic"
+    },
+    "notifications": {
+        "title": "Notifications",
+        "unread": {
+            "one": "1 unread notification",
+            "other": ":count unread notifications"
+        },
+        "button_label": "Notifications: :unread",
+        "mark_all_read": "Mark all as read",
+        "empty": "You have no notifications.",
+        "unread_hint": "(unread)",
+        "card_assigned": ":actor assigned you “:card” on :board",
+        "comment_mention": ":actor mentioned you on “:card” in :board",
+        "card_moved": ":actor moved “:card” to :column on :board",
+        "card_commented": ":actor commented on “:card” in :board",
+        "card_due_soon": "“:card” in :board is due soon"
+    },
+    "error": {
+        "unauthorized": "You need to log in to see this page.",
+        "forbidden": "You don't have permission to see this page.",
+        "not_found": "We couldn't find this page.",
+        "page_expired": "This page has expired. Reload it and try again.",
+        "too_many_requests": "Too many requests. Wait a moment and try again.",
+        "server_error": "Something went wrong on the server.",
+        "service_unavailable": "The service is unavailable right now. Try again in a moment.",
+        "generic": "Something went wrong."
+    },
+    "ui": {
+        "dismiss_toast": "Dismiss notification",
+        "and_others": "and :names",
+        "favourite": {
+            "label": "Favourite",
+            "add": "Mark as favourite",
+            "remove": "Remove from favourites"
+        },
+        "follow": {
+            "follow": "Follow :noun",
+            "unfollow": "Unfollow :noun",
+            "follow_hint": "You'll be notified of changes to :subject",
+            "unfollow_hint": "You'll stop being notified about :subject"
+        },
+        "colours": {
+            "green": "Green",
+            "yellow": "Yellow",
+            "orange": "Orange",
+            "red": "Red",
+            "purple": "Purple",
+            "blue": "Blue",
+            "sky": "Sky blue",
+            "grey": "Grey"
+        }
+    }
+}

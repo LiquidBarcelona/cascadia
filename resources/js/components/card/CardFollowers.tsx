@@ -1,5 +1,6 @@
 import type { Card } from '../../types';
 import FollowButton from '../FollowButton';
+import { t } from '../i18n';
 import Avatar from '../ui/Avatar';
 
 /** Who gets told about this card, and the current user's own switch. */
@@ -9,11 +10,11 @@ export default function CardFollowers({ card, following }: { card: Card; followi
     return (
         <section aria-labelledby="card-followers-title">
             <h3 id="card-followers-title" className="text-sm font-medium text-text">
-                Seguidores
+                {t('card.followers.title')}
             </h3>
             {followers.length === 0 ? (
                 // «Nadie», as the other properties say «Ninguna» or «Sin fecha»: one word for an empty one.
-                <p className="mt-1 text-sm text-text-muted">Nadie</p>
+                <p className="mt-1 text-sm text-text-muted">{t('card.nobody')}</p>
             ) : (
                 <ul className="mt-1.5 flex flex-col gap-1">
                     {followers.map((follower) => (
@@ -28,8 +29,8 @@ export default function CardFollowers({ card, following }: { card: Card; followi
                 <FollowButton
                     href={`/cards/${card.id}/follow`}
                     following={following}
-                    noun="tarjeta"
-                    subject="esta tarjeta"
+                    noun={t('card.followers.noun')}
+                    subject={t('card.followers.subject')}
                 />
             </div>
         </section>
