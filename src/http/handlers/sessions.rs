@@ -2,12 +2,13 @@ use laravel::auth::Auth;
 use laravel::hash::Password;
 use laravel::head::{self, Head};
 use laravel::inertia::{self, Inertia, Page, props};
+use laravel::model::update;
 use laravel::prelude::*;
 use laravel::rate_limit::{self, Limit};
 use laravel::validation::{ValidRequest, invalid};
 
-use crate::http::handlers::home;
-use crate::lang::{t, t_with};
+use crate::http::handlers::{home, locale};
+use crate::lang::{Locale, t, t_with};
 use crate::models::User;
 
 #[laravel::input]
@@ -32,7 +33,7 @@ pub async fn create() -> Page {
     inertia::render("auth/Login", props! {})
 }
 
-pub async fn store(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Result<Redirect> {
+pub async fn store(auth: Auth<User>, session: Session, login: ValidRequest<Login>) -> laravel::Result<Redirect> {
     let limit = Limit::per_minute(5);
     let key = format!("login:{}|{}", login.email, login.request().ip());
 
@@ -41,12 +42,19 @@ pub async fn store(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Res
         invalid!(email => t_with("errors.too_many_attempts", &[("seconds", &seconds.to_string())]));
     }
 
-    let Some(user) = auth.validate(&login.email, &login.password).await? else {
+    let Some(mut user) = auth.validate(&login.email, &login.password).await? else {
         rate_limit::hit(&key, limit).await?;
         invalid!(email => t("errors.bad_credentials"));
     };
 
     rate_limit::clear(&key).await?;
+
+    if user.locale.is_none()
+        && let Some(picked) = session.get::<Option<Locale>>(locale::SESSION_KEY).flatten()
+    {
+        update!(user { locale: Some(picked) }).await?;
+    }
+
     auth.login(&user).remember(login.remember).await?;
 
     Ok(Redirect::intended(home::show, ()))

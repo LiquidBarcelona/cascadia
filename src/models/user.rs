@@ -17,7 +17,8 @@ pub struct User {
     pub password: PasswordHash,
     #[serde(skip)]
     pub remember_token: Option<RememberToken>,
-    /// The language the person picked; `None` follows their browser.
+    /// The language the person picked; `None` follows their browser. Private: `locale_preference` shares it with them alone.
+    #[serde(skip)]
     pub locale: Option<Locale>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,

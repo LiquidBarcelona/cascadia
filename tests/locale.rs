@@ -266,3 +266,43 @@ async fn the_language_picked_before_signing_up_is_kept_on_the_account(app: Appli
 
     Ok(())
 }
+
+#[laravel::test]
+async fn the_language_picked_before_signing_in_is_kept_on_the_account(app: Application) -> laravel::Result<()> {
+    let user = create!(User::factory() { password: "password" }).await?;
+
+    let response = app
+        .post("/login")
+        .with_session(json!({ "locale": "en" }))
+        .header("accept-language", "es-ES")
+        .form([("email", user.email.as_str()), ("password", "password")])
+        .await;
+
+    app.get("/")
+        .with_cookies_from(&response)
+        .header("accept-language", "es-ES")
+        .await
+        .assert_inertia()
+        .equals("locale", "en");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn signing_in_keeps_the_language_already_saved_on_the_account(app: Application) -> laravel::Result<()> {
+    let user = create!(User::factory() { password: "password", locale: Locale::Es }).await?;
+
+    let response = app
+        .post("/login")
+        .with_session(json!({ "locale": "en" }))
+        .form([("email", user.email.as_str()), ("password", "password")])
+        .await;
+
+    app.get("/")
+        .with_cookies_from(&response)
+        .await
+        .assert_inertia()
+        .equals("locale", "es");
+
+    Ok(())
+}
